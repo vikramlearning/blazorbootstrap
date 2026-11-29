@@ -1,0 +1,89 @@
+﻿@implements IDisposable
+
+<Switch Class="mb-3" Label="Show in Dutch" Value="useDutch" ValueExpression="() => useDutch" ValueChanged="OnLanguageChanged" />
+
+@* @key re-creates the samples, so every component reads the texts again after a change. *@
+<div @key="useDutch">
+    <Alert Color="AlertColor.Info" Dismissable="true">This close button's name comes from the app-wide set.</Alert>
+    <Alert Color="AlertColor.Info" Dismissable="true" CloseButtonAriaLabel="Fermer">A value set on the component (here French) still wins.</Alert>
+
+    <Breadcrumb Items="breadcrumbItems" />
+
+    <Grid TItem="Product" Data="products" AllowFiltering="true" AllowPaging="true" PageSize="3"
+          PageSizeSelectorVisible="true" PageSizeSelectorItems="@(new[] { 3, 5 })" Responsive="true">
+        <GridColumns>
+            <GridColumn TItem="Product" HeaderText="Name" PropertyName="Name">@context.Name</GridColumn>
+            <GridColumn TItem="Product" HeaderText="Stock" PropertyName="Stock">@context.Stock</GridColumn>
+        </GridColumns>
+    </Grid>
+
+    <Table TItem="Product" Data="emptyProducts" Caption="Products on order" VisuallyHiddenCaption="true">
+        <TableColumn TItem="Product" HeaderText="Name">@context.Name</TableColumn>
+    </Table>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <Button Color="ButtonColor.Primary" Loading="true">Save</Button>
+        <Button Color="ButtonColor.Secondary" @onclick="() => modal.ShowAsync()">Show modal</Button>
+        <Button Color="ButtonColor.Secondary" @onclick="ShowConfirmDialogAsync">Show confirm dialog</Button>
+        <Button Color="ButtonColor.Secondary" @onclick="ShowToast">Show toast</Button>
+        <Spinner Size="SpinnerSize.Small" />
+    </div>
+
+    <Modal @ref="modal" Title="Modal title">
+        <BodyTemplate>Tab to the close button to hear its name.</BodyTemplate>
+    </Modal>
+    <ConfirmDialog @ref="confirmDialog" />
+    <Toasts Messages="messages" AutoHide="true" Placement="ToastsPlacement.TopRight" />
+</div>
+
+@code {
+    private readonly List<BreadcrumbItem> breadcrumbItems = new()
+    {
+        new BreadcrumbItem { Text = "Home", Href = "/" },
+        new BreadcrumbItem { Text = "Localization", IsCurrentPage = true }
+    };
+
+    private readonly List<Product> emptyProducts = new();
+    private readonly List<ToastMessage> messages = new();
+
+    private readonly List<Product> products = new()
+    {
+        new("Apples", 12), new("Bananas", 0), new("Cherries", 31), new("Dates", 7), new("Elderberries", 3)
+    };
+
+    private ConfirmDialog confirmDialog = default!;
+    private Modal modal = default!;
+    private bool useDutch;
+
+    [Inject] private BlazorBootstrapTexts Texts { get; set; } = default!;
+
+    private DemoBlazorBootstrapTexts? DemoTexts => Texts as DemoBlazorBootstrapTexts;
+
+    protected override void OnInitialized()
+    {
+        useDutch = DemoTexts?.UseDutch ?? false;
+
+        if (DemoTexts is not null)
+            DemoTexts.Changed += OnTextsChanged;
+    }
+
+    public void Dispose()
+    {
+        if (DemoTexts is not null)
+            DemoTexts.Changed -= OnTextsChanged;
+    }
+
+    private void OnLanguageChanged(bool value) => DemoTexts?.SetDutch(value);
+
+    private void OnTextsChanged()
+    {
+        useDutch = DemoTexts?.UseDutch ?? false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private Task ShowConfirmDialogAsync() => confirmDialog.ShowAsync("Delete the order?", "This cannot be undone.");
+
+    private void ShowToast() => messages.Add(new ToastMessage(ToastType.Success, "Saved", "Your changes were saved."));
+
+    private record Product(string Name, int Stock);
+}

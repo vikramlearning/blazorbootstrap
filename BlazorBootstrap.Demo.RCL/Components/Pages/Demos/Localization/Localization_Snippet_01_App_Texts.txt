@@ -1,0 +1,20 @@
+﻿using BlazorBootstrap;
+using Microsoft.Extensions.Localization;
+
+// Override only the texts you translate; every other text keeps its English default.
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    private readonly IStringLocalizer<SharedResources> localizer;
+
+    public AppBlazorBootstrapTexts(IStringLocalizer<SharedResources> localizer) => this.localizer = localizer;
+
+    public override string AlertCloseButtonAriaLabel => localizer["Close"];
+
+    public override string ModalCloseButtonAriaLabel => localizer["Close"];
+
+    public override string PaginationNavigationAriaLabel => localizer["Pagination"];
+
+    public override string GridEmptyText => localizer["No records to display"];
+
+    public override string GridPaginationItemsTextFormat => localizer["{0} - {1} of {2} items"];
+}

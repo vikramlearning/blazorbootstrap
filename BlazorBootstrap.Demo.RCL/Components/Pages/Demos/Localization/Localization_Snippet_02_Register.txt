@@ -1,0 +1,4 @@
+﻿// Program.cs
+builder.Services.AddLocalization();
+builder.Services.AddBlazorBootstrap();
+builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();

@@ -1,0 +1,67 @@
+﻿@* Every built-in text, read from BlazorBootstrapTexts so the list can never drift from the package. *@
+
+<p class="text-body-secondary">@rows.Count texts.</p>
+
+<Table TItem="TextRow" Data="rows" Caption="Built-in texts of every component" VisuallyHiddenCaption="true" Class="table table-sm" Responsive="true">
+    <TableColumn TItem="TextRow" HeaderText="Component" IsRowHeader="true">@context.Component</TableColumn>
+    <TableColumn TItem="TextRow" HeaderText="Parameter">@context.Parameter</TableColumn>
+    <TableColumn TItem="TextRow" HeaderText="App-wide member"><code>@context.Member</code></TableColumn>
+    <TableColumn TItem="TextRow" HeaderText="English default">@context.Default</TableColumn>
+</Table>
+
+@code {
+    // Longest prefixes first, so AvatarGroup wins over Avatar and Sidebar2 over Sidebar.
+    private static readonly (string Prefix, string Component)[] components =
+    {
+        ("ModalOption", "ModalService (ModalOption)"),
+        ("RichTextEditor", "RichTextEditor"),
+        ("ThemeSwitcher", "ThemeSwitcher"),
+        ("ConfirmDialog", "ConfirmDialog (ConfirmDialogOptions)"),
+        ("AutoComplete", "AutoComplete"),
+        ("SortableList", "SortableList"),
+        ("AvatarGroup", "AvatarGroup"),
+        ("RatingInput", "RatingInput"),
+        ("Breadcrumb", "Breadcrumb"),
+        ("Pagination", "Pagination"),
+        ("FileInput", "FileInput, DragAndDropFileInput"),
+        ("Offcanvas", "Offcanvas"),
+        ("PdfViewer", "PdfViewer"),
+        ("Sidebar2", "Sidebar2"),
+        ("Calendar", "Calendar"),
+        ("Carousel", "Carousel"),
+        ("MindMap", "MindMap"),
+        ("Preload", "Preload"),
+        ("Spinner", "Spinner"),
+        ("Sidebar", "Sidebar"),
+        ("Avatar", "Avatar"),
+        ("Button", "Button"),
+        ("Navbar", "Navbar"),
+        ("Alert", "Alert"),
+        ("Modal", "Modal"),
+        ("Table", "Table"),
+        ("Toast", "Toasts, Toast, SimpleToast"),
+        ("Grid", "Grid")
+    };
+
+    private readonly List<TextRow> rows = typeof(BlazorBootstrapTexts)
+        .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+        .Where(property => property.PropertyType == typeof(string))
+        .OrderBy(property => property.Name, StringComparer.Ordinal)
+        .Select(ToRow)
+        .ToList();
+
+    private static TextRow ToRow(System.Reflection.PropertyInfo property)
+    {
+        var (prefix, component) = components.FirstOrDefault(c => property.Name.StartsWith(c.Prefix, StringComparison.Ordinal));
+        var parameter = prefix is null ? property.Name : property.Name[prefix.Length..];
+
+        if (prefix == "Grid" && parameter.StartsWith("FilterOperator", StringComparison.Ordinal))
+            parameter = "(filter operator name; a FiltersTranslationProvider wins)";
+
+        var englishDefault = (string?)property.GetValue(BlazorBootstrapTexts.Default) ?? string.Empty;
+
+        return new TextRow(component ?? "", parameter, property.Name, englishDefault);
+    }
+
+    private record TextRow(string Component, string Parameter, string Member, string Default);
+}

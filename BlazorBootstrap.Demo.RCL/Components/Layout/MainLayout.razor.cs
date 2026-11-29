@@ -7,6 +7,7 @@ public partial class MainLayout : MainLayoutBase
         navItems ??= new List<NavItem>
         {
             new (){ Id = "1", Text = "Getting Started", Href = DemoRouteConstants.Demos_URL_GettingStarted, IconName = IconName.HouseDoorFill },
+            new (){ Id = "8", Text = "Localization", Href = DemoRouteConstants.Demos_URL_Localization, IconName = IconName.Translate },
 
             new (){ Id = "2", Text = "Layout", IconName = IconName.LayoutTextWindowReverse, IconColor = IconColor.Success },
             new (){ Id = "200", Text = "Blazor WebAssembly", Href = DemoRouteConstants.Demos_URL_Layout_BlazorWebAssembly, IconName = IconName.BrowserEdge, ParentId = "2" },

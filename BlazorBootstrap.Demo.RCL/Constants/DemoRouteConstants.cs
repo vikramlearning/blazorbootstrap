@@ -30,6 +30,7 @@ public static class DemoRouteConstants
 
     // Getting Started
     public const string Demos_URL_GettingStarted = Demos_URL_Prefix + "/getting-started";
+    public const string Demos_URL_Localization = Demos_URL_Prefix + "/localization";
 
     // Layout
     public const string Demos_URL_Layout_Prefix = Demos_URL_Prefix + "/layout-setup";
