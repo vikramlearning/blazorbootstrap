@@ -11,6 +11,7 @@ internal sealed class RichTextEditorJsInterop : JsInteropBase
     public const string HideModal = "hideModal";
     public const string Initialize = "initialize";
     public const string PrepareUploadedImage = "prepareUploadedImage";
+    public const string SetTexts = "setTexts";
     public const string ShowImageUploadError = "showImageUploadError";
 
     #endregion
@@ -75,9 +76,9 @@ internal sealed class RichTextEditorJsInterop : JsInteropBase
     /// <summary>Initializes the editor through the rich-text editor JavaScript module.</summary>
     [AddedVersion("4.0.0")]
     [Description("Initializes the editor through the rich-text editor JavaScript module.")]
-    public async Task InitializeAsync(object objRef, string editorId, IEnumerable<string>? allowedLinkDomains, IEnumerable<string>? allowedImageDomains)
+    public async Task InitializeAsync(object objRef, string editorId, IEnumerable<string>? allowedLinkDomains, IEnumerable<string>? allowedImageDomains, IReadOnlyDictionary<string, string> texts)
     {
-        await SafeInvokeVoidAsync(Initialize, objRef, editorId, allowedLinkDomains, allowedImageDomains);
+        await SafeInvokeVoidAsync(Initialize, objRef, editorId, allowedLinkDomains, allowedImageDomains, texts);
     }
 
     /// <summary>Prepares an uploaded image for insertion through the rich-text editor JavaScript module.</summary>
@@ -86,6 +87,14 @@ internal sealed class RichTextEditorJsInterop : JsInteropBase
     public async Task<bool> PrepareUploadedImageAsync(string editorId, string imageUrl)
     {
         return await SafeInvokeAsync<bool>(PrepareUploadedImage, editorId, imageUrl);
+    }
+
+    /// <summary>Updates the texts the rich-text editor JavaScript module renders.</summary>
+    [AddedVersion("4.2.0")]
+    [Description("Updates the texts the rich-text editor JavaScript module renders.")]
+    public async Task SetTextsAsync(string editorId, IReadOnlyDictionary<string, string> texts)
+    {
+        await SafeInvokeVoidAsync(SetTexts, editorId, texts);
     }
 
     /// <summary>Shows an image-upload error through the rich-text editor JavaScript module.</summary>

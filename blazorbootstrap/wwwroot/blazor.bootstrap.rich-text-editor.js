@@ -5,6 +5,35 @@ window.blazorBootstrap.richTextEditor = window.blazorBootstrap.richTextEditor ||
 const _fontSizeLabels = { 1: '10 px', 2: '12 px', 3: '14 px', 4: '16 px', 5: '18 px', 6: '24 px', 7: '32 px' };
 const _fontFamilies = new Set(['Inter', 'Arial', 'Georgia', 'Courier New']);
 
+// TEXTS
+
+/**
+ * Returns a built-in text the component resolved (instance value, app-wide set, or English), or the English fallback.
+ * Texts are always written with textContent, setCustomValidity, or Error messages, never as HTML.
+ *
+ * @param {object} state Current rich-text editor state.
+ * @param {string} key Camel-case parameter name.
+ * @param {string} fallback English default.
+ * @returns {string} The text.
+ */
+function getText(state, key, fallback) {
+    const value = state && state.texts ? state.texts[key] : null;
+    return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
+/**
+ * Applies a one-argument format text such as '{0} words'.
+ *
+ * @param {object} state Current rich-text editor state.
+ * @param {string} key Camel-case parameter name.
+ * @param {string} fallback English default format.
+ * @param {any} value The value for {0}.
+ * @returns {string} The formatted text.
+ */
+function formatText(state, key, fallback, value) {
+    return getText(state, key, fallback).split('{0}').join(String(value));
+}
+
 // PER-EDITOR STATE
 
 /**
@@ -54,6 +83,7 @@ function createEditorState(editorId, dotNetHelper, allowedLinkDomains, allowedIm
         imageBeingEdited: null,
         editorUndoStates: [],
         editorRedoStates: [],
+        texts: {},
         // Stored handlers for cleanup
         _toolbarPointerHandler: null,
         _toolbarClickHandler: null,
@@ -312,8 +342,8 @@ function updateFooterCounts(state, metrics) {
     const characterCountEl = document.getElementById(state.editorId + '-footer-character-count');
     const wordCountEl = document.getElementById(state.editorId + '-footer-word-count');
     if (!characterCountEl && !wordCountEl) return;
-    if (characterCountEl) characterCountEl.textContent = metrics.characterCount.toLocaleString() + ' characters';
-    if (wordCountEl) wordCountEl.textContent = metrics.wordCount.toLocaleString() + ' words';
+    if (characterCountEl) characterCountEl.textContent = formatText(state, 'characterCountTextFormat', '{0} characters', metrics.characterCount.toLocaleString());
+    if (wordCountEl) wordCountEl.textContent = formatText(state, 'wordCountTextFormat', '{0} words', metrics.wordCount.toLocaleString());
 }
 
 /**
@@ -396,9 +426,16 @@ function updateFooterContext(state) {
     // Block label
     if (blockEl) {
         const block = element && element.closest('h1, h2, h3, h4, h5, h6, p, div, blockquote, pre, li, td, th');
-        const blockLabels = { H1: 'Heading 1', H2: 'Heading 2', H3: 'Heading 3', H4: 'Heading 4', H5: 'Heading 5', H6: 'Heading 6', BLOCKQUOTE: 'Block quote', PRE: 'Code block', LI: 'List item', TD: 'Table cell', TH: 'Table header' };
-        const label = block ? (blockLabels[block.tagName] || 'Paragraph') : 'Paragraph';
-        blockEl.innerHTML = '<i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>' + label;
+        const blockLabels = {
+            H1: getText(state, 'heading1Text', 'Heading 1'), H2: getText(state, 'heading2Text', 'Heading 2'), H3: getText(state, 'heading3Text', 'Heading 3'),
+            H4: getText(state, 'heading4Text', 'Heading 4'), H5: getText(state, 'heading5Text', 'Heading 5'), H6: getText(state, 'heading6Text', 'Heading 6'),
+            BLOCKQUOTE: getText(state, 'blockQuoteText', 'Block quote'), PRE: getText(state, 'codeBlockText', 'Code block'), LI: getText(state, 'listItemText', 'List item'),
+            TD: getText(state, 'tableCellText', 'Table cell'), TH: getText(state, 'tableHeaderText', 'Table header')
+        };
+        const paragraph = getText(state, 'paragraphText', 'Paragraph');
+        const label = block ? (blockLabels[block.tagName] || paragraph) : paragraph;
+        blockEl.innerHTML = '<i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>';
+        blockEl.append(label);
     }
 
     // Font and size label
@@ -417,8 +454,12 @@ function updateFooterContext(state) {
     if (alignmentEl) {
         const block = element && element.closest('h1, h2, h3, h4, h5, h6, p, li, td, th, blockquote, pre');
         const alignment = block ? getComputedStyle(block).textAlign : 'left';
-        const alignLabel = alignment === 'center' ? 'Centered' : alignment === 'right' ? 'Right aligned' : alignment === 'justify' ? 'Justified' : 'Left aligned';
-        alignmentEl.innerHTML = '<i class="bi bi-text-left me-1" aria-hidden="true"></i>' + alignLabel;
+        const alignLabel = alignment === 'center' ? getText(state, 'centeredText', 'Centered')
+            : alignment === 'right' ? getText(state, 'rightAlignedText', 'Right aligned')
+            : alignment === 'justify' ? getText(state, 'justifiedText', 'Justified')
+            : getText(state, 'leftAlignedText', 'Left aligned');
+        alignmentEl.innerHTML = '<i class="bi bi-text-left me-1" aria-hidden="true"></i>';
+        alignmentEl.append(alignLabel);
     }
 }
 
@@ -1294,12 +1335,12 @@ function openInsertLinkModal(state) {
         textInput.value = state.linkBeingEdited.textContent;
         urlInput.value = state.linkBeingEdited.getAttribute('href') || '';
         if (newTabInput) newTabInput.checked = state.linkBeingEdited.target === '_blank';
-        if (title) title.textContent = 'Edit link';
-        if (submit) submit.textContent = 'Save link';
+        if (title) title.textContent = getText(state, 'editLinkDialogTitle', 'Edit link');
+        if (submit) submit.textContent = getText(state, 'saveLinkSubmitText', 'Save link');
     } else {
         textInput.value = state.savedRange.toString().trim();
-        if (title) title.textContent = 'Insert link';
-        if (submit) submit.textContent = 'Insert link';
+        if (title) title.textContent = getText(state, 'insertLinkDialogTitle', 'Insert link');
+        if (submit) submit.textContent = getText(state, 'insertLinkSubmitText', 'Insert link');
     }
 
     if (!modal.element._rteHandlersAttached) {
@@ -1309,8 +1350,8 @@ function openInsertLinkModal(state) {
             event.preventDefault();
             const text = textInput.value.trim();
             const url = normalizeLinkUrl(urlInput.value);
-            textInput.setCustomValidity(text ? '' : 'Link text is required.');
-            urlInput.setCustomValidity(url && isAllowedLinkUrl(url, state.allowedLinkDomains) ? '' : 'Enter a valid URL from an allowed domain.');
+            textInput.setCustomValidity(text ? '' : getText(state, 'linkTextRequiredText', 'Link text is required.'));
+            urlInput.setCustomValidity(url && isAllowedLinkUrl(url, state.allowedLinkDomains) ? '' : getText(state, 'linkUrlNotAllowedText', 'Enter a valid URL from an allowed domain.'));
             form.classList.add('was-validated');
             if (!form.checkValidity()) return;
             urlInput.value = url;
@@ -1540,7 +1581,7 @@ function insertTable(state, rows, columns) {
     for (let i = 0; i < columns; i++) {
         const th = document.createElement('th');
         th.scope = 'col';
-        th.textContent = 'Header ' + (i + 1);
+        th.textContent = formatText(state, 'tableHeaderCellTextFormat', 'Header {0}', i + 1);
         headerRow.appendChild(th);
     }
     if (rows > 1) {
@@ -1549,7 +1590,7 @@ function insertTable(state, rows, columns) {
             const bodyRow = body.insertRow();
             for (let c = 0; c < columns; c++) {
                 const bodyCell = bodyRow.insertCell();
-                bodyCell.textContent = 'Cell ' + (c + 1);
+                bodyCell.textContent = formatText(state, 'tableBodyCellTextFormat', 'Cell {0}', c + 1);
             }
         }
     }
@@ -1616,8 +1657,8 @@ function openInsertTableModal(state) {
             const columns = Number(columnsInput.value);
             const rowsValid = Number.isInteger(rows) && rows >= 1 && rows <= 20;
             const columnsValid = Number.isInteger(columns) && columns >= 1 && columns <= 20;
-            rowsInput.setCustomValidity(rowsValid ? '' : 'Enter a whole number from 1 to 20.');
-            columnsInput.setCustomValidity(columnsValid ? '' : 'Enter a whole number from 1 to 20.');
+            rowsInput.setCustomValidity(rowsValid ? '' : getText(state, 'tableSizeInvalidText', 'Enter a whole number from 1 to 20.'));
+            columnsInput.setCustomValidity(columnsValid ? '' : getText(state, 'tableSizeInvalidText', 'Enter a whole number from 1 to 20.'));
             form.classList.add('was-validated');
             if (!form.checkValidity()) return;
             insertTable(state, rows, columns);
@@ -1705,11 +1746,11 @@ function normalizeImageUrl(state, value) {
  * @param {string} url The url argument for this operation.
  * @returns {any} The result of the operation.
  */
-function loadImageDetails(url) {
+function loadImageDetails(url, failedMessage = 'The image could not be loaded from this URL.') {
     return new Promise((resolve, reject) => {
         const probe = new Image();
         probe.onload = () => resolve({ url, width: probe.naturalWidth, height: probe.naturalHeight });
-        probe.onerror = () => reject(new Error('The image could not be loaded from this URL.'));
+        probe.onerror = () => reject(new Error(failedMessage));
         probe.src = url;
     });
 }
@@ -1754,9 +1795,9 @@ function clearImageFeedback(state) {
  */
 async function prepareImagePreview(state, value) {
     const url = normalizeImageUrl(state, value);
-    if (!url) throw new Error('Enter a valid permitted HTTPS image URL with an allowed extension.');
+    if (!url) throw new Error(getText(state, 'imageUrlInvalidText', 'Enter a valid permitted HTTPS image URL with an allowed extension.'));
     // Load first so invalid or unreachable images cannot be inserted into the document.
-    const details = await loadImageDetails(url);
+    const details = await loadImageDetails(url, getText(state, 'imageUrlLoadFailedText', 'The image could not be loaded from this URL.'));
     state.preparedImage = details;
     const preview = el(state, 'image-preview');
     const widthInput = el(state, 'image-width');
@@ -1822,7 +1863,7 @@ function resetImageModal(state) {
     const titleEl = el(state, 'insert-image-title');
     if (imageOptions) imageOptions.classList.add('d-none');
     if (preview) preview.removeAttribute('src');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Insert image'; }
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = getText(state, 'insertImageSubmitText', 'Insert image'); }
     if (progressEl) progressEl.classList.add('d-none');
     if (barEl) { barEl.style.width = '0%'; barEl.textContent = '0%'; }
     if (renderType) renderType.value = 'figure';
@@ -1831,7 +1872,7 @@ function resetImageModal(state) {
     if (responsive) responsive.checked = true;
     if (captionGroup) captionGroup.classList.remove('d-none');
     if (altText) altText.disabled = false;
-    if (titleEl) titleEl.textContent = 'Insert image';
+    if (titleEl) titleEl.textContent = getText(state, 'insertImageDialogTitle', 'Insert image');
     clearImageFeedback(state);
 }
 
@@ -1866,7 +1907,7 @@ function getImageForEditing(state) {
 function loadImageForEditing(state, image) {
     const url = normalizeImageUrl(state, image.currentSrc || image.src);
     if (!url) {
-        showImageFeedback(state, 'This image URL is not permitted by the current security policy.');
+        showImageFeedback(state, getText(state, 'imageUrlNotPermittedText', 'This image URL is not permitted by the current security policy.'));
         return false;
     }
     const figure = image.closest('figure');
@@ -1940,12 +1981,12 @@ function insertPreparedImage(state) {
     const responsive = el(state, 'image-responsive');
 
     if (!state.preparedImage) {
-        showImageFeedback(state, 'Preview an image before inserting it.');
+        showImageFeedback(state, getText(state, 'previewBeforeInsertText', 'Preview an image before inserting it.'));
         return;
     }
     if ((!state.imageBeingEdited || !state.editor.contains(state.imageBeingEdited))
         && (!state.savedRange || !state.editor.contains(state.savedRange.commonAncestorContainer))) {
-        showImageFeedback(state, 'Close this dialog, place the cursor where the image belongs, then open Image again.');
+        showImageFeedback(state, getText(state, 'imageInsertPositionLostText', 'Close this dialog, place the cursor where the image belongs, then open Image again.'));
         return;
     }
     // Non-decorative images require alternative text for accessibility.
@@ -1954,7 +1995,7 @@ function insertPreparedImage(state) {
         return;
     }
     if (!Number.isInteger(width) || width < 1 || !Number.isInteger(height) || height < 1) {
-        showImageFeedback(state, 'Enter whole-number width and height values greater than zero.');
+        showImageFeedback(state, getText(state, 'imageSizeInvalidText', 'Enter whole-number width and height values greater than zero.'));
         return;
     }
 
@@ -2046,8 +2087,8 @@ function openInsertImageModal(state) {
         state.imageBeingEdited = imageToEdit;
         const titleEl = el(state, 'insert-image-title');
         const submitBtn = el(state, 'insert-image-submit');
-        if (titleEl) titleEl.textContent = 'Edit image';
-        if (submitBtn) submitBtn.textContent = 'Save image';
+        if (titleEl) titleEl.textContent = getText(state, 'editImageDialogTitle', 'Edit image');
+        if (submitBtn) submitBtn.textContent = getText(state, 'saveImageSubmitText', 'Save image');
         loadImageForEditing(state, imageToEdit);
         const imageUrlTab = el(state, 'image-url-tab');
         if (imageUrlTab && typeof bootstrap !== 'undefined') {
@@ -2310,6 +2351,20 @@ function handleToolbarClick(state, event) {
  * // Remove event handlers when the component is disposed.
  * dispose(dotNetHelper, 'editor-1');
  */
+/**
+ * Replaces the built-in texts the editor renders and refreshes the footer.
+ *
+ * @param {string} editorId The editor identifier.
+ * @param {object} texts Resolved texts keyed by camel-case parameter name.
+ * @returns {void} No return value.
+ */
+export function setTexts(editorId, texts) {
+    const state = getEditorState(editorId);
+    if (!state) return;
+    state.texts = texts || {};
+    if (state.editor) updateFooter(state);
+}
+
 export function dispose(dotNetHelper, editorId) {
     const state = getEditorState(editorId);
     if (!state) return;
@@ -2409,7 +2464,7 @@ export async function prepareUploadedImage(editorId, imageUrl) {
         await prepareImagePreview(state, imageUrl);
         return true;
     } catch (err) {
-        showImageFeedback(state, 'The uploaded image could not be loaded.');
+        showImageFeedback(state, getText(state, 'uploadedImageLoadFailedText', 'The uploaded image could not be loaded.'));
         return false;
     }
 }
@@ -2442,12 +2497,13 @@ export function showImageUploadError(editorId, message) {
  * // Initialize one Blazor editor with link and image host policies.
  * initialize(dotNetHelper, 'editor-1', ['example.com'], ['cdn.example.com']);
  */
-export function initialize(dotNetHelper, editorId, allowedLinkDomains, allowedImageDomains) {
+export function initialize(dotNetHelper, editorId, allowedLinkDomains, allowedImageDomains, texts) {
     const state = createEditorState(editorId, dotNetHelper, allowedLinkDomains, allowedImageDomains);
     if (!state || !state.editor) {
         dotNetHelper.invokeMethodAsync('OnEditorValueChangedAsync', '', '', 0, 0);
         return;
     }
+    state.texts = texts || {};
 
     // Toolbar listeners
     if (state.toolbar) {
