@@ -10,6 +10,8 @@ public partial class GridColumnFilter : BlazorBootstrapComponentBase
 
     private string? filterValue;
 
+    private readonly HashSet<FilterOperator> providerFilterOperators = new();
+
     private string? selectedFilterSymbol;
 
     #endregion
@@ -133,23 +135,29 @@ public partial class GridColumnFilter : BlazorBootstrapComponentBase
        builder.CloseElement();
    };
 
-    private IEnumerable<FilterOperatorInfo> TranslateFilterOperators(IEnumerable<FilterOperatorInfo> filters) =>
-        filters.Select(filter => filter with { Text = GetFilterOperatorText(filter) }).ToList();
-
     private async Task<IEnumerable<FilterOperatorInfo>> GetFilterOperatorsAsync(string propertyTypeName)
     {
+        providerFilterOperators.Clear();
+
         if (FiltersTranslationProvider is null)
-            return TranslateFilterOperators(FilterOperatorUtility.GetFilterOperators(PropertyTypeName!));
+            return FilterOperatorUtility.GetFilterOperators(PropertyTypeName!);
 
         var filters = await FiltersTranslationProvider.Invoke();
 
         if (!(filters?.Any() ?? false))
-            return TranslateFilterOperators(FilterOperatorUtility.GetFilterOperators(PropertyTypeName!));
+            return FilterOperatorUtility.GetFilterOperators(PropertyTypeName!);
+
+        foreach (var filter in filters!)
+            providerFilterOperators.Add(filter.FilterOperator);
 
         return FilterOperatorUtility.GetFilterOperators(PropertyTypeName!, filters!);
     }
 
-    private string GetFilterOperatorText(FilterOperatorInfo filter) => filter.FilterOperator switch
+    /// <summary>
+    /// Gets an operator's text at render time, so a changed app-wide set shows on the next render:
+    /// the FiltersTranslationProvider's text when it supplied this operator, otherwise the app-wide set.
+    /// </summary>
+    private string GetFilterOperatorText(FilterOperatorInfo filter) => providerFilterOperators.Contains(filter.FilterOperator) ? filter.Text : filter.FilterOperator switch
     {
         FilterOperator.Equals => GetText(null, t => t.GridFilterOperatorEqualsText),
         FilterOperator.NotEquals => GetText(null, t => t.GridFilterOperatorNotEqualsText),
