@@ -1,0 +1,131 @@
+# Blazor Bootstrap
+
+> Blazor Bootstrap is a free, open-source library of Bootstrap 5.3 components for Blazor Server, Blazor WebAssembly and .NET MAUI Blazor Hybrid apps, published on NuGet as Blazor.Bootstrap for .NET 8, 9, 10 and 11. These docs cover setup, layout, every component's parameters, methods and events, and services. Live examples with source code are on the demos site.
+
+## Start here
+
+- [Docs home](https://docs.blazorbootstrap.com/): what Blazor Bootstrap is and where to begin
+
+## Getting Started
+
+- [Blazor WebAssembly (.NET 11)](https://docs.blazorbootstrap.com/getting-started/blazor-webassembly-net-11): Install Blazor Bootstrap in a .NET 11 Blazor WebAssembly standalone app: add the NuGet package and its CSS and JavaScript, then register the services.
+- [Blazor WebApp Server (.NET 11)](https://docs.blazorbootstrap.com/getting-started/blazor-webapp-server-global-net-11): Install Blazor Bootstrap in a .NET 11 Blazor Web App with global Server interactivity: add the NuGet package, its CSS and JavaScript, and the services.
+- [Blazor WebApp Auto (.NET 11)](https://docs.blazorbootstrap.com/getting-started/blazor-webapp-auto-global-net-11): Install Blazor Bootstrap in a .NET 11 Blazor Web App with global Auto interactivity, set up across the server project and the client project.
+- [MAUI Blazor Hybrid App (.NET 11)](https://docs.blazorbootstrap.com/getting-started/maui-blazor-net-11): Install Blazor Bootstrap in a .NET 11 .NET MAUI Blazor Hybrid app: add the NuGet package and its CSS and JavaScript, then register the services.
+- [Blazor WebAssembly (.NET 10)](https://docs.blazorbootstrap.com/getting-started/blazor-webassembly-net-10): Install Blazor Bootstrap in a .NET 10 Blazor WebAssembly standalone app: add the NuGet package and its CSS and JavaScript, then register the services.
+- [Blazor WebApp Server (.NET 10)](https://docs.blazorbootstrap.com/getting-started/blazor-webapp-server-global-net-10): Install Blazor Bootstrap in a .NET 10 Blazor Web App with global Server interactivity: add the NuGet package, its CSS and JavaScript, and the services.
+- [Blazor WebApp Auto (.NET 10)](https://docs.blazorbootstrap.com/getting-started/blazor-webapp-auto-global-net-10): Install Blazor Bootstrap in a .NET 10 Blazor Web App with global Auto interactivity, set up across the server project and the client project.
+- [MAUI Blazor Hybrid App (.NET 10)](https://docs.blazorbootstrap.com/getting-started/maui-blazor-net-10): Install Blazor Bootstrap in a .NET 10 .NET MAUI Blazor Hybrid app: add the NuGet package and its CSS and JavaScript, then register the services.
+
+## Layout
+
+- [Blazor WebAssembly](https://docs.blazorbootstrap.com/layout/blazor-webassembly): Set up the layout of a Blazor WebAssembly app with Blazor Bootstrap: replace MainLayout.razor, clear the template CSS and set the sticky header order.
+- [Blazor Server](https://docs.blazorbootstrap.com/layout/blazor-server): Set up the layout of a Blazor Server app with Blazor Bootstrap: replace MainLayout.razor, clear the template CSS and set the sticky header stacking order.
+
+## Content
+
+- [Blazor Icons Component](https://docs.blazorbootstrap.com/content/icons): Show icons from Bootstrap Icons or any other icon font with the Blazor Bootstrap Icon component, with sizes, colors and inline text.
+- [Blazor Images Component](https://docs.blazorbootstrap.com/content/images): Make images responsive with Blazor Bootstrap so they never grow wider than their parent, give them a thumbnail border, and align them with classes.
+
+## Forms
+
+- [Blazor AutoComplete Component](https://docs.blazorbootstrap.com/forms/autocomplete): The Blazor Bootstrap AutoComplete component is a text box that suggests matches as users type, with client-side or server-side filtering of the data.
+- [Blazor Checkbox Input Component](https://docs.blazorbootstrap.com/forms/checkbox-input): The Blazor Bootstrap CheckboxInput component is constructed using an HTML input of type 'checkbox'.
+- [Blazor Currency Input Component](https://docs.blazorbootstrap.com/forms/currency-input): Use the Blazor Bootstrap `CurrencyInput` component to show the numbers in the user's locale format, including the currency symbol.
+- [Blazor Date Input Component](https://docs.blazorbootstrap.com/forms/date-input): The Blazor Bootstrap DateInput component wraps an HTML date input: users type or pick a date, limited by min, max and validation rules.
+- [Blazor Drag and Drop File Input Component](https://docs.blazorbootstrap.com/forms/drag-and-drop-file-input): The Blazor Bootstrap DragAndDropFileInput component supports desktop drag and drop with a touch-friendly native file-picker fallback.
+- [Blazor Enum Input Component](https://docs.blazorbootstrap.com/forms/enum-input): The Blazor Bootstrap EnumInput component renders a dropdown of an enum's values and binds the selected value straight to an enum property.
+- [Blazor File Input Component](https://docs.blazorbootstrap.com/forms/file-input): The Blazor Bootstrap FileInput component provides a standard Bootstrap file control with validation, feedback, and removal.
+- [Blazor Number Input Component](https://docs.blazorbootstrap.com/forms/number-input): The Blazor Bootstrap NumberInput component wraps an HTML number input, with min, max, step, negative numbers and text alignment options.
+- [Blazor OTP Input Component](https://docs.blazorbootstrap.com/forms/otp-input): The Blazor Bootstrap OTPInput component provides a focused, keyboard-friendly interface for entering one-time passwords and verification codes.
+- [Blazor Password Input Component](https://docs.blazorbootstrap.com/forms/password-input): The Blazor Bootstrap PasswordInput component is constructed using an HTML input of type 'password'.
+- [Blazor Radio Input Component](https://docs.blazorbootstrap.com/forms/radio-input): The Blazor Bootstrap RadioInput component is constructed using an HTML input of type 'radio'.
+- [Blazor Rating Input Component](https://docs.blazorbootstrap.com/forms/rating-input): The Blazor Bootstrap RatingInput component lets users select or display a score using icons, with EditForm validation, half values, and keyboard support.
+- [Blazor Range Input Component](https://docs.blazorbootstrap.com/forms/range-input): The Blazor Bootstrap RangeInput component wraps an HTML range slider, with min, max, step, decimal values, tick marks and value change events.
+- [Blazor RichTextEditor Component](https://docs.blazorbootstrap.com/forms/rich-text-editor): A dependency-free rich-text editor with Bootstrap toolbar groups and safe client-side HTML filtering.
+- [Blazor Switch Component](https://docs.blazorbootstrap.com/forms/switch): Use the Blazor Bootstrap `Switch` component to show the consistent cross-browser and cross-device custom checkboxes.
+- [Blazor TextArea Input Component](https://docs.blazorbootstrap.com/forms/textarea-input): The Blazor Bootstrap TextAreaInput component is a multi-line text box for longer free-form text such as comments, reviews and feedback.
+- [Blazor Text Input Component](https://docs.blazorbootstrap.com/forms/text-input): The Blazor Bootstrap TextInput component is constructed using an HTML input of type 'text'.
+- [Blazor Time Input Component](https://docs.blazorbootstrap.com/forms/time-input): The Blazor Bootstrap TimeInput component wraps an HTML time input: users type or pick a time, limited by min, max and validation rules.
+
+## Components
+
+- [Blazor Accordion Component](https://docs.blazorbootstrap.com/components/accordion): Build collapsing accordions with the Blazor Bootstrap Accordion component: icons in titles, a flush style, a default open item and items that stay open.
+- [Blazor Alert Component](https://docs.blazorbootstrap.com/components/alerts): Provide contextual feedback messages for typical user actions with the handful of available and flexible Blazor Bootstrap alert messages.
+- [Blazor Avatar Component](https://docs.blazorbootstrap.com/components/avatar): The Blazor Bootstrap Avatar shows a person as an image, initials or icon with an optional status; AvatarGroup stacks avatars with a +N overflow.
+- [Blazor Badge Component](https://docs.blazorbootstrap.com/components/badge): The Blazor Bootstrap Badge component shows the small count and labels.
+- [Blazor Breadcrumb Component](https://docs.blazorbootstrap.com/components/breadcrumb): Blazor Bootstrap breadcrumb component indicates the current page's location within a navigational hierarchy that automatically adds separators.
+- [Blazor Button Component](https://docs.blazorbootstrap.com/components/buttons): Use Blazor Bootstrap button styles for actions in forms, dialogs, and more with support for multiple sizes, states, etc.
+- [Blazor Button Group Component](https://docs.blazorbootstrap.com/components/button-group): Blazor Bootstrap button groups join buttons into groups and toolbars, and turn toggle buttons into radio and checkbox inputs, as in Bootstrap 5.3.
+- [Blazor Calendar Component](https://docs.blazorbootstrap.com/components/calendar): The Blazor Bootstrap Calendar is an event calendar with Month, Week, Work week, Day and Agenda views, drag to move and resize, cultures and RTL.
+- [Blazor Callout Component](https://docs.blazorbootstrap.com/components/callout): Blazor Bootstrap callout component provides content presentation in a visually distinct manner.
+- [Blazor Card Component](https://docs.blazorbootstrap.com/components/card): Blazor Bootstrap cards provide a flexible and extensible content container with multiple variants and options.
+- [Blazor Carousel Component](https://docs.blazorbootstrap.com/components/carousel): Blazor Carousel component is a slideshow component that cycles through elements, images, or slides of text.
+- [Blazor Charts with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/components/charts): BlazorBootstrap chart components have moved to the dedicated BlazorExpress.ChartJS package. Follow this migration and setup guide for Chart.js components.
+- [Blazor Collapse Component](https://docs.blazorbootstrap.com/components/collapse): Toggle the visibility of content across your project with the Blazor Bootstrap Collapse component.
+- [Blazor Confirm Dialog Component](https://docs.blazorbootstrap.com/components/confirm-dialog): Use Blazor Bootstrap confirm dialog component if you want the user to verify or accept something.
+- [Blazor Dropdown Component](https://docs.blazorbootstrap.com/components/dropdown): Blazor Bootstrap dropdowns are click-toggled overlays for lists of links and actions, with split buttons, colors, sizes and directions.
+- [Blazor Google Map Component](https://docs.blazorbootstrap.com/components/google-map): Blazor Bootstrap Google Map component will create maps to show locations anywhere in the world using the Google JavaScript API.
+- [Blazor Grid Component](https://docs.blazorbootstrap.com/components/grid): The Blazor Bootstrap Grid shows tabular data with client-side or server-side paging, sorting and filtering, selection, a column chooser and CSV export.
+- [Blazor Input Group Component](https://docs.blazorbootstrap.com/components/input-group): The Blazor Bootstrap InputGroup component adds text, icon, checkbox, radio, button and dropdown add-ons on either side of form inputs.
+- [Blazor Markdown Component Preview](https://docs.blazorbootstrap.com/components/markdown): Use Blazor Bootstrap Markdown component to add formatting, tables, images, and more to your project pages.
+- [Blazor Mind Map Component](https://docs.blazorbootstrap.com/components/mind-map): The Blazor Bootstrap Mind Map component shows hierarchical data as a collapsible node-link tree that grows right, left, to both sides, down, or up.
+- [Blazor List Group Component](https://docs.blazorbootstrap.com/components/list-group): The Blazor Bootstrap ListGroup shows items, links or buttons with single, multiple, checkbox or radio selection, or tabs that switch content panes.
+- [Blazor Modal Component](https://docs.blazorbootstrap.com/components/modal): Use Blazor Bootstrap modal component to add dialogs to your site for lightboxes, user notifications, or completely custom content.
+- [Blazor Navbar Component](https://docs.blazorbootstrap.com/components/navbar): The Blazor Bootstrap Navbar is a responsive header with brand, links, dropdowns and forms that collapses behind a toggler or into an offcanvas.
+- [Blazor Offcanvas Component](https://docs.blazorbootstrap.com/components/offcanvas): Build hidden sidebars into your project for navigation, shopping carts, and more with Blazor Bootstrap offcanvas component.
+- [Blazor Pagination Component](https://docs.blazorbootstrap.com/components/pagination): Use Blazor Bootstrap pagination component to indicate a series of related content exists across multiple pages.
+- [Blazor PDF Viewer Component](https://docs.blazorbootstrap.com/components/pdf-viewer): The Blazor PDF Viewer component allows users to view PDF files directly in the browser, without relying on third-party browser tools or extensions.
+- [Blazor Placeholder Component](https://docs.blazorbootstrap.com/components/placeholders): Use Blazor Bootstrap loading placeholders for your components or pages to indicate something may still be loading.
+- [Blazor Popover Component](https://docs.blazorbootstrap.com/components/popover): The Blazor Bootstrap Popover shows a title and rich content next to a trigger, with placements, triggers, colors and content that updates while open.
+- [Blazor Preload Component](https://docs.blazorbootstrap.com/components/preload): Indicate the loading state of a page with Blazor Bootstrap preload component.
+- [Blazor Progress Component](https://docs.blazorbootstrap.com/components/progress): The Blazor Bootstrap Progress component shows how far a task has come, with labels, heights, colors, striped and animated bars, and stacked bars.
+- [Blazor Ribbon Component](https://docs.blazorbootstrap.com/components/ribbon): The Blazor Bootstrap Ribbon component is an Office-style command bar: tabs hold groups of buttons with Bootstrap icons or PNG images.
+- [Blazor Script Loader Component](https://docs.blazorbootstrap.com/components/script-loader): The Blazor Bootstrap Script Loader component loads an external JavaScript file when a page needs it and raises events when it loads or fails.
+- [Blazor Sidebar Component](https://docs.blazorbootstrap.com/components/sidebar): The Blazor Bootstrap Sidebar shows responsive navigation links with icons, badges, nested levels and a brand, and can collapse to icons only.
+- [Blazor Sidebar2 Component](https://docs.blazorbootstrap.com/components/sidebar2): Use the Blazor Bootstrap Sidebar2 component to display consistent, cross-browser, and responsive navigation links that support more than two nested levels.
+- [Blazor Sortable List Component](https://docs.blazorbootstrap.com/components/sortable-list): The Blazor Bootstrap Sortable List component, built on top of SortableJS, enables drag-and-drop reordering of lists.
+- [Blazor Spinner Component](https://docs.blazorbootstrap.com/components/spinners): Visualize the loading state of a component or page using the Blazor Bootstrap Spinner component.
+- [Blazor Split View Component](https://docs.blazorbootstrap.com/components/split-view): The Blazor Bootstrap Split View component arranges two resizable panes horizontally or vertically with live drag updates.
+- [Blazor Table Component](https://docs.blazorbootstrap.com/components/table): The Blazor Bootstrap Table renders a read-only Bootstrap 5.3 table from a list, with declared columns, captions, row headers, row and cell colors, footers, and responsive scrolling.
+- [Blazor Tabs Component](https://docs.blazorbootstrap.com/components/tabs): Blazor Bootstrap Tabs switch between content panes, with a fade effect, icons in titles, disabled tabs, and pills, underline and vertical styles.
+- [Blazor Theme Switcher Component](https://docs.blazorbootstrap.com/components/theme-switcher): The Blazor Bootstrap Theme Switcher lets users choose the light, dark or auto color mode, with a configurable menu position and a theme-changed event.
+- [Blazor Timeline Component](https://docs.blazorbootstrap.com/components/timeline): The Blazor Bootstrap Timeline shows events in order, vertical, horizontal or alternating, with dot, icon or custom markers, declared or data-bound.
+- [Blazor Toasts Component](https://docs.blazorbootstrap.com/components/toasts): Push notifications to your visitors with a toast, a lightweight and easily customizable Blazor Bootstrap toast message.
+- [Blazor Tooltip Component](https://docs.blazorbootstrap.com/components/tooltips): Use Blazor Bootstrap tooltip component to add custom tooltips to your web pages.
+
+## Data Visualization
+
+- [Blazor Bar Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/bar-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor bar chart component, documentation, and original demos.
+- [Blazor Bubble Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/bubble-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor bubble chart component, documentation, and original demos.
+- [Blazor Doughnut Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/doughnut-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor doughnut chart component, documentation, and original demos.
+- [Blazor Line Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/line-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor line chart component, documentation, and original demos.
+- [Blazor Pie Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/pie-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor pie chart component, documentation, and original demos.
+- [Blazor Polar Area Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/polar-area-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor polar area chart component, documentation, and original demos.
+- [Blazor Radar Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/radar-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor radar chart component, documentation, and original demos.
+- [Blazor Scatter Chart with BlazorExpress.ChartJS](https://docs.blazorbootstrap.com/data-visualization/scatter-chart): Use the dedicated BlazorExpress.ChartJS package for the Blazor scatter chart component, documentation, and original demos.
+
+## Services
+
+- [Blazor Modal Service](https://docs.blazorbootstrap.com/services/modal): Use Blazor Bootstrap modal service to show quick dialogs to your site for lightboxes, user notifications, or completely custom content.
+
+## Showcase
+
+- [Showcase](https://docs.blazorbootstrap.com/showcase): Eleven complete sample websites built with Blazor Bootstrap components, each with demo accounts for its roles, fictitious data, and a light and dark theme.
+- [AI Assistant Workspace showcase](https://docs.blazorbootstrap.com/showcase/ai-assistant): An AI chat workspace sample built with Blazor Bootstrap: streaming Markdown replies, a prompt library, role-based admin pages, spend caps and an audit log.
+- [SaaS Product showcase](https://docs.blazorbootstrap.com/showcase/saas): A SaaS sample built with Blazor Bootstrap: a marketing site, trial sign-up, a customer workspace with team and billing, and an operator console.
+- [Commerce Back Office showcase](https://docs.blazorbootstrap.com/showcase/ecommerce): A store sample built with Blazor Bootstrap: a storefront with test-card checkout, plus a back office for orders, returns, pricing and purchase orders.
+- [Project & Client Board showcase](https://docs.blazorbootstrap.com/showcase/project-board): An agency project board sample built with Blazor Bootstrap: drag-and-drop task boards, approved timesheets, client invoices, deals and an audit log.
+- [Banking Operations showcase](https://docs.blazorbootstrap.com/showcase/fintech): A bank sample built with Blazor Bootstrap: customer banking with a one-time-code sign-in, plus a back office for held transfers, AML cases and disputes.
+- [Healthcare Clinic Portal showcase](https://docs.blazorbootstrap.com/showcase/healthcare): A clinic sample built with Blazor Bootstrap: patients book visits and read records, while staff handle scheduling, billing and insurance claims.
+- [Online Learning showcase](https://docs.blazorbootstrap.com/showcase/learning): An online school sample built with Blazor Bootstrap: courses with Markdown lessons, scored quizzes and certificates, plus an instructor back office.
+- [Travel & Stay Booking showcase](https://docs.blazorbootstrap.com/showcase/travel): A stay-booking sample built with Blazor Bootstrap: search, a map, galleries and test-card checkout for guests, plus a host back office for listings.
+- [Help Desk & Ticketing showcase](https://docs.blazorbootstrap.com/showcase/help-desk): A help desk sample built with Blazor Bootstrap: a customer help center and an agent desk with SLA timers, saved replies, a knowledge base and reports.
+- [IoT & DevOps Monitoring showcase](https://docs.blazorbootstrap.com/showcase/monitoring): A monitoring sample built with Blazor Bootstrap: a public status page with uptime history and an engineers' console for incidents, paging and logs.
+- [HR & Employee Portal showcase](https://docs.blazorbootstrap.com/showcase/hr-portal): An HR portal sample built with Blazor Bootstrap: leave requests, self reviews and onboarding, manager approvals, review cycles and HR analytics.
+
+## Optional
+
+- [Demos site](https://demos.blazorbootstrap.com/): live examples of every component with source code
+- [Demos site llms.txt](https://demos.blazorbootstrap.com/llms.txt): index of the live examples
+- [Blog](https://docs.blazorbootstrap.com/blog): release notes and upgrade guides

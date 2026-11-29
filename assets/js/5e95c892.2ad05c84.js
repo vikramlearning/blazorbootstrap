@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkblazorbootstrap||=[]).push([[9647],{7121(r,e,s){s.r(e),s.d(e,{default:()=>n});s(96540);var a=s(34164),t=s(17559),o=s(45500),u=s(22831),c=s(2702),l=s(74848);function n(r){return(0,l.jsx)(o.e3,{className:(0,a.A)(t.G.wrapper.docsPages),children:(0,l.jsx)(c.A,{children:(0,u.v)(r.route.routes)})})}}}]);
