@@ -5,6 +5,7 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
     #region Fields and Constants
 
     private Type? childComponent;
+    private string? closeButtonAriaLabel;
     private string? dialogCssClass;
     private bool dismissable;
     private string? headerCssClass;
@@ -111,16 +112,18 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
 
         confirmDialogOptions ??= new ConfirmDialogOptions();
 
+        closeButtonAriaLabel = GetText(confirmDialogOptions.ExplicitCloseButtonAriaLabel, t => t.ConfirmDialogCloseButtonAriaLabel);
         dialogCssClass = confirmDialogOptions.DialogCssClass;
         dismissable = confirmDialogOptions.Dismissable;
         headerCssClass = confirmDialogOptions.HeaderCssClass;
         scrollable = confirmDialogOptions.IsScrollable ? "modal-dialog-scrollable" : "";
         verticallyCentered = confirmDialogOptions.IsVerticallyCentered ? "modal-dialog-centered" : "";
         noButtonColor = $"{BootstrapClass.Button} {confirmDialogOptions.NoButtonColor.ToButtonColorClass()}";
-        noButtonText = confirmDialogOptions.NoButtonText;
+        // An explicit empty text hides the button, as before; only an unset text comes from the app-wide set.
+        noButtonText = confirmDialogOptions.ExplicitNoButtonText ?? GetText(null, t => t.ConfirmDialogNoButtonText);
         modalSize = confirmDialogOptions.Size.ToDialogSizeClass();
         yesButtonColor = $"{BootstrapClass.Button} {confirmDialogOptions.YesButtonColor.ToButtonColorClass()}";
-        yesButtonText = confirmDialogOptions.YesButtonText;
+        yesButtonText = confirmDialogOptions.ExplicitYesButtonText ?? GetText(null, t => t.ConfirmDialogYesButtonText);
         shouldAutoFocusYesButton = confirmDialogOptions.AutoFocusYesButton;
         isVisible = true;
         showBackdrop = true;

@@ -12,7 +12,7 @@
                         <h5 class="modal-title">@title</h5>
                         @if (dismissable)
                         {
-                            <button type="button" class="btn-close" @onclick="OnNoClick"></button>
+                            <button type="button" class="btn-close" aria-label="@closeButtonAriaLabel" @onclick="OnNoClick"></button>
                         }
                     </div>
                 }

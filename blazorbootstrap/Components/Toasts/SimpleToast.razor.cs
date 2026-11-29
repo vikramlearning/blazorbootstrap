@@ -79,6 +79,20 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     [Parameter]
     public bool AutoHide { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets the accessible name of the close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Gets or sets the accessible name of the close button.")]
+    [Parameter]
+    public string CloseButtonAriaLabel { get; set; } = "Close";
+
+    private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.ToastCloseButtonAriaLabel);
+
     private string CloseButtonClass => $"btn-close-{ToastMessage!.Type.ToToastTextColorClass()}";
 
     /// <summary>
