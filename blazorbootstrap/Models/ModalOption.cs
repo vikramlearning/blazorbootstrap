@@ -2,7 +2,18 @@
 
 public class ModalOption
 {
+    #region Fields and Constants
+
+    private string? footerButtonText;
+
+    #endregion
+
     #region Properties, Indexers
+
+    /// <summary>
+    /// Gets the footer button text the app set, or <see langword="null" /> when it was not set.
+    /// </summary>
+    internal string? ExplicitFooterButtonText => footerButtonText;
 
     /// <summary>
     /// Gets or sets the footer button color.
@@ -16,8 +27,13 @@ public class ModalOption
 
     /// <summary>
     /// Gets or sets the footer button text. Default text is `OK`.
+    /// When not set, the app-wide <see cref="BlazorBootstrapTexts.ModalOptionFooterButtonText" /> is used.
     /// </summary>
-    public string FooterButtonText { get; set; } = "OK";
+    public string FooterButtonText
+    {
+        get => footerButtonText ?? BlazorBootstrapTexts.Default.ModalOptionFooterButtonText;
+        set => footerButtonText = value;
+    }
 
     /// <summary>
     /// Gets or sets the IsVerticallyCentered.

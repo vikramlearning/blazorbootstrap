@@ -20,5 +20,27 @@ public class BlazorBootstrapTexts
     [Description("Gets the English defaults, used when no app-wide set is registered.")]
     public static BlazorBootstrapTexts Default { get; } = new();
 
+    /// <summary>
+    /// Gets the accessible name of the <see cref="Modal" /> header close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Accessible name of the Modal header close button.")]
+    public virtual string ModalCloseButtonAriaLabel => "Close";
+
+    /// <summary>
+    /// Gets the footer button text of a modal shown through <see cref="ModalService" />, used when <see cref="ModalOption.FooterButtonText" /> is not set.
+    /// <para>
+    /// Default value is 'OK'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("OK")]
+    [Description("Footer button text of a modal shown through ModalService.")]
+    public virtual string ModalOptionFooterButtonText => "OK";
+
     #endregion
 }
