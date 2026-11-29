@@ -252,6 +252,61 @@ public class BlazorBootstrapTexts
     public virtual string SidebarTogglerTitle => "Navigation menu";
 
     /// <summary>
+    /// Gets the text of the ThemeSwitcher Auto (system) theme item.
+    /// <para>
+    /// Default value is 'Auto'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Auto")]
+    [Description("Text of the ThemeSwitcher Auto (system) theme item.")]
+    public virtual string ThemeSwitcherAutoText => "Auto";
+
+    /// <summary>
+    /// Gets the text of the ThemeSwitcher Dark theme item.
+    /// <para>
+    /// Default value is 'Dark'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Dark")]
+    [Description("Text of the ThemeSwitcher Dark theme item.")]
+    public virtual string ThemeSwitcherDarkText => "Dark";
+
+    /// <summary>
+    /// Gets the text of the ThemeSwitcher Light theme item.
+    /// <para>
+    /// Default value is 'Light'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Light")]
+    [Description("Text of the ThemeSwitcher Light theme item.")]
+    public virtual string ThemeSwitcherLightText => "Light";
+
+    /// <summary>
+    /// Gets the accessible-name format of the ThemeSwitcher toggle button; {0} is the text of the chosen theme.
+    /// <para>
+    /// Default value is 'Toggle theme ({0})'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Toggle theme ({0})")]
+    [Description("Accessible-name format of the ThemeSwitcher toggle button; {0} is the text of the chosen theme.")]
+    public virtual string ThemeSwitcherToggleAriaLabelFormat => "Toggle theme ({0})";
+
+    /// <summary>
+    /// Gets the visible text of the ThemeSwitcher toggle button on small screens.
+    /// <para>
+    /// Default value is 'Toggle theme'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Toggle theme")]
+    [Description("Visible text of the ThemeSwitcher toggle button on small screens.")]
+    public virtual string ThemeSwitcherToggleText => "Toggle theme";
+
+    /// <summary>
     /// Gets the accessible name of the close button of Toast, SimpleToast, and the toasts that Toasts renders.
     /// <para>
     /// Default value is 'Close'.

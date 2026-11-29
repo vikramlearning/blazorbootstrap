@@ -46,6 +46,21 @@ const showActiveTheme = () => {
     }
 };
 
+// Every ThemeSwitcher on the page, so each toggle's accessible name follows the page-wide theme.
+const switchers = new Set();
+
+const notifyChosenTheme = () => {
+    switchers.forEach((switcher) => {
+        // A disposed switcher (or a disconnected circuit) can throw or reject; it is dropped from the set.
+        try {
+            switcher.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
+                .catch(() => switchers.delete(switcher));
+        } catch {
+            switchers.delete(switcher);
+        }
+    });
+};
+
 export function setTheme(dotNetHelper, theme, save = true) {
     state.chosenTheme = theme;
     state.appliedTheme = theme;
@@ -59,11 +74,15 @@ export function setTheme(dotNetHelper, theme, save = true) {
         window.localStorage.setItem(STORAGE_KEY, state.chosenTheme);
     }
     showActiveTheme();
+    notifyChosenTheme();
     if (dotNetHelper)
         dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme);
 };
 
 export function initializeTheme(dotNetHelper) {
+    if (dotNetHelper)
+        switchers.add(dotNetHelper);
+
     const localTheme = window.localStorage.getItem(STORAGE_KEY);
     if (localTheme) {
         setTheme(dotNetHelper, localTheme, false);
