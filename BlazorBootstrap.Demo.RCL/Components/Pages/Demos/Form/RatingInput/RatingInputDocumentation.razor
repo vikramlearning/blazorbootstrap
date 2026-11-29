@@ -178,6 +178,22 @@
     <Demo Type="typeof(RatingInput_Demo_10_Events_ValueChanged)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>RatingInput</b> has an English default. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>ItemLabelFormat</code> to name each star; <code>{0}</code> is its value and <code>{1}</code> the maximum.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(RatingInput_Demo_11_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Form\RatingInput\RatingInput_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_RatingInput;
     private const string pageTitle = "Blazor Rating Input";

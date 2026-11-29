@@ -1,0 +1,17 @@
+﻿<Navbar BackgroundColor="BackgroundColor.BodyTertiary"
+        CollapseMode="NavbarCollapseMode.Offcanvas"
+        OffcanvasTitle="Menu"
+        AriaLabel="Hoofdnavigatie"
+        TogglerAriaLabel="Navigatie openen"
+        OffcanvasCloseButtonAriaLabel="Sluiten"
+        Class="mb-3">
+    <Brand>
+        <NavbarBrand Href="@DemoRouteConstants.Demos_URL_Navbar">Vertaald</NavbarBrand>
+    </Brand>
+    <ChildContent>
+        <NavbarNav Class="justify-content-end flex-grow-1 pe-3">
+            <NavbarItem Href="@DemoRouteConstants.Demos_URL_Navbar" Match="NavLinkMatch.All">Start</NavbarItem>
+            <NavbarItem Href="@DemoRouteConstants.Demos_URL_Localization">Lokalisatie</NavbarItem>
+        </NavbarNav>
+    </ChildContent>
+</Navbar>

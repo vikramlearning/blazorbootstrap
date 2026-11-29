@@ -53,6 +53,23 @@
     </div>
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Preload</b> has an English default. The example below sets the text in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>VisuallyHiddenText</code> on the <code>Preload</code> in your layout; screen readers announce it while the page loads.</li>
+                <li>A text passed to <code>PreloadService.Show(...)</code> still wins for that call.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Preload_Demo_04_Translations)" ShowCodeOnly="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Preload\Preload_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Preload;
     private const string pageTitle = "Blazor Preload";

@@ -169,6 +169,23 @@
     <Demo Type="typeof(Avatar_Demo_10_Inside_Dropdown_And_Tooltip)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Avatar</b> has an English default. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>OnlineText</code>, <code>AwayText</code>, <code>BusyText</code> and <code>OfflineText</code> for the status that screen readers announce.</li>
+                <li>Set <code>OverflowTextFormat</code> on <code>AvatarGroup</code>; <code>{0}</code> is the number of hidden avatars.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Avatar_Demo_11_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Avatar\Avatar_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Avatar;
     private const string pageTitle = "Blazor Avatar";

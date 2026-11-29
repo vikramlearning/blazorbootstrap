@@ -1,0 +1,10 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string CalendarTodayText => localizer["Today"];
+    public override string CalendarMonthText => localizer["Month"];
+    public override string CalendarWeekText => localizer["Week"];
+    public override string CalendarAllDayText => localizer["All day"];
+    public override string CalendarEmptyText => localizer["No events"];
+    public override string CalendarMoreTextFormat => localizer["+{0} more"];
+}

@@ -1,0 +1,10 @@
+﻿<Table TItem="Order" Data="orders" Caption="Bestellingen" EmptyText="Geen bestellingen">
+    <TableColumn TItem="Order" HeaderText="Bestelling" IsRowHeader="true">@context.Number</TableColumn>
+    <TableColumn TItem="Order" HeaderText="Klant">@context.Customer</TableColumn>
+</Table>
+
+@code {
+    private readonly List<Order> orders = new();
+
+    private record Order(string Number, string Customer);
+}

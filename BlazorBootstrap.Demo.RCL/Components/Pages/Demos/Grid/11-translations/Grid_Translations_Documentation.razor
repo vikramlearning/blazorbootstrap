@@ -13,6 +13,11 @@
 <Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
     <div class="mb-3">In the example below, you will see translations related to pagination and filters in <b>Dutch</b>.</div>
     <Demo Type="typeof(Grid_Demo_01_Translations)" Tabs="true" />
+    <div class="my-3">
+        To translate every Grid at once, override the Grid members of your app-wide text set; a value set on the Grid and a <code>FiltersTranslationProvider</code> still win.
+        The filter operator names have their own members, such as <code>GridFilterOperatorEqualsText</code>. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.
+    </div>
+    <Snippet FilePath="~\Components\Pages\Demos\Grid\_11_translations\Grid_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
 </Section>
 
 @code {
