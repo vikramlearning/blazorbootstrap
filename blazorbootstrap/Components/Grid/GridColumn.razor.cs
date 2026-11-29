@@ -472,7 +472,7 @@ public partial class GridColumn<TItem> : BlazorBootstrapComponentBase
                                        if (string.IsNullOrWhiteSpace(HeaderText))
                                            builder.AddAttribute(108, "aria-label", !string.IsNullOrWhiteSpace(PropertyName)
                                                                                        ? PropertyName
-                                                                                       : Grid<TItem>.FormatText(Parent.UnnamedSortColumnText, Parent.GetDeclaredPosition(this)));
+                                                                                       : Parent.FormatUnnamedSortColumnText(Parent.GetDeclaredPosition(this)));
 
                                        builder.AddAttribute(109, "onclick", async () => await OnSortClickAsync());
                                    }

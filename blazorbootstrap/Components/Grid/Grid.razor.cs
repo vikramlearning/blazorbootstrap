@@ -183,7 +183,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
             // No column that can be exported: nothing to download, and no need to read the rows.
             if (exportColumns.Count == 0)
             {
-                exportStatus = ExportNoDataText;
+                exportStatus = exportNoDataText;
                 await InvokeAsync(StateHasChanged);
                 return;
             }
@@ -201,7 +201,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
 
             if (rows.Count == 0)
             {
-                exportStatus = ExportNoDataText;
+                exportStatus = exportNoDataText;
             }
             else
             {
@@ -213,7 +213,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
         }
         catch (Exception)
         {
-            exportStatus = ExportErrorText;
+            exportStatus = exportErrorText;
         }
 
         await InvokeAsync(StateHasChanged);
@@ -365,6 +365,17 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     /// Formats a localizable text, falling back to the text itself when a translation's placeholders do not match
     /// the arguments, so a bad translation never breaks rendering.
     /// </summary>
+    internal string FormatColumnChooserMovedText(params object?[] args) => FormatText(nameof(ColumnChooserMovedText), ColumnChooserMovedText, t => t.GridColumnChooserMovedText, args);
+
+    internal string FormatColumnChooserMoveDownText(params object?[] args) => FormatText(nameof(ColumnChooserMoveDownText), ColumnChooserMoveDownText, t => t.GridColumnChooserMoveDownText, args);
+
+    internal string FormatColumnChooserMoveUpText(params object?[] args) => FormatText(nameof(ColumnChooserMoveUpText), ColumnChooserMoveUpText, t => t.GridColumnChooserMoveUpText, args);
+
+    internal string FormatFilterInputLabelText(params object?[] args) => FormatText(nameof(FilterInputLabelText), FilterInputLabelText, t => t.GridFilterInputLabelText, args);
+
+    internal string FormatPaginationItemsTextFormat(params object?[] args) => FormatText(nameof(PaginationItemsTextFormat), PaginationItemsTextFormat, t => t.GridPaginationItemsTextFormat, args);
+
+    internal string FormatUnnamedSortColumnText(params object?[] args) => FormatText(nameof(UnnamedSortColumnText), UnnamedSortColumnText, t => t.GridUnnamedSortColumnText, args);
     internal static string FormatText(string format, params object?[] args)
     {
         try
@@ -510,7 +521,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
             builder.OpenElement(104, "input");
             builder.AddAttribute(105, "class", "form-check-input bb-grid-form-check-input");
             builder.AddAttribute(106, "type", "checkbox");
-            builder.AddAttribute(107, "aria-label", RowSelectionLabel?.Invoke(rowData) ?? SelectRowText);
+            builder.AddAttribute(107, "aria-label", RowSelectionLabel?.Invoke(rowData) ?? selectRowText);
 
             if (IsItemSelected(rowData)) builder.AddAttribute(108, "checked", "checked");
 
@@ -627,7 +638,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
         if (endRecord > totalCount)
             endRecord = totalCount ?? 0;
 
-        return string.Format(PaginationItemsTextFormat, startRecord, endRecord, totalCount);
+        return FormatPaginationItemsTextFormat(startRecord, endRecord, totalCount);
     }
 
     private int GetTotalPagesCount()
@@ -746,7 +757,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
         columnOrder = keys.SequenceEqual(declared, StringComparer.Ordinal) ? null : keys;
 
         var listed = GetChooserColumns();
-        var status = FormatText(ColumnChooserMovedText, GetColumnLabel(column), listed.IndexOf(column) + 1, listed.Count);
+        var status = FormatColumnChooserMovedText(GetColumnLabel(column), listed.IndexOf(column) + 1, listed.Count);
 
         // The same announcement twice in a row is announced again only if the text changes in between.
         if (status == columnChooserStatus)
@@ -1466,7 +1477,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
                                             builder.OpenElement(105, "input");
                                             builder.AddAttribute(106, "class", "form-check-input");
                                             builder.AddAttribute(107, "type", "checkbox");
-                                            builder.AddAttribute(108, "aria-label", SelectAllRowsText);
+                                            builder.AddAttribute(108, "aria-label", selectAllRowsText);
 
                                             // disable the checkbox
                                             // remove the onchange event binding
@@ -1490,7 +1501,7 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
                                             // A header cell needs a name even when single selection has no "select all" checkbox.
                                             builder.OpenElement(113, "span");
                                             builder.AddAttribute(114, "class", "visually-hidden");
-                                            builder.AddContent(115, SelectRowText);
+                                            builder.AddContent(115, selectRowText);
                                             builder.CloseElement(); // close: span
                                         }
 
@@ -1761,5 +1772,33 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string UnnamedSortColumnText { get; set; } = "Sort column {0}";
 
+    // Resolved built-in texts: the value set on this Grid, then the app-wide BlazorBootstrapTexts, then English
+    // (rules.md: Localizable user-facing text).
+
+    private string columnChooserButtonText => GetText(nameof(ColumnChooserButtonText), ColumnChooserButtonText, t => t.GridColumnChooserButtonText);
+
+    private string columnChooserLastColumnText => GetText(nameof(ColumnChooserLastColumnText), ColumnChooserLastColumnText, t => t.GridColumnChooserLastColumnText);
+
+    private string columnChooserNoMatchText => GetText(nameof(ColumnChooserNoMatchText), ColumnChooserNoMatchText, t => t.GridColumnChooserNoMatchText);
+
+    private string columnChooserResetText => GetText(nameof(ColumnChooserResetText), ColumnChooserResetText, t => t.GridColumnChooserResetText);
+
+    private string columnChooserSearchPlaceholderText => GetText(nameof(ColumnChooserSearchPlaceholderText), ColumnChooserSearchPlaceholderText, t => t.GridColumnChooserSearchPlaceholderText);
+
+    private string emptyText => GetText(nameof(EmptyText), EmptyText, t => t.GridEmptyText);
+
+    private string enumFilterSelectText => GetText(nameof(EnumFilterSelectText), EnumFilterSelectText, t => t.GridEnumFilterSelectText);
+
+    private string exportButtonText => GetText(nameof(ExportButtonText), ExportButtonText, t => t.GridExportButtonText);
+
+    private string exportErrorText => GetText(nameof(ExportErrorText), ExportErrorText, t => t.GridExportErrorText);
+
+    private string exportNoDataText => GetText(nameof(ExportNoDataText), ExportNoDataText, t => t.GridExportNoDataText);
+
+    private string itemsPerPageText => GetText(nameof(ItemsPerPageText), ItemsPerPageText, t => t.GridItemsPerPageText);
+
+    private string selectAllRowsText => GetText(nameof(SelectAllRowsText), SelectAllRowsText, t => t.GridSelectAllRowsText);
+
+    private string selectRowText => GetText(nameof(SelectRowText), SelectRowText, t => t.GridSelectRowText);
     #endregion
 }

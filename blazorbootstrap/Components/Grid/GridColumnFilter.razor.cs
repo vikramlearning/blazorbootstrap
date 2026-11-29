@@ -133,18 +133,37 @@ public partial class GridColumnFilter : BlazorBootstrapComponentBase
        builder.CloseElement();
    };
 
+    private IEnumerable<FilterOperatorInfo> TranslateFilterOperators(IEnumerable<FilterOperatorInfo> filters) =>
+        filters.Select(filter => filter with { Text = GetFilterOperatorText(filter) }).ToList();
+
     private async Task<IEnumerable<FilterOperatorInfo>> GetFilterOperatorsAsync(string propertyTypeName)
     {
         if (FiltersTranslationProvider is null)
-            return FilterOperatorUtility.GetFilterOperators(PropertyTypeName!);
+            return TranslateFilterOperators(FilterOperatorUtility.GetFilterOperators(PropertyTypeName!));
 
         var filters = await FiltersTranslationProvider.Invoke();
 
         if (!(filters?.Any() ?? false))
-            return FilterOperatorUtility.GetFilterOperators(PropertyTypeName!);
+            return TranslateFilterOperators(FilterOperatorUtility.GetFilterOperators(PropertyTypeName!));
 
         return FilterOperatorUtility.GetFilterOperators(PropertyTypeName!, filters!);
     }
+
+    private string GetFilterOperatorText(FilterOperatorInfo filter) => filter.FilterOperator switch
+    {
+        FilterOperator.Equals => GetText(null, t => t.GridFilterOperatorEqualsText),
+        FilterOperator.NotEquals => GetText(null, t => t.GridFilterOperatorNotEqualsText),
+        FilterOperator.LessThan => GetText(null, t => t.GridFilterOperatorLessThanText),
+        FilterOperator.LessThanOrEquals => GetText(null, t => t.GridFilterOperatorLessThanOrEqualsText),
+        FilterOperator.GreaterThan => GetText(null, t => t.GridFilterOperatorGreaterThanText),
+        FilterOperator.GreaterThanOrEquals => GetText(null, t => t.GridFilterOperatorGreaterThanOrEqualsText),
+        FilterOperator.Contains => GetText(null, t => t.GridFilterOperatorContainsText),
+        FilterOperator.DoesNotContain => GetText(null, t => t.GridFilterOperatorDoesNotContainText),
+        FilterOperator.StartsWith => GetText(null, t => t.GridFilterOperatorStartsWithText),
+        FilterOperator.EndsWith => GetText(null, t => t.GridFilterOperatorEndsWithText),
+        FilterOperator.Clear => GetText(null, t => t.GridFilterOperatorClearText),
+        _ => filter.Text
+    };
 
     private async Task OnEnumFilterValueChangedAsync(object enumValue)
     {

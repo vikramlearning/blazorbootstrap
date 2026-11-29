@@ -120,6 +120,336 @@ public class BlazorBootstrapTexts
     public virtual string FileInputSelectedFilesAriaLabel => "Selected files";
 
     /// <summary>
+    /// Gets the text of the Grid column chooser button and the accessible name of its list.
+    /// <para>
+    /// Default value is 'Columns'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Columns")]
+    [Description("Text of the Grid column chooser button and the accessible name of its list.")]
+    public virtual string GridColumnChooserButtonText => "Columns";
+
+    /// <summary>
+    /// Gets the note shown in the Grid column chooser when only one column is visible.
+    /// <para>
+    /// Default value is 'At least one column stays visible.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("At least one column stays visible.")]
+    [Description("Note shown in the Grid column chooser when only one column is visible.")]
+    public virtual string GridColumnChooserLastColumnText => "At least one column stays visible.";
+
+    /// <summary>
+    /// Gets the accessible name and tooltip format of the Grid column chooser move-down button; {0} is the column.
+    /// <para>
+    /// Default value is 'Move {0} down'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Move {0} down")]
+    [Description("Accessible name and tooltip format of the Grid column chooser move-down button; {0} is the column.")]
+    public virtual string GridColumnChooserMoveDownText => "Move {0} down";
+
+    /// <summary>
+    /// Gets the status announced after a Grid column moves; {0} is the column, {1} its position, {2} the column count.
+    /// <para>
+    /// Default value is '{0} moved to position {1} of {2}.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} moved to position {1} of {2}.")]
+    [Description("Status announced after a Grid column moves; {0} is the column, {1} its position, {2} the column count.")]
+    public virtual string GridColumnChooserMovedText => "{0} moved to position {1} of {2}.";
+
+    /// <summary>
+    /// Gets the accessible name and tooltip format of the Grid column chooser move-up button; {0} is the column.
+    /// <para>
+    /// Default value is 'Move {0} up'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Move {0} up")]
+    [Description("Accessible name and tooltip format of the Grid column chooser move-up button; {0} is the column.")]
+    public virtual string GridColumnChooserMoveUpText => "Move {0} up";
+
+    /// <summary>
+    /// Gets the text shown when the Grid column chooser search matches no column.
+    /// <para>
+    /// Default value is 'No columns match'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No columns match")]
+    [Description("Text shown when the Grid column chooser search matches no column.")]
+    public virtual string GridColumnChooserNoMatchText => "No columns match";
+
+    /// <summary>
+    /// Gets the text of the Grid column chooser reset button.
+    /// <para>
+    /// Default value is 'Reset to default'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Reset to default")]
+    [Description("Text of the Grid column chooser reset button.")]
+    public virtual string GridColumnChooserResetText => "Reset to default";
+
+    /// <summary>
+    /// Gets the placeholder and accessible name of the Grid column chooser search field.
+    /// <para>
+    /// Default value is 'Search columns'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Search columns")]
+    [Description("Placeholder and accessible name of the Grid column chooser search field.")]
+    public virtual string GridColumnChooserSearchPlaceholderText => "Search columns";
+
+    /// <summary>
+    /// Gets the text shown when the Grid has no rows.
+    /// <para>
+    /// Default value is 'No records to display'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No records to display")]
+    [Description("Text shown when the Grid has no rows.")]
+    public virtual string GridEmptyText => "No records to display";
+
+    /// <summary>
+    /// Gets the placeholder text of the Grid enum filter.
+    /// <para>
+    /// Default value is 'Select'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Select")]
+    [Description("Placeholder text of the Grid enum filter.")]
+    public virtual string GridEnumFilterSelectText => "Select";
+
+    /// <summary>
+    /// Gets the text of the Grid export button.
+    /// <para>
+    /// Default value is 'Export CSV'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Export CSV")]
+    [Description("Text of the Grid export button.")]
+    public virtual string GridExportButtonText => "Export CSV";
+
+    /// <summary>
+    /// Gets the status shown when the Grid export fails.
+    /// <para>
+    /// Default value is 'The rows could not be exported. Try again.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("The rows could not be exported. Try again.")]
+    [Description("Status shown when the Grid export fails.")]
+    public virtual string GridExportErrorText => "The rows could not be exported. Try again.";
+
+    /// <summary>
+    /// Gets the status shown when the Grid has no rows to export.
+    /// <para>
+    /// Default value is 'There are no rows to export.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("There are no rows to export.")]
+    [Description("Status shown when the Grid has no rows to export.")]
+    public virtual string GridExportNoDataText => "There are no rows to export.";
+
+    /// <summary>
+    /// Gets the accessible-name format of a Grid column filter; {0} is the column.
+    /// <para>
+    /// Default value is 'Filter by {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Filter by {0}")]
+    [Description("Accessible-name format of a Grid column filter; {0} is the column.")]
+    public virtual string GridFilterInputLabelText => "Filter by {0}";
+
+    /// <summary>
+    /// Gets the name of the Grid filter operator that clears the filter.
+    /// <para>
+    /// Default value is 'Clear'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Clear")]
+    [Description("Name of the Grid filter operator that clears the filter.")]
+    public virtual string GridFilterOperatorClearText => "Clear";
+
+    /// <summary>
+    /// Gets the name of the Grid Contains filter operator.
+    /// <para>
+    /// Default value is 'Contains'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Contains")]
+    [Description("Name of the Grid Contains filter operator.")]
+    public virtual string GridFilterOperatorContainsText => "Contains";
+
+    /// <summary>
+    /// Gets the name of the Grid Does not contain filter operator.
+    /// <para>
+    /// Default value is 'Does not contain'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Does not contain")]
+    [Description("Name of the Grid Does not contain filter operator.")]
+    public virtual string GridFilterOperatorDoesNotContainText => "Does not contain";
+
+    /// <summary>
+    /// Gets the name of the Grid Ends with filter operator.
+    /// <para>
+    /// Default value is 'Ends with'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Ends with")]
+    [Description("Name of the Grid Ends with filter operator.")]
+    public virtual string GridFilterOperatorEndsWithText => "Ends with";
+
+    /// <summary>
+    /// Gets the name of the Grid Equals filter operator.
+    /// <para>
+    /// Default value is 'Equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Equals")]
+    [Description("Name of the Grid Equals filter operator.")]
+    public virtual string GridFilterOperatorEqualsText => "Equals";
+
+    /// <summary>
+    /// Gets the name of the Grid Greater than or equals filter operator.
+    /// <para>
+    /// Default value is 'Greater than or equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Greater than or equals")]
+    [Description("Name of the Grid Greater than or equals filter operator.")]
+    public virtual string GridFilterOperatorGreaterThanOrEqualsText => "Greater than or equals";
+
+    /// <summary>
+    /// Gets the name of the Grid Greater than filter operator.
+    /// <para>
+    /// Default value is 'Greater than'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Greater than")]
+    [Description("Name of the Grid Greater than filter operator.")]
+    public virtual string GridFilterOperatorGreaterThanText => "Greater than";
+
+    /// <summary>
+    /// Gets the name of the Grid Less than or equals filter operator.
+    /// <para>
+    /// Default value is 'Less than or equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Less than or equals")]
+    [Description("Name of the Grid Less than or equals filter operator.")]
+    public virtual string GridFilterOperatorLessThanOrEqualsText => "Less than or equals";
+
+    /// <summary>
+    /// Gets the name of the Grid Less than filter operator.
+    /// <para>
+    /// Default value is 'Less than'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Less than")]
+    [Description("Name of the Grid Less than filter operator.")]
+    public virtual string GridFilterOperatorLessThanText => "Less than";
+
+    /// <summary>
+    /// Gets the name of the Grid Not equals filter operator.
+    /// <para>
+    /// Default value is 'Not equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Not equals")]
+    [Description("Name of the Grid Not equals filter operator.")]
+    public virtual string GridFilterOperatorNotEqualsText => "Not equals";
+
+    /// <summary>
+    /// Gets the name of the Grid Starts with filter operator.
+    /// <para>
+    /// Default value is 'Starts with'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Starts with")]
+    [Description("Name of the Grid Starts with filter operator.")]
+    public virtual string GridFilterOperatorStartsWithText => "Starts with";
+
+    /// <summary>
+    /// Gets the text and accessible name of the Grid page-size selector.
+    /// <para>
+    /// Default value is 'Items per page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Items per page")]
+    [Description("Text and accessible name of the Grid page-size selector.")]
+    public virtual string GridItemsPerPageText => "Items per page";
+
+    /// <summary>
+    /// Gets the grid paging summary format; {0} is the first row, {1} the last row, {2} the total.
+    /// <para>
+    /// Default value is '{0} - {1} of {2} items'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} - {1} of {2} items")]
+    [Description("Grid paging summary format; {0} is the first row, {1} the last row, {2} the total.")]
+    public virtual string GridPaginationItemsTextFormat => "{0} - {1} of {2} items";
+
+    /// <summary>
+    /// Gets the accessible name of the Grid select-all checkbox.
+    /// <para>
+    /// Default value is 'Select all rows'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Select all rows")]
+    [Description("Accessible name of the Grid select-all checkbox.")]
+    public virtual string GridSelectAllRowsText => "Select all rows";
+
+    /// <summary>
+    /// Gets the accessible name of a Grid row selection checkbox.
+    /// <para>
+    /// Default value is 'Select row'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Select row")]
+    [Description("Accessible name of a Grid row selection checkbox.")]
+    public virtual string GridSelectRowText => "Select row";
+
+    /// <summary>
+    /// Gets the accessible-name format of the sort button of a Grid column without header text; {0} is the column position.
+    /// <para>
+    /// Default value is 'Sort column {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Sort column {0}")]
+    [Description("Accessible-name format of the sort button of a Grid column without header text; {0} is the column position.")]
+    public virtual string GridUnnamedSortColumnText => "Sort column {0}";
+
+    /// <summary>
     /// Gets the accessible name of the <see cref="Modal" /> header close button.
     /// <para>
     /// Default value is 'Close'.

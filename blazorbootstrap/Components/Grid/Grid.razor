@@ -28,21 +28,21 @@
             {
                 <span class="small text-body-secondary" role="status">@exportStatus</span>
                 <Button Size="ButtonSize.Small" Color="ButtonColor.Secondary" @onclick="ExportToCsvAsync">
-                    <Icon Name="IconName.Download" class="me-1" aria-hidden="true" />@ExportButtonText
+                    <Icon Name="IconName.Download" class="me-1" aria-hidden="true" />@exportButtonText
                 </Button>
             }
             @if (AllowColumnChooser)
             {
             <Dropdown AutoCloseBehavior="DropdownAutoCloseBehavior.Outside" Size="DropdownSize.Small" Color="DropdownColor.Secondary">
                 <DropdownToggleButton>
-                    <Icon Name="IconName.LayoutThreeColumns" class="me-1" aria-hidden="true" />@ColumnChooserButtonText
+                    <Icon Name="IconName.LayoutThreeColumns" class="me-1" aria-hidden="true" />@columnChooserButtonText
                 </DropdownToggleButton>
                 <DropdownMenu Class="p-2 bb-grid-column-chooser">
                     <li>
                         <input type="search"
                                class="form-control form-control-sm mb-2"
-                               placeholder="@ColumnChooserSearchPlaceholderText"
-                               aria-label="@ColumnChooserSearchPlaceholderText"
+                               placeholder="@columnChooserSearchPlaceholderText"
+                               aria-label="@columnChooserSearchPlaceholderText"
                                autocomplete="off"
                                value="@columnChooserSearch"
                                @oninput="args => columnChooserSearch = args.Value?.ToString() ?? string.Empty" />
@@ -50,11 +50,11 @@
                     <li>
                         @if (matchingColumns.Count == 0)
                         {
-                            <p class="small text-body-secondary mb-2">@ColumnChooserNoMatchText</p>
+                            <p class="small text-body-secondary mb-2">@columnChooserNoMatchText</p>
                         }
                         else
                         {
-                            <ul class="list-unstyled mb-2 overflow-auto bb-grid-column-chooser-list" aria-label="@ColumnChooserButtonText">
+                            <ul class="list-unstyled mb-2 overflow-auto bb-grid-column-chooser-list" aria-label="@columnChooserButtonText">
                                 @foreach (var column in matchingColumns)
                                 {
                                     var label = GetColumnLabel(column);
@@ -90,16 +90,16 @@
                                            the top or the end) would drop keyboard focus. MoveColumnAsync ignores a move past either end. *@
                                         <button type="button"
                                                 class="btn btn-sm btn-link p-1 text-body-secondary @(isFirst ? "disabled" : "")"
-                                                aria-label="@FormatText(ColumnChooserMoveUpText, label)"
-                                                title="@FormatText(ColumnChooserMoveUpText, label)"
+                                                aria-label="@FormatColumnChooserMoveUpText(label)"
+                                                title="@FormatColumnChooserMoveUpText(label)"
                                                 aria-disabled="@(isFirst ? "true" : null)"
                                                 @onclick="() => MoveColumnAsync(column, -1)">
                                             <Icon Name="IconName.ArrowUp" aria-hidden="true" />
                                         </button>
                                         <button type="button"
                                                 class="btn btn-sm btn-link p-1 text-body-secondary @(isLast ? "disabled" : "")"
-                                                aria-label="@FormatText(ColumnChooserMoveDownText, label)"
-                                                title="@FormatText(ColumnChooserMoveDownText, label)"
+                                                aria-label="@FormatColumnChooserMoveDownText(label)"
+                                                title="@FormatColumnChooserMoveDownText(label)"
                                                 aria-disabled="@(isLast ? "true" : null)"
                                                 @onclick="() => MoveColumnAsync(column, 1)">
                                             <Icon Name="IconName.ArrowDown" aria-hidden="true" />
@@ -110,11 +110,11 @@
                         }
                         @if (chooserColumns.Any(c => !c.AlwaysVisible && IsColumnLocked(c, displayColumns.Count)))
                         {
-                            <p id="@lockedNoteId" class="small text-body-secondary mb-2">@ColumnChooserLastColumnText</p>
+                            <p id="@lockedNoteId" class="small text-body-secondary mb-2">@columnChooserLastColumnText</p>
                         }
                     </li>
                     <li class="border-top pt-2">
-                        <button type="button" class="btn btn-sm btn-link px-0" @onclick="ResetColumnsAsync">@ColumnChooserResetText</button>
+                        <button type="button" class="btn btn-sm btn-link px-0" @onclick="ResetColumnsAsync">@columnChooserResetText</button>
                         <span class="visually-hidden" role="status">@columnChooserStatus</span>
                     </li>
                 </DropdownMenu>
@@ -182,10 +182,10 @@
                                 {
                                     @if (column.Filterable)
                                     {
-                                        <GridColumnFilter EnumFilterSelectText="@EnumFilterSelectText"
+                                        <GridColumnFilter EnumFilterSelectText="@enumFilterSelectText"
                                         FilterButtonColor="@column.FilterButtonColor"
                                         FilterButtonCSSClass="@column.FilterButtonCSSClass"
-                                        FilterInputLabel="@FormatText(FilterInputLabelText, GetColumnLabel(column))"
+                                        FilterInputLabel="@FormatFilterInputLabelText(GetColumnLabel(column))"
                                         FilterOperator="@column.FilterOperator"
                                         FilterValue="@column.FilterValue"
                                         FilterWidth="@column.FilterTextboxWidth"
@@ -240,7 +240,7 @@
                                     <div class="fs-3">
                                         <Icon Name="IconName.Inbox" />
                                     </div>
-                                    <div>@EmptyText</div>
+                                    <div>@emptyText</div>
                                 </div>
                             }
                             else
@@ -349,14 +349,14 @@
                 <div>
                     <div class="d-flex justify-content-center align-middle">
                         <div>
-                            <InputSelect class="form-select" aria-label="@ItemsPerPageText" TValue="int" Value="@pageSize" ValueExpression="() => pageSize" ValueChanged="async (value) => await OnPageSizeChangedAsync(value)">
+                            <InputSelect class="form-select" aria-label="@itemsPerPageText" TValue="int" Value="@pageSize" ValueExpression="() => pageSize" ValueChanged="async (value) => await OnPageSizeChangedAsync(value)">
                                 @foreach (var i in PageSizeSelectorItems)
                                 {
                                     <option value="@i">@i</option>
                                 }
                             </InputSelect>
                         </div>
-                        <div class="bb-grid-pagination-text">@ItemsPerPageText</div>
+                        <div class="bb-grid-pagination-text">@itemsPerPageText</div>
                     </div>
                 </div>
             }
