@@ -1,0 +1,16 @@
+﻿<Sidebar2 Href="/" IconName="IconName.BootstrapFill" Title="Blazor Bootstrap" TogglerTitle="Navigatiemenu" DataProvider="DataProvider" />
+
+@code {
+    private IEnumerable<NavItem>? navItems;
+
+    private Task<Sidebar2DataProviderResult> DataProvider(Sidebar2DataProviderRequest request)
+    {
+        navItems ??= new List<NavItem>
+        {
+            new NavItem { Id = "1", Href = "/demos/getting-started", IconName = IconName.HouseDoorFill, Text = "Aan de slag" },
+            new NavItem { Id = "2", Href = "/demos/localization", IconName = IconName.Translate, Text = "Lokalisatie" }
+        };
+
+        return Task.FromResult(request.ApplyTo(navItems));
+    }
+}

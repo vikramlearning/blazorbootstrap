@@ -36,6 +36,23 @@
     <Demo Type="typeof(ThemeSwitcher_Demo_03_Events)" Tabs="false" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>ThemeSwitcher</b> has an English default. The example below sets the texts in <b>Dutch</b>; screen readers announce the Dutch names.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>LightText</code>, <code>DarkText</code> and <code>AutoText</code> for the menu items.</li>
+                <li>Set <code>ToggleText</code> for the small-screen label and <code>ToggleAriaLabelFormat</code> for the toggle's name; <code>{0}</code> is the chosen theme.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(ThemeSwitcher_Demo_04_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\ThemeSwitcher\ThemeSwitcher_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_ThemeSwitcher;
     private const string pageTitle = "Blazor Theme Switcher";

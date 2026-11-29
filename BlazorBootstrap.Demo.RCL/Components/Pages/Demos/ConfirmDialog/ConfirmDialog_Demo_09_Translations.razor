@@ -1,0 +1,14 @@
+﻿<ConfirmDialog @ref="dialog" />
+
+<Button Color="ButtonColor.Danger" @onclick="DeleteAsync">Verwijderen</Button>
+
+@code {
+    private ConfirmDialog dialog = default!;
+
+    private async Task DeleteAsync()
+    {
+        var options = new ConfirmDialogOptions { CloseButtonAriaLabel = "Sluiten", YesButtonText = "Ja", NoButtonText = "Nee" };
+
+        await dialog.ShowAsync("Bestelling verwijderen?", "Dit kan niet ongedaan worden gemaakt.", options);
+    }
+}
