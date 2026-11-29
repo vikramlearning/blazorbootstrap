@@ -17,7 +17,7 @@
             {
                 <li class="list-group-item d-flex align-items-center justify-content-between">
                     <span>@file.Name</span>
-                    <button type="button" class="btn-close" aria-label="Remove @file.Name" @onclick="async () => await RemoveFileAsync(file)"></button>
+                    <button type="button" class="btn-close" aria-label="@GetRemoveFileAriaLabel(file)" @onclick="async () => await RemoveFileAsync(file)"></button>
                 </li>
             }
         </ul>

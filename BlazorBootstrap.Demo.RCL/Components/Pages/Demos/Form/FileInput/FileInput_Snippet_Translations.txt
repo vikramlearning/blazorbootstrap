@@ -3,5 +3,6 @@ public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
     public override string FileInputAriaLabel => localizer["Select files"];
     public override string FileInputSelectedFilesAriaLabel => localizer["Selected files"];
+    public override string FileInputRemoveFileAriaLabelFormat => localizer["Remove {0}"];
     public override string FileInputMaxFileCountErrorMessage => localizer["{FileName}: the maximum number of files has been reached."];
 }
