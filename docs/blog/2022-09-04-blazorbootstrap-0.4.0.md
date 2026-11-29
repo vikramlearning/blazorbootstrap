@@ -30,6 +30,6 @@ We are excited to release `0.4.0` with new blazor autocomplete component.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Blazor AutoComplete Component Demos](https://demos.getblazorbootstrap.com/autocomplete)
-- [Blazor AutoComplete Component Documentation](https://getblazorbootstrap.com/docs/forms/autocomplete)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Blazor AutoComplete Component Demos](https://demos.blazorbootstrap.com/demos/form/autocomplete)
+- [Blazor AutoComplete Component Documentation](https://docs.blazorbootstrap.com/forms/autocomplete)

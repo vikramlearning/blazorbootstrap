@@ -20,5 +20,5 @@ We are excited to release `0.2.2` with a new component and minor updates.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Placeholders Component](https://demos.getblazorbootstrap.com/placeholders)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Placeholders Component](https://demos.blazorbootstrap.com/demos/placeholders)

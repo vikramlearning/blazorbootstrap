@@ -73,4 +73,4 @@ We are excited to release version v3.0.0-preview.1, which includes a Charts, Gri
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)

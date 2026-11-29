@@ -40,10 +40,10 @@ We are excited to release 1.9.5 with Grid, TimeInput, and Modal component update
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Grid Component Documentation](https://getblazorbootstrap.com/docs/components/grid)
-- [Blazor TimeInput Component Documentation](https://getblazorbootstrap.com/docs/forms/time-input)
-- [Blazor Switch Component Documentation](https://getblazorbootstrap.com/docs/forms/switch)
-- [Blazor Modal Component Documentation](https://getblazorbootstrap.com/docs/components/modal)
-- [Blazor Line Chart Component Documentation](https://getblazorbootstrap.com/docs/components/charts)
-- [Blazor Sidebar Component Documentation](https://getblazorbootstrap.com/docs/components/sidebar)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Grid Component Documentation](https://docs.blazorbootstrap.com/components/grid)
+- [Blazor TimeInput Component Documentation](https://docs.blazorbootstrap.com/forms/time-input)
+- [Blazor Switch Component Documentation](https://docs.blazorbootstrap.com/forms/switch)
+- [Blazor Modal Component Documentation](https://docs.blazorbootstrap.com/components/modal)
+- [Blazor Line Chart Component Documentation](https://docs.blazorbootstrap.com/components/charts)
+- [Blazor Sidebar Component Documentation](https://docs.blazorbootstrap.com/components/sidebar)

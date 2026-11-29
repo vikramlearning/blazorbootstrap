@@ -20,5 +20,5 @@ We are excited to release `0.2.3` with a new component and minor updates.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Tabs Component](https://demos.getblazorbootstrap.com/tabs)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Tabs Component](https://demos.blazorbootstrap.com/demos/tabs)

@@ -40,4 +40,4 @@ We are excited to release version 3.0.0-preview.2, which includes new polar area
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)

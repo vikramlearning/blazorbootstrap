@@ -25,6 +25,6 @@ We are excited to release 1.2.0, with new CurrencyInput component, and more exam
 - New examples for 'Blazor Confirm Dialog Component'
 
 ## Links
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Blazor CurrencyInput Documentation](https://getblazorbootstrap.com/docs/forms/currency-input)
+- [Blazor CurrencyInput Documentation](https://docs.blazorbootstrap.com/forms/currency-input)

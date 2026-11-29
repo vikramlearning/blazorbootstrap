@@ -30,4 +30,4 @@ We are excited to release `0.1.0` with lots of updates.
 
 We are happy to share the demo website link.
 
-- https://demos.getblazorbootstrap.com/
+- https://demos.blazorbootstrap.com/

@@ -42,5 +42,5 @@ We are excited to release 1.10.5 with enhancements to accordion, grid, modal, to
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
 - [Documentation](https://docs.blazorbootstrap.com/)

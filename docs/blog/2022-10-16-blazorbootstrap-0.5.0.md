@@ -38,8 +38,8 @@ We are excited to release `0.5.0` with new blazor chart components.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/charts)
-- [Blazor Bar Chart Component Documentation](https://getblazorbootstrap.com/docs/data-visualization/bar-chart)
-- [Blazor Doughnut Chart Component Documentation](https://getblazorbootstrap.com/docs/data-visualization/doughnut-chart)
-- [Blazor Line Chart Component Documentation](https://getblazorbootstrap.com/docs/data-visualization/line-chart)
-- [Blazor Pie Chart Component Documentation](https://getblazorbootstrap.com/docs/data-visualization/pie-chart)
+- [Demo Website](https://demos.blazorbootstrap.com/demos/charts)
+- [Blazor Bar Chart Component Documentation](https://docs.blazorbootstrap.com/data-visualization/bar-chart)
+- [Blazor Doughnut Chart Component Documentation](https://docs.blazorbootstrap.com/data-visualization/doughnut-chart)
+- [Blazor Line Chart Component Documentation](https://docs.blazorbootstrap.com/data-visualization/line-chart)
+- [Blazor Pie Chart Component Documentation](https://docs.blazorbootstrap.com/data-visualization/pie-chart)

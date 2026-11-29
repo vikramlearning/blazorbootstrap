@@ -29,7 +29,7 @@ We are excited to release 1.8.2 with Grid, Button and DateInput components updat
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Grid Documentation](https://getblazorbootstrap.com/docs/components/grid)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Grid Documentation](https://docs.blazorbootstrap.com/components/grid)
 - [Blazor Buttons Documentation](https://demos.blazorbootstrap.com/buttons)
-- [Blazor Date Input Documentation](https://getblazorbootstrap.com/docs/forms/date-input)
+- [Blazor Date Input Documentation](https://docs.blazorbootstrap.com/forms/date-input)

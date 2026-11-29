@@ -44,9 +44,9 @@ We are excited to release 1.6.0 with new TimeInput component and other updates!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor TimeInput Documentation](https://getblazorbootstrap.com/docs/forms/time-input)
-- [Blazor Grid Documentation](https://getblazorbootstrap.com/docs/components/grid)
-- [Blazor DateInput Documentation](https://getblazorbootstrap.com/docs/forms/date-input)
-- [Blazor Modal Documentation](https://getblazorbootstrap.com/docs/components/modal)
-- [Blazor Offcanvas Documentation](https://getblazorbootstrap.com/docs/components/offcanvas)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor TimeInput Documentation](https://docs.blazorbootstrap.com/forms/time-input)
+- [Blazor Grid Documentation](https://docs.blazorbootstrap.com/components/grid)
+- [Blazor DateInput Documentation](https://docs.blazorbootstrap.com/forms/date-input)
+- [Blazor Modal Documentation](https://docs.blazorbootstrap.com/components/modal)
+- [Blazor Offcanvas Documentation](https://docs.blazorbootstrap.com/components/offcanvas)

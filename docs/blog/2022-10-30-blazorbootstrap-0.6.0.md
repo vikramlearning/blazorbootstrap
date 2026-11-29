@@ -39,6 +39,6 @@ We are excited to release `0.6.0` with the new blazor progress component and enh
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/charts)
-- [Blazor Progress Component Documentation](https://getblazorbootstrap.com/docs/components/progress)
-- [Blazor Toasts Component Documentation](https://getblazorbootstrap.com/docs/components/toasts)
+- [Demo Website](https://demos.blazorbootstrap.com/demos/charts)
+- [Blazor Progress Component Documentation](https://docs.blazorbootstrap.com/components/progress)
+- [Blazor Toasts Component Documentation](https://docs.blazorbootstrap.com/components/toasts)

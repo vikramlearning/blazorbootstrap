@@ -39,5 +39,5 @@ We are excited to release 1.10.2 with enhancements to autocomplete, charts, conf
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Chart Components Documentation](https://getblazorbootstrap.com/docs/components/charts)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Chart Components Documentation](https://docs.blazorbootstrap.com/components/charts)

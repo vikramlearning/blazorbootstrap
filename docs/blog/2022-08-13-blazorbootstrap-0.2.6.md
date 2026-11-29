@@ -21,6 +21,6 @@ We are excited to release `0.2.6` with enhancements and bug fixes.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Icons](https://getblazorbootstrap.com/docs/content/icons)
-- [Button Component](https://getblazorbootstrap.com/docs/components/buttons)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Icons](https://docs.blazorbootstrap.com/content/icons)
+- [Button Component](https://docs.blazorbootstrap.com/components/buttons)

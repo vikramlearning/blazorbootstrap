@@ -31,5 +31,5 @@ We are excited to release 2.0.0 with Core updates, Spinner Component, and other 
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Chart Components Documentation](https://getblazorbootstrap.com/docs/components/charts)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Chart Components Documentation](https://docs.blazorbootstrap.com/components/charts)

@@ -25,5 +25,5 @@ We are excited to release 1.4.0, with new sidebar and more examples!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Sidebar Documentation](https://getblazorbootstrap.com/docs/components/sidebar)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Sidebar Documentation](https://docs.blazorbootstrap.com/components/sidebar)

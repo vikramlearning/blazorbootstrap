@@ -23,5 +23,5 @@ We are excited to release `0.5.1` with blazor grid enhancements.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/grid)
-- [Blazor Grid Component Documentation](https://getblazorbootstrap.com/docs/components/grid)
+- [Demo Website](https://demos.blazorbootstrap.com/demos/grid/overview)
+- [Blazor Grid Component Documentation](https://docs.blazorbootstrap.com/components/grid)

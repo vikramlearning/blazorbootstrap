@@ -36,6 +36,6 @@ We are excited to release `0.3.0` with significant enhancements to the grid comp
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Grid Demos](https://demos.getblazorbootstrap.com/grid)
-- [Grid Component Documentation](https://getblazorbootstrap.com/docs/components/grid)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Grid Demos](https://demos.blazorbootstrap.com/demos/grid/overview)
+- [Grid Component Documentation](https://docs.blazorbootstrap.com/components/grid)

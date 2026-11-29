@@ -25,7 +25,7 @@ We are excited to release `0.2.1` with minor updates.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Confirm Dialog](https://demos.getblazorbootstrap.com/confirm-dialog)
-- [Icons](https://demos.getblazorbootstrap.com/icons)
-- [Toasts](https://demos.getblazorbootstrap.com/toasts)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Confirm Dialog](https://demos.blazorbootstrap.com/demos/confirm-dialog)
+- [Icons](https://demos.blazorbootstrap.com/demos/icons)
+- [Toasts](https://demos.blazorbootstrap.com/demos/toasts)

@@ -20,5 +20,5 @@ We are excited to release `0.2.4` with bug fixes and docs enhancement.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Alert Component](https://getblazorbootstrap.com/docs/components/alerts)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Alert Component](https://docs.blazorbootstrap.com/components/alerts)

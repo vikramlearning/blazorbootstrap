@@ -55,5 +55,5 @@ We are excited to release version 1.11.0, featuring new PDF Viewer, Range Input,
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
 - [Documentation](https://docs.blazorbootstrap.com/)

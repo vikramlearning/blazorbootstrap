@@ -17,5 +17,5 @@ We are excited to release `0.4.2` with bug fixes.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Blazor AutoComplete Component Documentation](https://getblazorbootstrap.com/docs/components/autocomplete)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Blazor AutoComplete Component Documentation](https://docs.blazorbootstrap.com/forms/autocomplete)
