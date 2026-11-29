@@ -6,6 +6,8 @@ public partial class Button : BlazorBootstrapComponentBase
 
     private bool isFirstRenderComplete;
 
+    private bool isLoadingTextFromShowLoading;
+
     private bool previousActive;
 
     private bool previousDisabled;
@@ -165,12 +167,17 @@ public partial class Button : BlazorBootstrapComponentBase
     public void ShowLoading(string text = "")
     {
         LoadingText = text;
+        isLoadingTextFromShowLoading = true;
         Loading = true;
         Disabled = true;
         StateHasChanged();
     }
 
-    protected virtual RenderFragment ProvideDefaultLoadingTemplate() => builder => { builder.AddMarkupContent(0, $"<span class=\"spinner-border spinner-border-{(Size == ButtonSize.None ? ButtonSize.Medium : Size).ToButtonSpinnerSizeClass()}\" role=\"status\" aria-hidden=\"true\"></span> {LoadingText}"); };
+    protected virtual RenderFragment ProvideDefaultLoadingTemplate() => builder =>
+    {
+        builder.AddMarkupContent(0, $"<span class=\"spinner-border spinner-border-{(Size == ButtonSize.None ? ButtonSize.Medium : Size).ToButtonSpinnerSizeClass()}\" role=\"status\" aria-hidden=\"true\"></span>");
+        builder.AddContent(1, $" {loadingText}");
+    };
 
     private void SetAttributes()
     {
@@ -399,6 +406,8 @@ public partial class Button : BlazorBootstrapComponentBase
     [Description("Gets or sets the loading text. <b>LoadingTemplate</b> takes precedence.")]
     [Parameter]
     public string LoadingText { get; set; } = "Loading...";
+
+    private string loadingText => isLoadingTextFromShowLoading ? LoadingText : GetText(nameof(LoadingText), LoadingText, t => t.ButtonLoadingText);
 
     /// <summary>
     /// Gets or sets the button outline.

@@ -52,7 +52,7 @@ public partial class Breadcrumb : BlazorBootstrapComponentBase
     [Parameter]
     public string AriaLabel { get; set; } = "breadcrumb";
 
-        private string ariaLabel => GetText(nameof(AriaLabel), AriaLabel, t => t.BreadcrumbAriaLabel);
+    private string ariaLabel => GetText(nameof(AriaLabel), AriaLabel, t => t.BreadcrumbAriaLabel);
 
     /// <summary>
     /// Gets or sets the items.

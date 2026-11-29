@@ -271,6 +271,8 @@ public partial class Table<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string EmptyText { get; set; } = "No records to display";
 
+    private string emptyText => GetText(nameof(EmptyText), EmptyText, t => t.TableEmptyText);
+
     /// <summary>
     /// Gets or sets the footer rows (<c>&lt;tr&gt;</c> elements) written by the consumer, rendered inside <c>&lt;tfoot&gt;</c> in place
     /// of the per-column footers. Use it for labels that span columns or for several footer rows. Like the per-column footers,

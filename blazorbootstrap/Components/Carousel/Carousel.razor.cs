@@ -232,7 +232,7 @@ public partial class Carousel : BlazorBootstrapComponentBase
     [Parameter]
     public string NextButtonText { get; set; } = "Next";
 
-        private string nextButtonText => GetText(nameof(NextButtonText), NextButtonText, t => t.CarouselNextButtonText);
+    private string nextButtonText => GetText(nameof(NextButtonText), NextButtonText, t => t.CarouselNextButtonText);
 
     /// <summary>
     /// Fired when the carousel has completed its slide transition.
@@ -262,7 +262,7 @@ public partial class Carousel : BlazorBootstrapComponentBase
     [Parameter]
     public string PreviousButtonText { get; set; } = "Previous";
 
-        private string previousButtonText => GetText(nameof(PreviousButtonText), PreviousButtonText, t => t.CarouselPreviousButtonText);
+    private string previousButtonText => GetText(nameof(PreviousButtonText), PreviousButtonText, t => t.CarouselPreviousButtonText);
 
     /// <summary>
     /// Indicates whether to show indicators (dots) below the carousel to navigate between slides.

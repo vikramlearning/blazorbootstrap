@@ -600,6 +600,8 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AriaLabel { get; set; } = "Rich text editor";
 
+    private string ariaLabel => GetText(nameof(AriaLabel), AriaLabel, t => t.RichTextEditorAriaLabel);
+
     /// <summary>Gets or sets the delay, in milliseconds, before editor changes are raised.</summary>
     [AddedVersion("4.0.0")]
     [DefaultValue(300)]
@@ -726,7 +728,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AddColumnLeftText { get; set; } = "Add column to the left";
 
-        private string addColumnLeftText => GetText(nameof(AddColumnLeftText), AddColumnLeftText, t => t.RichTextEditorAddColumnLeftText);
+    private string addColumnLeftText => GetText(nameof(AddColumnLeftText), AddColumnLeftText, t => t.RichTextEditorAddColumnLeftText);
 
     /// <summary>
     /// Gets or sets the table menu item that adds a column to the right.
@@ -740,7 +742,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AddColumnRightText { get; set; } = "Add column to the right";
 
-        private string addColumnRightText => GetText(nameof(AddColumnRightText), AddColumnRightText, t => t.RichTextEditorAddColumnRightText);
+    private string addColumnRightText => GetText(nameof(AddColumnRightText), AddColumnRightText, t => t.RichTextEditorAddColumnRightText);
 
     /// <summary>
     /// Gets or sets the table menu item that adds a row above.
@@ -754,7 +756,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AddRowAboveText { get; set; } = "Add row above";
 
-        private string addRowAboveText => GetText(nameof(AddRowAboveText), AddRowAboveText, t => t.RichTextEditorAddRowAboveText);
+    private string addRowAboveText => GetText(nameof(AddRowAboveText), AddRowAboveText, t => t.RichTextEditorAddRowAboveText);
 
     /// <summary>
     /// Gets or sets the table menu item that adds a row below.
@@ -768,7 +770,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AddRowBelowText { get; set; } = "Add row below";
 
-        private string addRowBelowText => GetText(nameof(AddRowBelowText), AddRowBelowText, t => t.RichTextEditorAddRowBelowText);
+    private string addRowBelowText => GetText(nameof(AddRowBelowText), AddRowBelowText, t => t.RichTextEditorAddRowBelowText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Align center toolbar button.
@@ -782,7 +784,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlignCenterButtonTitle { get; set; } = "Align center";
 
-        private string alignCenterButtonTitle => GetText(nameof(AlignCenterButtonTitle), AlignCenterButtonTitle, t => t.RichTextEditorAlignCenterButtonTitle);
+    private string alignCenterButtonTitle => GetText(nameof(AlignCenterButtonTitle), AlignCenterButtonTitle, t => t.RichTextEditorAlignCenterButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Align justify toolbar button.
@@ -796,7 +798,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlignJustifyButtonTitle { get; set; } = "Align justify";
 
-        private string alignJustifyButtonTitle => GetText(nameof(AlignJustifyButtonTitle), AlignJustifyButtonTitle, t => t.RichTextEditorAlignJustifyButtonTitle);
+    private string alignJustifyButtonTitle => GetText(nameof(AlignJustifyButtonTitle), AlignJustifyButtonTitle, t => t.RichTextEditorAlignJustifyButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Align left toolbar button.
@@ -810,7 +812,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlignLeftButtonTitle { get; set; } = "Align left";
 
-        private string alignLeftButtonTitle => GetText(nameof(AlignLeftButtonTitle), AlignLeftButtonTitle, t => t.RichTextEditorAlignLeftButtonTitle);
+    private string alignLeftButtonTitle => GetText(nameof(AlignLeftButtonTitle), AlignLeftButtonTitle, t => t.RichTextEditorAlignLeftButtonTitle);
 
     /// <summary>
     /// Gets or sets the accessible name of the alignment toolbar group.
@@ -824,7 +826,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlignmentGroupAriaLabel { get; set; } = "Alignment";
 
-        private string alignmentGroupAriaLabel => GetText(nameof(AlignmentGroupAriaLabel), AlignmentGroupAriaLabel, t => t.RichTextEditorAlignmentGroupAriaLabel);
+    private string alignmentGroupAriaLabel => GetText(nameof(AlignmentGroupAriaLabel), AlignmentGroupAriaLabel, t => t.RichTextEditorAlignmentGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Align right toolbar button.
@@ -838,7 +840,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlignRightButtonTitle { get; set; } = "Align right";
 
-        private string alignRightButtonTitle => GetText(nameof(AlignRightButtonTitle), AlignRightButtonTitle, t => t.RichTextEditorAlignRightButtonTitle);
+    private string alignRightButtonTitle => GetText(nameof(AlignRightButtonTitle), AlignRightButtonTitle, t => t.RichTextEditorAlignRightButtonTitle);
 
     /// <summary>
     /// Gets or sets the validation message of the image alternative text field.
@@ -852,7 +854,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlternativeTextInvalidText { get; set; } = "Provide alternative text or mark this image as decorative.";
 
-        private string alternativeTextInvalidText => GetText(nameof(AlternativeTextInvalidText), AlternativeTextInvalidText, t => t.RichTextEditorAlternativeTextInvalidText);
+    private string alternativeTextInvalidText => GetText(nameof(AlternativeTextInvalidText), AlternativeTextInvalidText, t => t.RichTextEditorAlternativeTextInvalidText);
 
     /// <summary>
     /// Gets or sets the label of the image alternative text field.
@@ -866,7 +868,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AlternativeTextLabelText { get; set; } = "Alternative text";
 
-        private string alternativeTextLabelText => GetText(nameof(AlternativeTextLabelText), AlternativeTextLabelText, t => t.RichTextEditorAlternativeTextLabelText);
+    private string alternativeTextLabelText => GetText(nameof(AlternativeTextLabelText), AlternativeTextLabelText, t => t.RichTextEditorAlternativeTextLabelText);
 
     /// <summary>
     /// Gets or sets the accessible name of the apply highlight color button.
@@ -880,7 +882,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ApplyHighlightColorAriaLabel { get; set; } = "Apply highlight color";
 
-        private string applyHighlightColorAriaLabel => GetText(nameof(ApplyHighlightColorAriaLabel), ApplyHighlightColorAriaLabel, t => t.RichTextEditorApplyHighlightColorAriaLabel);
+    private string applyHighlightColorAriaLabel => GetText(nameof(ApplyHighlightColorAriaLabel), ApplyHighlightColorAriaLabel, t => t.RichTextEditorApplyHighlightColorAriaLabel);
 
     /// <summary>
     /// Gets or sets the tooltip of the apply highlight color button.
@@ -894,7 +896,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ApplyHighlightColorTitle { get; set; } = "Apply selected highlight color";
 
-        private string applyHighlightColorTitle => GetText(nameof(ApplyHighlightColorTitle), ApplyHighlightColorTitle, t => t.RichTextEditorApplyHighlightColorTitle);
+    private string applyHighlightColorTitle => GetText(nameof(ApplyHighlightColorTitle), ApplyHighlightColorTitle, t => t.RichTextEditorApplyHighlightColorTitle);
 
     /// <summary>
     /// Gets or sets the accessible name of the apply text color button.
@@ -908,7 +910,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ApplyTextColorAriaLabel { get; set; } = "Apply text color";
 
-        private string applyTextColorAriaLabel => GetText(nameof(ApplyTextColorAriaLabel), ApplyTextColorAriaLabel, t => t.RichTextEditorApplyTextColorAriaLabel);
+    private string applyTextColorAriaLabel => GetText(nameof(ApplyTextColorAriaLabel), ApplyTextColorAriaLabel, t => t.RichTextEditorApplyTextColorAriaLabel);
 
     /// <summary>
     /// Gets or sets the tooltip of the apply text color button.
@@ -922,7 +924,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ApplyTextColorTitle { get; set; } = "Apply selected text color";
 
-        private string applyTextColorTitle => GetText(nameof(ApplyTextColorTitle), ApplyTextColorTitle, t => t.RichTextEditorApplyTextColorTitle);
+    private string applyTextColorTitle => GetText(nameof(ApplyTextColorTitle), ApplyTextColorTitle, t => t.RichTextEditorApplyTextColorTitle);
 
     /// <summary>
     /// Gets or sets the name of the automatic text color.
@@ -936,7 +938,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string AutomaticColorText { get; set; } = "Automatic";
 
-        private string automaticColorText => GetText(nameof(AutomaticColorText), AutomaticColorText, t => t.RichTextEditorAutomaticColorText);
+    private string automaticColorText => GetText(nameof(AutomaticColorText), AutomaticColorText, t => t.RichTextEditorAutomaticColorText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Blockquote toolbar button.
@@ -950,7 +952,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string BlockquoteButtonTitle { get; set; } = "Blockquote";
 
-        private string blockquoteButtonTitle => GetText(nameof(BlockquoteButtonTitle), BlockquoteButtonTitle, t => t.RichTextEditorBlockquoteButtonTitle);
+    private string blockquoteButtonTitle => GetText(nameof(BlockquoteButtonTitle), BlockquoteButtonTitle, t => t.RichTextEditorBlockquoteButtonTitle);
 
     /// <summary>
     /// Gets or sets the footer name of a block quote.
@@ -964,7 +966,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string BlockQuoteText { get; set; } = "Block quote";
 
-        private string blockQuoteText => GetText(nameof(BlockQuoteText), BlockQuoteText, t => t.RichTextEditorBlockQuoteText);
+    private string blockQuoteText => GetText(nameof(BlockQuoteText), BlockQuoteText, t => t.RichTextEditorBlockQuoteText);
 
     /// <summary>
     /// Gets or sets the accessible name of the blocks and view toolbar group.
@@ -978,7 +980,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string BlocksGroupAriaLabel { get; set; } = "Blocks and view";
 
-        private string blocksGroupAriaLabel => GetText(nameof(BlocksGroupAriaLabel), BlocksGroupAriaLabel, t => t.RichTextEditorBlocksGroupAriaLabel);
+    private string blocksGroupAriaLabel => GetText(nameof(BlocksGroupAriaLabel), BlocksGroupAriaLabel, t => t.RichTextEditorBlocksGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the name of the blue color.
@@ -992,7 +994,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string BlueColorText { get; set; } = "Blue";
 
-        private string blueColorText => GetText(nameof(BlueColorText), BlueColorText, t => t.RichTextEditorBlueColorText);
+    private string blueColorText => GetText(nameof(BlueColorText), BlueColorText, t => t.RichTextEditorBlueColorText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Bold toolbar button.
@@ -1006,7 +1008,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string BoldButtonTitle { get; set; } = "Bold";
 
-        private string boldButtonTitle => GetText(nameof(BoldButtonTitle), BoldButtonTitle, t => t.RichTextEditorBoldButtonTitle);
+    private string boldButtonTitle => GetText(nameof(BoldButtonTitle), BoldButtonTitle, t => t.RichTextEditorBoldButtonTitle);
 
     /// <summary>
     /// Gets or sets the text of the dialog cancel buttons.
@@ -1020,7 +1022,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CancelButtonText { get; set; } = "Cancel";
 
-        private string cancelButtonText => GetText(nameof(CancelButtonText), CancelButtonText, t => t.RichTextEditorCancelButtonText);
+    private string cancelButtonText => GetText(nameof(CancelButtonText), CancelButtonText, t => t.RichTextEditorCancelButtonText);
 
     /// <summary>
     /// Gets or sets the label of the image caption field.
@@ -1034,7 +1036,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CaptionLabelText { get; set; } = "Caption (optional)";
 
-        private string captionLabelText => GetText(nameof(CaptionLabelText), CaptionLabelText, t => t.RichTextEditorCaptionLabelText);
+    private string captionLabelText => GetText(nameof(CaptionLabelText), CaptionLabelText, t => t.RichTextEditorCaptionLabelText);
 
     /// <summary>
     /// Gets or sets the name of the caption block style.
@@ -1048,7 +1050,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CaptionText { get; set; } = "Caption";
 
-        private string captionText => GetText(nameof(CaptionText), CaptionText, t => t.RichTextEditorCaptionText);
+    private string captionText => GetText(nameof(CaptionText), CaptionText, t => t.RichTextEditorCaptionText);
 
     /// <summary>
     /// Gets or sets the name of centered alignment, in the footer and the image alignment list.
@@ -1062,7 +1064,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CenteredText { get; set; } = "Centered";
 
-        private string centeredText => GetText(nameof(CenteredText), CenteredText, t => t.RichTextEditorCenteredText);
+    private string centeredText => GetText(nameof(CenteredText), CenteredText, t => t.RichTextEditorCenteredText);
 
     /// <summary>
     /// Gets or sets the footer character count format; {0} is the count.
@@ -1088,7 +1090,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ChooseHighlightColorText { get; set; } = "Choose highlight color";
 
-        private string chooseHighlightColorText => GetText(nameof(ChooseHighlightColorText), ChooseHighlightColorText, t => t.RichTextEditorChooseHighlightColorText);
+    private string chooseHighlightColorText => GetText(nameof(ChooseHighlightColorText), ChooseHighlightColorText, t => t.RichTextEditorChooseHighlightColorText);
 
     /// <summary>
     /// Gets or sets the name and tooltip of the text color menu button.
@@ -1102,7 +1104,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ChooseTextColorText { get; set; } = "Choose text color";
 
-        private string chooseTextColorText => GetText(nameof(ChooseTextColorText), ChooseTextColorText, t => t.RichTextEditorChooseTextColorText);
+    private string chooseTextColorText => GetText(nameof(ChooseTextColorText), ChooseTextColorText, t => t.RichTextEditorChooseTextColorText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Clear formatting toolbar button.
@@ -1116,7 +1118,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ClearFormattingButtonTitle { get; set; } = "Clear formatting";
 
-        private string clearFormattingButtonTitle => GetText(nameof(ClearFormattingButtonTitle), ClearFormattingButtonTitle, t => t.RichTextEditorClearFormattingButtonTitle);
+    private string clearFormattingButtonTitle => GetText(nameof(ClearFormattingButtonTitle), ClearFormattingButtonTitle, t => t.RichTextEditorClearFormattingButtonTitle);
 
     /// <summary>
     /// Gets or sets the accessible name of the dialog close buttons.
@@ -1130,7 +1132,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CloseButtonAriaLabel { get; set; } = "Close";
 
-        private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.RichTextEditorCloseButtonAriaLabel);
+    private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.RichTextEditorCloseButtonAriaLabel);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Code block toolbar button.
@@ -1144,7 +1146,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CodeBlockButtonTitle { get; set; } = "Code block";
 
-        private string codeBlockButtonTitle => GetText(nameof(CodeBlockButtonTitle), CodeBlockButtonTitle, t => t.RichTextEditorCodeBlockButtonTitle);
+    private string codeBlockButtonTitle => GetText(nameof(CodeBlockButtonTitle), CodeBlockButtonTitle, t => t.RichTextEditorCodeBlockButtonTitle);
 
     /// <summary>
     /// Gets or sets the footer name of a code block.
@@ -1158,7 +1160,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string CodeBlockText { get; set; } = "Code block";
 
-        private string codeBlockText => GetText(nameof(CodeBlockText), CodeBlockText, t => t.RichTextEditorCodeBlockText);
+    private string codeBlockText => GetText(nameof(CodeBlockText), CodeBlockText, t => t.RichTextEditorCodeBlockText);
 
     /// <summary>
     /// Gets or sets the label of the table columns field.
@@ -1172,7 +1174,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ColumnsLabelText { get; set; } = "Columns";
 
-        private string columnsLabelText => GetText(nameof(ColumnsLabelText), ColumnsLabelText, t => t.RichTextEditorColumnsLabelText);
+    private string columnsLabelText => GetText(nameof(ColumnsLabelText), ColumnsLabelText, t => t.RichTextEditorColumnsLabelText);
 
     /// <summary>
     /// Gets or sets the label of the decorative image checkbox.
@@ -1186,7 +1188,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string DecorativeImageText { get; set; } = "Decorative image";
 
-        private string decorativeImageText => GetText(nameof(DecorativeImageText), DecorativeImageText, t => t.RichTextEditorDecorativeImageText);
+    private string decorativeImageText => GetText(nameof(DecorativeImageText), DecorativeImageText, t => t.RichTextEditorDecorativeImageText);
 
     /// <summary>
     /// Gets or sets the table menu item that deletes the column.
@@ -1200,7 +1202,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string DeleteColumnText { get; set; } = "Delete column";
 
-        private string deleteColumnText => GetText(nameof(DeleteColumnText), DeleteColumnText, t => t.RichTextEditorDeleteColumnText);
+    private string deleteColumnText => GetText(nameof(DeleteColumnText), DeleteColumnText, t => t.RichTextEditorDeleteColumnText);
 
     /// <summary>
     /// Gets or sets the table menu item that deletes the row.
@@ -1214,7 +1216,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string DeleteRowText { get; set; } = "Delete row";
 
-        private string deleteRowText => GetText(nameof(DeleteRowText), DeleteRowText, t => t.RichTextEditorDeleteRowText);
+    private string deleteRowText => GetText(nameof(DeleteRowText), DeleteRowText, t => t.RichTextEditorDeleteRowText);
 
     /// <summary>
     /// Gets or sets the table menu item that deletes the table.
@@ -1228,7 +1230,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string DeleteTableText { get; set; } = "Delete table";
 
-        private string deleteTableText => GetText(nameof(DeleteTableText), DeleteTableText, t => t.RichTextEditorDeleteTableText);
+    private string deleteTableText => GetText(nameof(DeleteTableText), DeleteTableText, t => t.RichTextEditorDeleteTableText);
 
     /// <summary>
     /// Gets or sets the tooltip shown over the toolbar while the editor is disabled.
@@ -1242,7 +1244,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string DisabledToolbarTooltipText { get; set; } = "Editing is disabled";
 
-        private string disabledToolbarTooltipText => GetText(nameof(DisabledToolbarTooltipText), DisabledToolbarTooltipText, t => t.RichTextEditorDisabledToolbarTooltipText);
+    private string disabledToolbarTooltipText => GetText(nameof(DisabledToolbarTooltipText), DisabledToolbarTooltipText, t => t.RichTextEditorDisabledToolbarTooltipText);
 
     /// <summary>
     /// Gets or sets the title of the image dialog when editing.
@@ -1256,7 +1258,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string EditImageDialogTitle { get; set; } = "Edit image";
 
-        private string editImageDialogTitle => GetText(nameof(EditImageDialogTitle), EditImageDialogTitle, t => t.RichTextEditorEditImageDialogTitle);
+    private string editImageDialogTitle => GetText(nameof(EditImageDialogTitle), EditImageDialogTitle, t => t.RichTextEditorEditImageDialogTitle);
 
     /// <summary>
     /// Gets or sets the title of the link dialog when editing.
@@ -1270,7 +1272,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string EditLinkDialogTitle { get; set; } = "Edit link";
 
-        private string editLinkDialogTitle => GetText(nameof(EditLinkDialogTitle), EditLinkDialogTitle, t => t.RichTextEditorEditLinkDialogTitle);
+    private string editLinkDialogTitle => GetText(nameof(EditLinkDialogTitle), EditLinkDialogTitle, t => t.RichTextEditorEditLinkDialogTitle);
 
     /// <summary>
     /// Gets or sets the name of the figure render option.
@@ -1284,7 +1286,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string FigureOptionText { get; set; } = "Figure with optional caption";
 
-        private string figureOptionText => GetText(nameof(FigureOptionText), FigureOptionText, t => t.RichTextEditorFigureOptionText);
+    private string figureOptionText => GetText(nameof(FigureOptionText), FigureOptionText, t => t.RichTextEditorFigureOptionText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Fullscreen toolbar button.
@@ -1298,7 +1300,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string FullscreenButtonTitle { get; set; } = "Fullscreen";
 
-        private string fullscreenButtonTitle => GetText(nameof(FullscreenButtonTitle), FullscreenButtonTitle, t => t.RichTextEditorFullscreenButtonTitle);
+    private string fullscreenButtonTitle => GetText(nameof(FullscreenButtonTitle), FullscreenButtonTitle, t => t.RichTextEditorFullscreenButtonTitle);
 
     /// <summary>
     /// Gets or sets the name of the green color.
@@ -1312,7 +1314,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string GreenColorText { get; set; } = "Green";
 
-        private string greenColorText => GetText(nameof(GreenColorText), GreenColorText, t => t.RichTextEditorGreenColorText);
+    private string greenColorText => GetText(nameof(GreenColorText), GreenColorText, t => t.RichTextEditorGreenColorText);
 
     /// <summary>
     /// Gets or sets the name of the Heading 1 block style.
@@ -1326,7 +1328,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string Heading1Text { get; set; } = "Heading 1";
 
-        private string heading1Text => GetText(nameof(Heading1Text), Heading1Text, t => t.RichTextEditorHeading1Text);
+    private string heading1Text => GetText(nameof(Heading1Text), Heading1Text, t => t.RichTextEditorHeading1Text);
 
     /// <summary>
     /// Gets or sets the name of the Heading 2 block style.
@@ -1340,7 +1342,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string Heading2Text { get; set; } = "Heading 2";
 
-        private string heading2Text => GetText(nameof(Heading2Text), Heading2Text, t => t.RichTextEditorHeading2Text);
+    private string heading2Text => GetText(nameof(Heading2Text), Heading2Text, t => t.RichTextEditorHeading2Text);
 
     /// <summary>
     /// Gets or sets the name of the Heading 3 block style.
@@ -1354,7 +1356,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string Heading3Text { get; set; } = "Heading 3";
 
-        private string heading3Text => GetText(nameof(Heading3Text), Heading3Text, t => t.RichTextEditorHeading3Text);
+    private string heading3Text => GetText(nameof(Heading3Text), Heading3Text, t => t.RichTextEditorHeading3Text);
 
     /// <summary>
     /// Gets or sets the name of the Heading 4 block style.
@@ -1368,7 +1370,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string Heading4Text { get; set; } = "Heading 4";
 
-        private string heading4Text => GetText(nameof(Heading4Text), Heading4Text, t => t.RichTextEditorHeading4Text);
+    private string heading4Text => GetText(nameof(Heading4Text), Heading4Text, t => t.RichTextEditorHeading4Text);
 
     /// <summary>
     /// Gets or sets the name of the Heading 5 block style.
@@ -1382,7 +1384,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string Heading5Text { get; set; } = "Heading 5";
 
-        private string heading5Text => GetText(nameof(Heading5Text), Heading5Text, t => t.RichTextEditorHeading5Text);
+    private string heading5Text => GetText(nameof(Heading5Text), Heading5Text, t => t.RichTextEditorHeading5Text);
 
     /// <summary>
     /// Gets or sets the name of the Heading 6 block style.
@@ -1396,7 +1398,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string Heading6Text { get; set; } = "Heading 6";
 
-        private string heading6Text => GetText(nameof(Heading6Text), Heading6Text, t => t.RichTextEditorHeading6Text);
+    private string heading6Text => GetText(nameof(Heading6Text), Heading6Text, t => t.RichTextEditorHeading6Text);
 
     /// <summary>
     /// Gets or sets the label of the image height field.
@@ -1410,7 +1412,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string HeightLabelText { get; set; } = "Height (px)";
 
-        private string heightLabelText => GetText(nameof(HeightLabelText), HeightLabelText, t => t.RichTextEditorHeightLabelText);
+    private string heightLabelText => GetText(nameof(HeightLabelText), HeightLabelText, t => t.RichTextEditorHeightLabelText);
 
     /// <summary>
     /// Gets or sets the accessible name of the highlight color toolbar group.
@@ -1424,7 +1426,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string HighlightColorGroupAriaLabel { get; set; } = "Highlight color";
 
-        private string highlightColorGroupAriaLabel => GetText(nameof(HighlightColorGroupAriaLabel), HighlightColorGroupAriaLabel, t => t.RichTextEditorHighlightColorGroupAriaLabel);
+    private string highlightColorGroupAriaLabel => GetText(nameof(HighlightColorGroupAriaLabel), HighlightColorGroupAriaLabel, t => t.RichTextEditorHighlightColorGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the accessible name of the history toolbar group.
@@ -1438,7 +1440,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string HistoryGroupAriaLabel { get; set; } = "History";
 
-        private string historyGroupAriaLabel => GetText(nameof(HistoryGroupAriaLabel), HistoryGroupAriaLabel, t => t.RichTextEditorHistoryGroupAriaLabel);
+    private string historyGroupAriaLabel => GetText(nameof(HistoryGroupAriaLabel), HistoryGroupAriaLabel, t => t.RichTextEditorHistoryGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the label of the image alignment list.
@@ -1452,7 +1454,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageAlignmentLabelText { get; set; } = "Alignment";
 
-        private string imageAlignmentLabelText => GetText(nameof(ImageAlignmentLabelText), ImageAlignmentLabelText, t => t.RichTextEditorImageAlignmentLabelText);
+    private string imageAlignmentLabelText => GetText(nameof(ImageAlignmentLabelText), ImageAlignmentLabelText, t => t.RichTextEditorImageAlignmentLabelText);
 
     /// <summary>
     /// Gets or sets the message shown when the file content does not match its image type.
@@ -1466,7 +1468,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageContentMismatchText { get; set; } = "The selected file content does not match its image type.";
 
-        private string imageContentMismatchText => GetText(nameof(ImageContentMismatchText), ImageContentMismatchText, t => t.RichTextEditorImageContentMismatchText);
+    private string imageContentMismatchText => GetText(nameof(ImageContentMismatchText), ImageContentMismatchText, t => t.RichTextEditorImageContentMismatchText);
 
     /// <summary>
     /// Gets or sets the message shown when the selected file has an unexpected content type.
@@ -1480,7 +1482,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageContentTypeInvalidText { get; set; } = "The selected file does not have the expected image content type.";
 
-        private string imageContentTypeInvalidText => GetText(nameof(ImageContentTypeInvalidText), ImageContentTypeInvalidText, t => t.RichTextEditorImageContentTypeInvalidText);
+    private string imageContentTypeInvalidText => GetText(nameof(ImageContentTypeInvalidText), ImageContentTypeInvalidText, t => t.RichTextEditorImageContentTypeInvalidText);
 
     /// <summary>
     /// Gets or sets the label of the image file field.
@@ -1494,7 +1496,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageFileLabelText { get; set; } = "Image file";
 
-        private string imageFileLabelText => GetText(nameof(ImageFileLabelText), ImageFileLabelText, t => t.RichTextEditorImageFileLabelText);
+    private string imageFileLabelText => GetText(nameof(ImageFileLabelText), ImageFileLabelText, t => t.RichTextEditorImageFileLabelText);
 
     /// <summary>
     /// Gets or sets the message shown when the insert position is lost.
@@ -1508,7 +1510,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageInsertPositionLostText { get; set; } = "Close this dialog, place the cursor where the image belongs, then open Image again.";
 
-        private string imageInsertPositionLostText => GetText(nameof(ImageInsertPositionLostText), ImageInsertPositionLostText, t => t.RichTextEditorImageInsertPositionLostText);
+    private string imageInsertPositionLostText => GetText(nameof(ImageInsertPositionLostText), ImageInsertPositionLostText, t => t.RichTextEditorImageInsertPositionLostText);
 
     /// <summary>
     /// Gets or sets the alternative text of the image preview.
@@ -1522,7 +1524,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImagePreviewAltText { get; set; } = "Image preview";
 
-        private string imagePreviewAltText => GetText(nameof(ImagePreviewAltText), ImagePreviewAltText, t => t.RichTextEditorImagePreviewAltText);
+    private string imagePreviewAltText => GetText(nameof(ImagePreviewAltText), ImagePreviewAltText, t => t.RichTextEditorImagePreviewAltText);
 
     /// <summary>
     /// Gets or sets the accessible name of the scrollable image settings area.
@@ -1536,7 +1538,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageSettingsAriaLabel { get; set; } = "Scrollable image settings";
 
-        private string imageSettingsAriaLabel => GetText(nameof(ImageSettingsAriaLabel), ImageSettingsAriaLabel, t => t.RichTextEditorImageSettingsAriaLabel);
+    private string imageSettingsAriaLabel => GetText(nameof(ImageSettingsAriaLabel), ImageSettingsAriaLabel, t => t.RichTextEditorImageSettingsAriaLabel);
 
     /// <summary>
     /// Gets or sets the message shown for an invalid image size.
@@ -1550,7 +1552,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageSizeInvalidText { get; set; } = "Enter whole-number width and height values greater than zero.";
 
-        private string imageSizeInvalidText => GetText(nameof(ImageSizeInvalidText), ImageSizeInvalidText, t => t.RichTextEditorImageSizeInvalidText);
+    private string imageSizeInvalidText => GetText(nameof(ImageSizeInvalidText), ImageSizeInvalidText, t => t.RichTextEditorImageSizeInvalidText);
 
     /// <summary>
     /// Gets or sets the label of the image title field.
@@ -1564,7 +1566,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageTitleLabelText { get; set; } = "Image title (optional)";
 
-        private string imageTitleLabelText => GetText(nameof(ImageTitleLabelText), ImageTitleLabelText, t => t.RichTextEditorImageTitleLabelText);
+    private string imageTitleLabelText => GetText(nameof(ImageTitleLabelText), ImageTitleLabelText, t => t.RichTextEditorImageTitleLabelText);
 
     /// <summary>
     /// Gets or sets the message shown when the selected image is too large.
@@ -1578,7 +1580,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageTooLargeText { get; set; } = "The selected image exceeds the maximum allowed size.";
 
-        private string imageTooLargeText => GetText(nameof(ImageTooLargeText), ImageTooLargeText, t => t.RichTextEditorImageTooLargeText);
+    private string imageTooLargeText => GetText(nameof(ImageTooLargeText), ImageTooLargeText, t => t.RichTextEditorImageTooLargeText);
 
     /// <summary>
     /// Gets or sets the message shown when the selected image type is not allowed.
@@ -1592,7 +1594,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageTypeNotAllowedText { get; set; } = "The selected image type is not allowed.";
 
-        private string imageTypeNotAllowedText => GetText(nameof(ImageTypeNotAllowedText), ImageTypeNotAllowedText, t => t.RichTextEditorImageTypeNotAllowedText);
+    private string imageTypeNotAllowedText => GetText(nameof(ImageTypeNotAllowedText), ImageTypeNotAllowedText, t => t.RichTextEditorImageTypeNotAllowedText);
 
     /// <summary>
     /// Gets or sets the status announced after an image uploads.
@@ -1606,7 +1608,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUploadedStatusText { get; set; } = "Image uploaded. Review its accessibility options, then insert it.";
 
-        private string imageUploadedStatusText => GetText(nameof(ImageUploadedStatusText), ImageUploadedStatusText, t => t.RichTextEditorImageUploadedStatusText);
+    private string imageUploadedStatusText => GetText(nameof(ImageUploadedStatusText), ImageUploadedStatusText, t => t.RichTextEditorImageUploadedStatusText);
 
     /// <summary>
     /// Gets or sets the message shown when the image upload fails.
@@ -1620,7 +1622,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUploadFailedText { get; set; } = "The image could not be uploaded.";
 
-        private string imageUploadFailedText => GetText(nameof(ImageUploadFailedText), ImageUploadFailedText, t => t.RichTextEditorImageUploadFailedText);
+    private string imageUploadFailedText => GetText(nameof(ImageUploadFailedText), ImageUploadFailedText, t => t.RichTextEditorImageUploadFailedText);
 
     /// <summary>
     /// Gets or sets the message shown when no image upload handler is configured.
@@ -1634,7 +1636,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUploadHandlerMissingText { get; set; } = "An image upload handler is not configured.";
 
-        private string imageUploadHandlerMissingText => GetText(nameof(ImageUploadHandlerMissingText), ImageUploadHandlerMissingText, t => t.RichTextEditorImageUploadHandlerMissingText);
+    private string imageUploadHandlerMissingText => GetText(nameof(ImageUploadHandlerMissingText), ImageUploadHandlerMissingText, t => t.RichTextEditorImageUploadHandlerMissingText);
 
     /// <summary>
     /// Gets or sets the help text format of the image file field; {0} is the allowed types and {1} the maximum size in MB.
@@ -1660,7 +1662,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUploadProgressAriaLabel { get; set; } = "Image upload in progress";
 
-        private string imageUploadProgressAriaLabel => GetText(nameof(ImageUploadProgressAriaLabel), ImageUploadProgressAriaLabel, t => t.RichTextEditorImageUploadProgressAriaLabel);
+    private string imageUploadProgressAriaLabel => GetText(nameof(ImageUploadProgressAriaLabel), ImageUploadProgressAriaLabel, t => t.RichTextEditorImageUploadProgressAriaLabel);
 
     /// <summary>
     /// Gets or sets the message shown when the upload returns a URL that is not permitted.
@@ -1674,7 +1676,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUploadUrlNotPermittedText { get; set; } = "The upload did not return a permitted HTTPS image URL.";
 
-        private string imageUploadUrlNotPermittedText => GetText(nameof(ImageUploadUrlNotPermittedText), ImageUploadUrlNotPermittedText, t => t.RichTextEditorImageUploadUrlNotPermittedText);
+    private string imageUploadUrlNotPermittedText => GetText(nameof(ImageUploadUrlNotPermittedText), ImageUploadUrlNotPermittedText, t => t.RichTextEditorImageUploadUrlNotPermittedText);
 
     /// <summary>
     /// Gets or sets the help text of the image URL field.
@@ -1688,7 +1690,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUrlHelpText { get; set; } = "Only HTTPS URLs are accepted. Extensionless URLs are verified by loading the image.";
 
-        private string imageUrlHelpText => GetText(nameof(ImageUrlHelpText), ImageUrlHelpText, t => t.RichTextEditorImageUrlHelpText);
+    private string imageUrlHelpText => GetText(nameof(ImageUrlHelpText), ImageUrlHelpText, t => t.RichTextEditorImageUrlHelpText);
 
     /// <summary>
     /// Gets or sets the message shown for an invalid image URL.
@@ -1702,7 +1704,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUrlInvalidText { get; set; } = "Enter a valid permitted HTTPS image URL with an allowed extension.";
 
-        private string imageUrlInvalidText => GetText(nameof(ImageUrlInvalidText), ImageUrlInvalidText, t => t.RichTextEditorImageUrlInvalidText);
+    private string imageUrlInvalidText => GetText(nameof(ImageUrlInvalidText), ImageUrlInvalidText, t => t.RichTextEditorImageUrlInvalidText);
 
     /// <summary>
     /// Gets or sets the label of the image URL field.
@@ -1716,7 +1718,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUrlLabelText { get; set; } = "HTTPS image URL";
 
-        private string imageUrlLabelText => GetText(nameof(ImageUrlLabelText), ImageUrlLabelText, t => t.RichTextEditorImageUrlLabelText);
+    private string imageUrlLabelText => GetText(nameof(ImageUrlLabelText), ImageUrlLabelText, t => t.RichTextEditorImageUrlLabelText);
 
     /// <summary>
     /// Gets or sets the message shown when an image URL cannot be loaded.
@@ -1730,7 +1732,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUrlLoadFailedText { get; set; } = "The image could not be loaded from this URL.";
 
-        private string imageUrlLoadFailedText => GetText(nameof(ImageUrlLoadFailedText), ImageUrlLoadFailedText, t => t.RichTextEditorImageUrlLoadFailedText);
+    private string imageUrlLoadFailedText => GetText(nameof(ImageUrlLoadFailedText), ImageUrlLoadFailedText, t => t.RichTextEditorImageUrlLoadFailedText);
 
     /// <summary>
     /// Gets or sets the message shown for an image URL the security policy blocks.
@@ -1744,7 +1746,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUrlNotPermittedText { get; set; } = "This image URL is not permitted by the current security policy.";
 
-        private string imageUrlNotPermittedText => GetText(nameof(ImageUrlNotPermittedText), ImageUrlNotPermittedText, t => t.RichTextEditorImageUrlNotPermittedText);
+    private string imageUrlNotPermittedText => GetText(nameof(ImageUrlNotPermittedText), ImageUrlNotPermittedText, t => t.RichTextEditorImageUrlNotPermittedText);
 
     /// <summary>
     /// Gets or sets the text of the image URL tab.
@@ -1758,7 +1760,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ImageUrlTabText { get; set; } = "Image URL";
 
-        private string imageUrlTabText => GetText(nameof(ImageUrlTabText), ImageUrlTabText, t => t.RichTextEditorImageUrlTabText);
+    private string imageUrlTabText => GetText(nameof(ImageUrlTabText), ImageUrlTabText, t => t.RichTextEditorImageUrlTabText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Indent toolbar button.
@@ -1772,7 +1774,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string IndentButtonTitle { get; set; } = "Indent";
 
-        private string indentButtonTitle => GetText(nameof(IndentButtonTitle), IndentButtonTitle, t => t.RichTextEditorIndentButtonTitle);
+    private string indentButtonTitle => GetText(nameof(IndentButtonTitle), IndentButtonTitle, t => t.RichTextEditorIndentButtonTitle);
 
     /// <summary>
     /// Gets or sets the name of inline image alignment.
@@ -1786,7 +1788,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InlineText { get; set; } = "Inline";
 
-        private string inlineText => GetText(nameof(InlineText), InlineText, t => t.RichTextEditorInlineText);
+    private string inlineText => GetText(nameof(InlineText), InlineText, t => t.RichTextEditorInlineText);
 
     /// <summary>
     /// Gets or sets the accessible name of the insert content toolbar group.
@@ -1800,7 +1802,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertGroupAriaLabel { get; set; } = "Insert content";
 
-        private string insertGroupAriaLabel => GetText(nameof(InsertGroupAriaLabel), InsertGroupAriaLabel, t => t.RichTextEditorInsertGroupAriaLabel);
+    private string insertGroupAriaLabel => GetText(nameof(InsertGroupAriaLabel), InsertGroupAriaLabel, t => t.RichTextEditorInsertGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Insert horizontal rule toolbar button.
@@ -1814,7 +1816,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertHorizontalRuleButtonTitle { get; set; } = "Insert horizontal rule";
 
-        private string insertHorizontalRuleButtonTitle => GetText(nameof(InsertHorizontalRuleButtonTitle), InsertHorizontalRuleButtonTitle, t => t.RichTextEditorInsertHorizontalRuleButtonTitle);
+    private string insertHorizontalRuleButtonTitle => GetText(nameof(InsertHorizontalRuleButtonTitle), InsertHorizontalRuleButtonTitle, t => t.RichTextEditorInsertHorizontalRuleButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Insert image toolbar button.
@@ -1828,7 +1830,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertImageButtonTitle { get; set; } = "Insert image";
 
-        private string insertImageButtonTitle => GetText(nameof(InsertImageButtonTitle), InsertImageButtonTitle, t => t.RichTextEditorInsertImageButtonTitle);
+    private string insertImageButtonTitle => GetText(nameof(InsertImageButtonTitle), InsertImageButtonTitle, t => t.RichTextEditorInsertImageButtonTitle);
 
     /// <summary>
     /// Gets or sets the title of the image dialog when inserting.
@@ -1842,7 +1844,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertImageDialogTitle { get; set; } = "Insert image";
 
-        private string insertImageDialogTitle => GetText(nameof(InsertImageDialogTitle), InsertImageDialogTitle, t => t.RichTextEditorInsertImageDialogTitle);
+    private string insertImageDialogTitle => GetText(nameof(InsertImageDialogTitle), InsertImageDialogTitle, t => t.RichTextEditorInsertImageDialogTitle);
 
     /// <summary>
     /// Gets or sets the submit button text of the image dialog when inserting.
@@ -1856,7 +1858,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertImageSubmitText { get; set; } = "Insert image";
 
-        private string insertImageSubmitText => GetText(nameof(InsertImageSubmitText), InsertImageSubmitText, t => t.RichTextEditorInsertImageSubmitText);
+    private string insertImageSubmitText => GetText(nameof(InsertImageSubmitText), InsertImageSubmitText, t => t.RichTextEditorInsertImageSubmitText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Insert link toolbar button.
@@ -1870,7 +1872,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertLinkButtonTitle { get; set; } = "Insert link";
 
-        private string insertLinkButtonTitle => GetText(nameof(InsertLinkButtonTitle), InsertLinkButtonTitle, t => t.RichTextEditorInsertLinkButtonTitle);
+    private string insertLinkButtonTitle => GetText(nameof(InsertLinkButtonTitle), InsertLinkButtonTitle, t => t.RichTextEditorInsertLinkButtonTitle);
 
     /// <summary>
     /// Gets or sets the title of the link dialog when inserting.
@@ -1884,7 +1886,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertLinkDialogTitle { get; set; } = "Insert link";
 
-        private string insertLinkDialogTitle => GetText(nameof(InsertLinkDialogTitle), InsertLinkDialogTitle, t => t.RichTextEditorInsertLinkDialogTitle);
+    private string insertLinkDialogTitle => GetText(nameof(InsertLinkDialogTitle), InsertLinkDialogTitle, t => t.RichTextEditorInsertLinkDialogTitle);
 
     /// <summary>
     /// Gets or sets the submit button text of the link dialog when inserting.
@@ -1898,7 +1900,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertLinkSubmitText { get; set; } = "Insert link";
 
-        private string insertLinkSubmitText => GetText(nameof(InsertLinkSubmitText), InsertLinkSubmitText, t => t.RichTextEditorInsertLinkSubmitText);
+    private string insertLinkSubmitText => GetText(nameof(InsertLinkSubmitText), InsertLinkSubmitText, t => t.RichTextEditorInsertLinkSubmitText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Insert table toolbar button and table menu.
@@ -1912,7 +1914,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertTableButtonTitle { get; set; } = "Insert table";
 
-        private string insertTableButtonTitle => GetText(nameof(InsertTableButtonTitle), InsertTableButtonTitle, t => t.RichTextEditorInsertTableButtonTitle);
+    private string insertTableButtonTitle => GetText(nameof(InsertTableButtonTitle), InsertTableButtonTitle, t => t.RichTextEditorInsertTableButtonTitle);
 
     /// <summary>
     /// Gets or sets the title of the table dialog.
@@ -1926,7 +1928,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertTableDialogTitle { get; set; } = "Insert table";
 
-        private string insertTableDialogTitle => GetText(nameof(InsertTableDialogTitle), InsertTableDialogTitle, t => t.RichTextEditorInsertTableDialogTitle);
+    private string insertTableDialogTitle => GetText(nameof(InsertTableDialogTitle), InsertTableDialogTitle, t => t.RichTextEditorInsertTableDialogTitle);
 
     /// <summary>
     /// Gets or sets the submit button text of the table dialog.
@@ -1940,7 +1942,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertTableSubmitText { get; set; } = "Insert table";
 
-        private string insertTableSubmitText => GetText(nameof(InsertTableSubmitText), InsertTableSubmitText, t => t.RichTextEditorInsertTableSubmitText);
+    private string insertTableSubmitText => GetText(nameof(InsertTableSubmitText), InsertTableSubmitText, t => t.RichTextEditorInsertTableSubmitText);
 
     /// <summary>
     /// Gets or sets the heading of the insert section of the table menu.
@@ -1954,7 +1956,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string InsertTableText { get; set; } = "Insert table";
 
-        private string insertTableText => GetText(nameof(InsertTableText), InsertTableText, t => t.RichTextEditorInsertTableText);
+    private string insertTableText => GetText(nameof(InsertTableText), InsertTableText, t => t.RichTextEditorInsertTableText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Italic toolbar button.
@@ -1968,7 +1970,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ItalicButtonTitle { get; set; } = "Italic";
 
-        private string italicButtonTitle => GetText(nameof(ItalicButtonTitle), ItalicButtonTitle, t => t.RichTextEditorItalicButtonTitle);
+    private string italicButtonTitle => GetText(nameof(ItalicButtonTitle), ItalicButtonTitle, t => t.RichTextEditorItalicButtonTitle);
 
     /// <summary>
     /// Gets or sets the footer name of justified alignment.
@@ -1982,7 +1984,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string JustifiedText { get; set; } = "Justified";
 
-        private string justifiedText => GetText(nameof(JustifiedText), JustifiedText, t => t.RichTextEditorJustifiedText);
+    private string justifiedText => GetText(nameof(JustifiedText), JustifiedText, t => t.RichTextEditorJustifiedText);
 
     /// <summary>
     /// Gets or sets the footer name of left alignment.
@@ -1996,7 +1998,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LeftAlignedText { get; set; } = "Left aligned";
 
-        private string leftAlignedText => GetText(nameof(LeftAlignedText), LeftAlignedText, t => t.RichTextEditorLeftAlignedText);
+    private string leftAlignedText => GetText(nameof(LeftAlignedText), LeftAlignedText, t => t.RichTextEditorLeftAlignedText);
 
     /// <summary>
     /// Gets or sets the name of left image alignment.
@@ -2010,7 +2012,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LeftText { get; set; } = "Left";
 
-        private string leftText => GetText(nameof(LeftText), LeftText, t => t.RichTextEditorLeftText);
+    private string leftText => GetText(nameof(LeftText), LeftText, t => t.RichTextEditorLeftText);
 
     /// <summary>
     /// Gets or sets the validation message of the link text field.
@@ -2024,7 +2026,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LinkTextInvalidText { get; set; } = "Enter the text to display for this link.";
 
-        private string linkTextInvalidText => GetText(nameof(LinkTextInvalidText), LinkTextInvalidText, t => t.RichTextEditorLinkTextInvalidText);
+    private string linkTextInvalidText => GetText(nameof(LinkTextInvalidText), LinkTextInvalidText, t => t.RichTextEditorLinkTextInvalidText);
 
     /// <summary>
     /// Gets or sets the label of the link text field.
@@ -2038,7 +2040,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LinkTextLabelText { get; set; } = "Link text";
 
-        private string linkTextLabelText => GetText(nameof(LinkTextLabelText), LinkTextLabelText, t => t.RichTextEditorLinkTextLabelText);
+    private string linkTextLabelText => GetText(nameof(LinkTextLabelText), LinkTextLabelText, t => t.RichTextEditorLinkTextLabelText);
 
     /// <summary>
     /// Gets or sets the browser validation message of an empty link text field.
@@ -2052,7 +2054,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LinkTextRequiredText { get; set; } = "Link text is required.";
 
-        private string linkTextRequiredText => GetText(nameof(LinkTextRequiredText), LinkTextRequiredText, t => t.RichTextEditorLinkTextRequiredText);
+    private string linkTextRequiredText => GetText(nameof(LinkTextRequiredText), LinkTextRequiredText, t => t.RichTextEditorLinkTextRequiredText);
 
     /// <summary>
     /// Gets or sets the validation message of the link URL field.
@@ -2066,7 +2068,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LinkUrlInvalidText { get; set; } = "Enter a valid URL permitted by this editor.";
 
-        private string linkUrlInvalidText => GetText(nameof(LinkUrlInvalidText), LinkUrlInvalidText, t => t.RichTextEditorLinkUrlInvalidText);
+    private string linkUrlInvalidText => GetText(nameof(LinkUrlInvalidText), LinkUrlInvalidText, t => t.RichTextEditorLinkUrlInvalidText);
 
     /// <summary>
     /// Gets or sets the label of the link URL field.
@@ -2080,7 +2082,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LinkUrlLabelText { get; set; } = "URL";
 
-        private string linkUrlLabelText => GetText(nameof(LinkUrlLabelText), LinkUrlLabelText, t => t.RichTextEditorLinkUrlLabelText);
+    private string linkUrlLabelText => GetText(nameof(LinkUrlLabelText), LinkUrlLabelText, t => t.RichTextEditorLinkUrlLabelText);
 
     /// <summary>
     /// Gets or sets the browser validation message of a link URL outside the allowed domains.
@@ -2094,7 +2096,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LinkUrlNotAllowedText { get; set; } = "Enter a valid URL from an allowed domain.";
 
-        private string linkUrlNotAllowedText => GetText(nameof(LinkUrlNotAllowedText), LinkUrlNotAllowedText, t => t.RichTextEditorLinkUrlNotAllowedText);
+    private string linkUrlNotAllowedText => GetText(nameof(LinkUrlNotAllowedText), LinkUrlNotAllowedText, t => t.RichTextEditorLinkUrlNotAllowedText);
 
     /// <summary>
     /// Gets or sets the footer name of a list item.
@@ -2108,7 +2110,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ListItemText { get; set; } = "List item";
 
-        private string listItemText => GetText(nameof(ListItemText), ListItemText, t => t.RichTextEditorListItemText);
+    private string listItemText => GetText(nameof(ListItemText), ListItemText, t => t.RichTextEditorListItemText);
 
     /// <summary>
     /// Gets or sets the accessible name of the lists and indentation toolbar group.
@@ -2122,7 +2124,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ListsGroupAriaLabel { get; set; } = "Lists and indentation";
 
-        private string listsGroupAriaLabel => GetText(nameof(ListsGroupAriaLabel), ListsGroupAriaLabel, t => t.RichTextEditorListsGroupAriaLabel);
+    private string listsGroupAriaLabel => GetText(nameof(ListsGroupAriaLabel), ListsGroupAriaLabel, t => t.RichTextEditorListsGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the label of the lock aspect ratio checkbox.
@@ -2136,7 +2138,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string LockAspectRatioText { get; set; } = "Lock aspect ratio";
 
-        private string lockAspectRatioText => GetText(nameof(LockAspectRatioText), LockAspectRatioText, t => t.RichTextEditorLockAspectRatioText);
+    private string lockAspectRatioText => GetText(nameof(LockAspectRatioText), LockAspectRatioText, t => t.RichTextEditorLockAspectRatioText);
 
     /// <summary>
     /// Gets or sets the message shown when the maximum image size is not positive.
@@ -2150,7 +2152,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string MaxImageFileSizeInvalidText { get; set; } = "The maximum image size must be greater than zero.";
 
-        private string maxImageFileSizeInvalidText => GetText(nameof(MaxImageFileSizeInvalidText), MaxImageFileSizeInvalidText, t => t.RichTextEditorMaxImageFileSizeInvalidText);
+    private string maxImageFileSizeInvalidText => GetText(nameof(MaxImageFileSizeInvalidText), MaxImageFileSizeInvalidText, t => t.RichTextEditorMaxImageFileSizeInvalidText);
 
     /// <summary>
     /// Gets or sets the name of the no highlight choice.
@@ -2164,7 +2166,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string NoHighlightText { get; set; } = "No highlight";
 
-        private string noHighlightText => GetText(nameof(NoHighlightText), NoHighlightText, t => t.RichTextEditorNoHighlightText);
+    private string noHighlightText => GetText(nameof(NoHighlightText), NoHighlightText, t => t.RichTextEditorNoHighlightText);
 
     /// <summary>
     /// Gets or sets the label of the open in a new tab checkbox.
@@ -2178,7 +2180,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string OpenInNewTabText { get; set; } = "Open link in a new tab";
 
-        private string openInNewTabText => GetText(nameof(OpenInNewTabText), OpenInNewTabText, t => t.RichTextEditorOpenInNewTabText);
+    private string openInNewTabText => GetText(nameof(OpenInNewTabText), OpenInNewTabText, t => t.RichTextEditorOpenInNewTabText);
 
     /// <summary>
     /// Gets or sets the name of the orange color.
@@ -2192,7 +2194,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string OrangeColorText { get; set; } = "Orange";
 
-        private string orangeColorText => GetText(nameof(OrangeColorText), OrangeColorText, t => t.RichTextEditorOrangeColorText);
+    private string orangeColorText => GetText(nameof(OrangeColorText), OrangeColorText, t => t.RichTextEditorOrangeColorText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Numbered list toolbar button.
@@ -2206,7 +2208,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string OrderedListButtonTitle { get; set; } = "Numbered list";
 
-        private string orderedListButtonTitle => GetText(nameof(OrderedListButtonTitle), OrderedListButtonTitle, t => t.RichTextEditorOrderedListButtonTitle);
+    private string orderedListButtonTitle => GetText(nameof(OrderedListButtonTitle), OrderedListButtonTitle, t => t.RichTextEditorOrderedListButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Outdent toolbar button.
@@ -2220,7 +2222,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string OutdentButtonTitle { get; set; } = "Outdent";
 
-        private string outdentButtonTitle => GetText(nameof(OutdentButtonTitle), OutdentButtonTitle, t => t.RichTextEditorOutdentButtonTitle);
+    private string outdentButtonTitle => GetText(nameof(OutdentButtonTitle), OutdentButtonTitle, t => t.RichTextEditorOutdentButtonTitle);
 
     /// <summary>
     /// Gets or sets the name of the paragraph block style, in the block menu and the footer.
@@ -2234,7 +2236,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ParagraphText { get; set; } = "Paragraph";
 
-        private string paragraphText => GetText(nameof(ParagraphText), ParagraphText, t => t.RichTextEditorParagraphText);
+    private string paragraphText => GetText(nameof(ParagraphText), ParagraphText, t => t.RichTextEditorParagraphText);
 
     /// <summary>
     /// Gets or sets the name of the pink color.
@@ -2248,7 +2250,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string PinkColorText { get; set; } = "Pink";
 
-        private string pinkColorText => GetText(nameof(PinkColorText), PinkColorText, t => t.RichTextEditorPinkColorText);
+    private string pinkColorText => GetText(nameof(PinkColorText), PinkColorText, t => t.RichTextEditorPinkColorText);
 
     /// <summary>
     /// Gets or sets the message shown when inserting before previewing.
@@ -2262,7 +2264,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string PreviewBeforeInsertText { get; set; } = "Preview an image before inserting it.";
 
-        private string previewBeforeInsertText => GetText(nameof(PreviewBeforeInsertText), PreviewBeforeInsertText, t => t.RichTextEditorPreviewBeforeInsertText);
+    private string previewBeforeInsertText => GetText(nameof(PreviewBeforeInsertText), PreviewBeforeInsertText, t => t.RichTextEditorPreviewBeforeInsertText);
 
     /// <summary>
     /// Gets or sets the text of the image preview button.
@@ -2276,7 +2278,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string PreviewButtonText { get; set; } = "Preview";
 
-        private string previewButtonText => GetText(nameof(PreviewButtonText), PreviewButtonText, t => t.RichTextEditorPreviewButtonText);
+    private string previewButtonText => GetText(nameof(PreviewButtonText), PreviewButtonText, t => t.RichTextEditorPreviewButtonText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Print toolbar button.
@@ -2290,7 +2292,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string PrintButtonTitle { get; set; } = "Print";
 
-        private string printButtonTitle => GetText(nameof(PrintButtonTitle), PrintButtonTitle, t => t.RichTextEditorPrintButtonTitle);
+    private string printButtonTitle => GetText(nameof(PrintButtonTitle), PrintButtonTitle, t => t.RichTextEditorPrintButtonTitle);
 
     /// <summary>
     /// Gets or sets the name of the red color.
@@ -2304,7 +2306,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RedColorText { get; set; } = "Red";
 
-        private string redColorText => GetText(nameof(RedColorText), RedColorText, t => t.RichTextEditorRedColorText);
+    private string redColorText => GetText(nameof(RedColorText), RedColorText, t => t.RichTextEditorRedColorText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Redo toolbar button.
@@ -2318,7 +2320,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RedoButtonTitle { get; set; } = "Redo";
 
-        private string redoButtonTitle => GetText(nameof(RedoButtonTitle), RedoButtonTitle, t => t.RichTextEditorRedoButtonTitle);
+    private string redoButtonTitle => GetText(nameof(RedoButtonTitle), RedoButtonTitle, t => t.RichTextEditorRedoButtonTitle);
 
     /// <summary>
     /// Gets or sets the label of the image render-as list.
@@ -2332,7 +2334,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RenderAsLabelText { get; set; } = "Render as";
 
-        private string renderAsLabelText => GetText(nameof(RenderAsLabelText), RenderAsLabelText, t => t.RichTextEditorRenderAsLabelText);
+    private string renderAsLabelText => GetText(nameof(RenderAsLabelText), RenderAsLabelText, t => t.RichTextEditorRenderAsLabelText);
 
     /// <summary>
     /// Gets or sets the label of the responsive image checkbox.
@@ -2346,7 +2348,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ResponsiveImageText { get; set; } = "Responsive image";
 
-        private string responsiveImageText => GetText(nameof(ResponsiveImageText), ResponsiveImageText, t => t.RichTextEditorResponsiveImageText);
+    private string responsiveImageText => GetText(nameof(ResponsiveImageText), ResponsiveImageText, t => t.RichTextEditorResponsiveImageText);
 
     /// <summary>
     /// Gets or sets the footer name of right alignment.
@@ -2360,7 +2362,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RightAlignedText { get; set; } = "Right aligned";
 
-        private string rightAlignedText => GetText(nameof(RightAlignedText), RightAlignedText, t => t.RichTextEditorRightAlignedText);
+    private string rightAlignedText => GetText(nameof(RightAlignedText), RightAlignedText, t => t.RichTextEditorRightAlignedText);
 
     /// <summary>
     /// Gets or sets the name of right image alignment.
@@ -2374,7 +2376,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RightText { get; set; } = "Right";
 
-        private string rightText => GetText(nameof(RightText), RightText, t => t.RichTextEditorRightText);
+    private string rightText => GetText(nameof(RightText), RightText, t => t.RichTextEditorRightText);
 
     /// <summary>
     /// Gets or sets the table menu item that opens the table dialog.
@@ -2388,7 +2390,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RowsAndColumnsText { get; set; } = "Rows and columns…";
 
-        private string rowsAndColumnsText => GetText(nameof(RowsAndColumnsText), RowsAndColumnsText, t => t.RichTextEditorRowsAndColumnsText);
+    private string rowsAndColumnsText => GetText(nameof(RowsAndColumnsText), RowsAndColumnsText, t => t.RichTextEditorRowsAndColumnsText);
 
     /// <summary>
     /// Gets or sets the label of the table rows field.
@@ -2402,7 +2404,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string RowsLabelText { get; set; } = "Rows";
 
-        private string rowsLabelText => GetText(nameof(RowsLabelText), RowsLabelText, t => t.RichTextEditorRowsLabelText);
+    private string rowsLabelText => GetText(nameof(RowsLabelText), RowsLabelText, t => t.RichTextEditorRowsLabelText);
 
     /// <summary>
     /// Gets or sets the submit button text of the image dialog when editing.
@@ -2416,7 +2418,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string SaveImageSubmitText { get; set; } = "Save image";
 
-        private string saveImageSubmitText => GetText(nameof(SaveImageSubmitText), SaveImageSubmitText, t => t.RichTextEditorSaveImageSubmitText);
+    private string saveImageSubmitText => GetText(nameof(SaveImageSubmitText), SaveImageSubmitText, t => t.RichTextEditorSaveImageSubmitText);
 
     /// <summary>
     /// Gets or sets the submit button text of the link dialog when editing.
@@ -2430,7 +2432,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string SaveLinkSubmitText { get; set; } = "Save link";
 
-        private string saveLinkSubmitText => GetText(nameof(SaveLinkSubmitText), SaveLinkSubmitText, t => t.RichTextEditorSaveLinkSubmitText);
+    private string saveLinkSubmitText => GetText(nameof(SaveLinkSubmitText), SaveLinkSubmitText, t => t.RichTextEditorSaveLinkSubmitText);
 
     /// <summary>
     /// Gets or sets the name of the standalone image render option.
@@ -2444,7 +2446,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string StandaloneImageOptionText { get; set; } = "Standalone image";
 
-        private string standaloneImageOptionText => GetText(nameof(StandaloneImageOptionText), StandaloneImageOptionText, t => t.RichTextEditorStandaloneImageOptionText);
+    private string standaloneImageOptionText => GetText(nameof(StandaloneImageOptionText), StandaloneImageOptionText, t => t.RichTextEditorStandaloneImageOptionText);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Strikethrough toolbar button.
@@ -2458,7 +2460,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string StrikethroughButtonTitle { get; set; } = "Strikethrough";
 
-        private string strikethroughButtonTitle => GetText(nameof(StrikethroughButtonTitle), StrikethroughButtonTitle, t => t.RichTextEditorStrikethroughButtonTitle);
+    private string strikethroughButtonTitle => GetText(nameof(StrikethroughButtonTitle), StrikethroughButtonTitle, t => t.RichTextEditorStrikethroughButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Subscript toolbar button.
@@ -2472,7 +2474,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string SubscriptButtonTitle { get; set; } = "Subscript";
 
-        private string subscriptButtonTitle => GetText(nameof(SubscriptButtonTitle), SubscriptButtonTitle, t => t.RichTextEditorSubscriptButtonTitle);
+    private string subscriptButtonTitle => GetText(nameof(SubscriptButtonTitle), SubscriptButtonTitle, t => t.RichTextEditorSubscriptButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Superscript toolbar button.
@@ -2486,7 +2488,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string SuperscriptButtonTitle { get; set; } = "Superscript";
 
-        private string superscriptButtonTitle => GetText(nameof(SuperscriptButtonTitle), SuperscriptButtonTitle, t => t.RichTextEditorSuperscriptButtonTitle);
+    private string superscriptButtonTitle => GetText(nameof(SuperscriptButtonTitle), SuperscriptButtonTitle, t => t.RichTextEditorSuperscriptButtonTitle);
 
     /// <summary>
     /// Gets or sets the heading of the table actions section of the table menu.
@@ -2500,7 +2502,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TableActionsText { get; set; } = "Table actions";
 
-        private string tableActionsText => GetText(nameof(TableActionsText), TableActionsText, t => t.RichTextEditorTableActionsText);
+    private string tableActionsText => GetText(nameof(TableActionsText), TableActionsText, t => t.RichTextEditorTableActionsText);
 
     /// <summary>
     /// Gets or sets the heading of the table appearance section of the table menu.
@@ -2514,7 +2516,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TableAppearanceText { get; set; } = "Table appearance";
 
-        private string tableAppearanceText => GetText(nameof(TableAppearanceText), TableAppearanceText, t => t.RichTextEditorTableAppearanceText);
+    private string tableAppearanceText => GetText(nameof(TableAppearanceText), TableAppearanceText, t => t.RichTextEditorTableAppearanceText);
 
     /// <summary>
     /// Gets or sets the placeholder text format of an inserted table's body cells; {0} is the column number.
@@ -2540,7 +2542,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TableCellText { get; set; } = "Table cell";
 
-        private string tableCellText => GetText(nameof(TableCellText), TableCellText, t => t.RichTextEditorTableCellText);
+    private string tableCellText => GetText(nameof(TableCellText), TableCellText, t => t.RichTextEditorTableCellText);
 
     /// <summary>
     /// Gets or sets the placeholder text format of an inserted table's header cells; {0} is the column number.
@@ -2566,7 +2568,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TableHeaderText { get; set; } = "Table header";
 
-        private string tableHeaderText => GetText(nameof(TableHeaderText), TableHeaderText, t => t.RichTextEditorTableHeaderText);
+    private string tableHeaderText => GetText(nameof(TableHeaderText), TableHeaderText, t => t.RichTextEditorTableHeaderText);
 
     /// <summary>
     /// Gets or sets the validation message of the table rows and columns fields.
@@ -2580,7 +2582,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TableSizeInvalidText { get; set; } = "Enter a whole number from 1 to 20.";
 
-        private string tableSizeInvalidText => GetText(nameof(TableSizeInvalidText), TableSizeInvalidText, t => t.RichTextEditorTableSizeInvalidText);
+    private string tableSizeInvalidText => GetText(nameof(TableSizeInvalidText), TableSizeInvalidText, t => t.RichTextEditorTableSizeInvalidText);
 
     /// <summary>
     /// Gets or sets the table menu size item format; {0} is the column count and {1} the row count.
@@ -2606,7 +2608,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TextColorGroupAriaLabel { get; set; } = "Text color";
 
-        private string textColorGroupAriaLabel => GetText(nameof(TextColorGroupAriaLabel), TextColorGroupAriaLabel, t => t.RichTextEditorTextColorGroupAriaLabel);
+    private string textColorGroupAriaLabel => GetText(nameof(TextColorGroupAriaLabel), TextColorGroupAriaLabel, t => t.RichTextEditorTextColorGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the accessible name of the text emphasis toolbar group.
@@ -2620,7 +2622,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string TextEmphasisGroupAriaLabel { get; set; } = "Text emphasis";
 
-        private string textEmphasisGroupAriaLabel => GetText(nameof(TextEmphasisGroupAriaLabel), TextEmphasisGroupAriaLabel, t => t.RichTextEditorTextEmphasisGroupAriaLabel);
+    private string textEmphasisGroupAriaLabel => GetText(nameof(TextEmphasisGroupAriaLabel), TextEmphasisGroupAriaLabel, t => t.RichTextEditorTextEmphasisGroupAriaLabel);
 
     /// <summary>
     /// Gets or sets the table menu item that toggles borders.
@@ -2634,7 +2636,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleBordersText { get; set; } = "Toggle borders";
 
-        private string toggleBordersText => GetText(nameof(ToggleBordersText), ToggleBordersText, t => t.RichTextEditorToggleBordersText);
+    private string toggleBordersText => GetText(nameof(ToggleBordersText), ToggleBordersText, t => t.RichTextEditorToggleBordersText);
 
     /// <summary>
     /// Gets or sets the table menu item that toggles compact spacing.
@@ -2648,7 +2650,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleCompactSpacingText { get; set; } = "Toggle compact spacing";
 
-        private string toggleCompactSpacingText => GetText(nameof(ToggleCompactSpacingText), ToggleCompactSpacingText, t => t.RichTextEditorToggleCompactSpacingText);
+    private string toggleCompactSpacingText => GetText(nameof(ToggleCompactSpacingText), ToggleCompactSpacingText, t => t.RichTextEditorToggleCompactSpacingText);
 
     /// <summary>
     /// Gets or sets the table menu item that toggles the header row.
@@ -2662,7 +2664,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleHeaderRowText { get; set; } = "Toggle header row";
 
-        private string toggleHeaderRowText => GetText(nameof(ToggleHeaderRowText), ToggleHeaderRowText, t => t.RichTextEditorToggleHeaderRowText);
+    private string toggleHeaderRowText => GetText(nameof(ToggleHeaderRowText), ToggleHeaderRowText, t => t.RichTextEditorToggleHeaderRowText);
 
     /// <summary>
     /// Gets or sets the table menu item that toggles hover rows.
@@ -2676,7 +2678,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleHoverRowsText { get; set; } = "Toggle hover rows";
 
-        private string toggleHoverRowsText => GetText(nameof(ToggleHoverRowsText), ToggleHoverRowsText, t => t.RichTextEditorToggleHoverRowsText);
+    private string toggleHoverRowsText => GetText(nameof(ToggleHoverRowsText), ToggleHoverRowsText, t => t.RichTextEditorToggleHoverRowsText);
 
     /// <summary>
     /// Gets or sets the table menu item that toggles striped rows.
@@ -2690,7 +2692,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleStripedRowsText { get; set; } = "Toggle striped rows";
 
-        private string toggleStripedRowsText => GetText(nameof(ToggleStripedRowsText), ToggleStripedRowsText, t => t.RichTextEditorToggleStripedRowsText);
+    private string toggleStripedRowsText => GetText(nameof(ToggleStripedRowsText), ToggleStripedRowsText, t => t.RichTextEditorToggleStripedRowsText);
 
     /// <summary>
     /// Gets or sets the accessible name of the formatting toolbar.
@@ -2704,7 +2706,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string ToolbarAriaLabel { get; set; } = "Rich text formatting toolbar";
 
-        private string toolbarAriaLabel => GetText(nameof(ToolbarAriaLabel), ToolbarAriaLabel, t => t.RichTextEditorToolbarAriaLabel);
+    private string toolbarAriaLabel => GetText(nameof(ToolbarAriaLabel), ToolbarAriaLabel, t => t.RichTextEditorToolbarAriaLabel);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Underline toolbar button.
@@ -2718,7 +2720,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string UnderlineButtonTitle { get; set; } = "Underline";
 
-        private string underlineButtonTitle => GetText(nameof(UnderlineButtonTitle), UnderlineButtonTitle, t => t.RichTextEditorUnderlineButtonTitle);
+    private string underlineButtonTitle => GetText(nameof(UnderlineButtonTitle), UnderlineButtonTitle, t => t.RichTextEditorUnderlineButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Undo toolbar button.
@@ -2732,7 +2734,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string UndoButtonTitle { get; set; } = "Undo";
 
-        private string undoButtonTitle => GetText(nameof(UndoButtonTitle), UndoButtonTitle, t => t.RichTextEditorUndoButtonTitle);
+    private string undoButtonTitle => GetText(nameof(UndoButtonTitle), UndoButtonTitle, t => t.RichTextEditorUndoButtonTitle);
 
     /// <summary>
     /// Gets or sets the tooltip and accessible name of the Bulleted list toolbar button.
@@ -2746,7 +2748,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string UnorderedListButtonTitle { get; set; } = "Bulleted list";
 
-        private string unorderedListButtonTitle => GetText(nameof(UnorderedListButtonTitle), UnorderedListButtonTitle, t => t.RichTextEditorUnorderedListButtonTitle);
+    private string unorderedListButtonTitle => GetText(nameof(UnorderedListButtonTitle), UnorderedListButtonTitle, t => t.RichTextEditorUnorderedListButtonTitle);
 
     /// <summary>
     /// Gets or sets the message shown when the uploaded image cannot be loaded.
@@ -2760,7 +2762,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string UploadedImageLoadFailedText { get; set; } = "The uploaded image could not be loaded.";
 
-        private string uploadedImageLoadFailedText => GetText(nameof(UploadedImageLoadFailedText), UploadedImageLoadFailedText, t => t.RichTextEditorUploadedImageLoadFailedText);
+    private string uploadedImageLoadFailedText => GetText(nameof(UploadedImageLoadFailedText), UploadedImageLoadFailedText, t => t.RichTextEditorUploadedImageLoadFailedText);
 
     /// <summary>
     /// Gets or sets the text of the upload image tab.
@@ -2774,7 +2776,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string UploadImageTabText { get; set; } = "Upload image";
 
-        private string uploadImageTabText => GetText(nameof(UploadImageTabText), UploadImageTabText, t => t.RichTextEditorUploadImageTabText);
+    private string uploadImageTabText => GetText(nameof(UploadImageTabText), UploadImageTabText, t => t.RichTextEditorUploadImageTabText);
 
     /// <summary>
     /// Gets or sets the text of the image upload progress bar.
@@ -2788,7 +2790,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string UploadingText { get; set; } = "Uploading";
 
-        private string uploadingText => GetText(nameof(UploadingText), UploadingText, t => t.RichTextEditorUploadingText);
+    private string uploadingText => GetText(nameof(UploadingText), UploadingText, t => t.RichTextEditorUploadingText);
 
     /// <summary>
     /// Gets or sets the label of the image width field.
@@ -2802,7 +2804,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string WidthLabelText { get; set; } = "Width (px)";
 
-        private string widthLabelText => GetText(nameof(WidthLabelText), WidthLabelText, t => t.RichTextEditorWidthLabelText);
+    private string widthLabelText => GetText(nameof(WidthLabelText), WidthLabelText, t => t.RichTextEditorWidthLabelText);
 
     /// <summary>
     /// Gets or sets the footer word count format; {0} is the count.
@@ -2828,7 +2830,7 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     [Parameter]
     public string YellowColorText { get; set; } = "Yellow";
 
-        private string yellowColorText => GetText(nameof(YellowColorText), YellowColorText, t => t.RichTextEditorYellowColorText);
+    private string yellowColorText => GetText(nameof(YellowColorText), YellowColorText, t => t.RichTextEditorYellowColorText);
 
     #endregion
 }

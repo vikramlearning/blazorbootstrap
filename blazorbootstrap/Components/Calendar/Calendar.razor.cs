@@ -393,7 +393,7 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
             var lastDay = entry.LastDay.ToString("D", culture);
 
             when = entry.IsAllDay
-                ? $"{firstDay} – {lastDay}, {AllDayText}"
+                ? $"{firstDay} – {lastDay}, {EffectiveAllDayText}"
                 : $"{firstDay}, {FormatTime(entry.Start)} – {lastDay}, {FormatTime(entry.End)}";
         }
 
@@ -407,7 +407,7 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     internal string GetEventTimeText(CalendarEntry<TItem> entry, DateOnly day)
     {
         if (entry.IsAllDay)
-            return AllDayText;
+            return EffectiveAllDayText;
 
         if (entry.FirstDay == entry.LastDay)
             return entry.End > entry.Start ? $"{FormatTime(entry.Start)} \u2013 {FormatTime(entry.End)}" : FormatTime(entry.Start);
@@ -415,13 +415,13 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
         if (day == entry.FirstDay)
             return $"{FormatTime(entry.Start)} \u2013";
 
-        return day == entry.LastDay ? $"\u2013 {FormatTime(entry.End)}" : AllDayText;
+        return day == entry.LastDay ? $"\u2013 {FormatTime(entry.End)}" : EffectiveAllDayText;
     }
 
     /// <summary>
     /// Gets the "+N more" text for a day with hidden events.
     /// </summary>
-    internal string GetMoreText(int count) => string.Format(EffectiveCulture, MoreTextFormat, count);
+    internal string GetMoreText(int count) => FormatText(nameof(MoreTextFormat), MoreTextFormat, t => t.CalendarMoreTextFormat, count);
 
     /// <summary>
     /// Gets the accessible name of a time slot: its full date and its start and end times.
@@ -730,6 +730,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string AgendaText { get; set; } = "Agenda";
 
+    internal string EffectiveAgendaText => GetText(nameof(AgendaText), AgendaText, t => t.CalendarAgendaText);
+
     /// <summary>
     /// Gets or sets a function that tells whether an event is an all-day event.
     /// <para>
@@ -753,6 +755,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the label of the all-day row in the Week, Work week, and Day views.")]
     [Parameter]
     public string AllDayText { get; set; } = "All day";
+
+    internal string EffectiveAllDayText => GetText(nameof(AllDayText), AllDayText, t => t.CalendarAllDayText);
 
     /// <summary>
     /// Gets or sets whether the user can move an event by dragging it. The calendar reports the new times through
@@ -824,6 +828,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of the button that closes a day's full event list.")]
     [Parameter]
     public string CloseText { get; set; } = "Close";
+
+    internal string EffectiveCloseText => GetText(nameof(CloseText), CloseText, t => t.CalendarCloseText);
 
     /// <summary>
     /// Gets or sets a function that returns the color of an event.
@@ -946,6 +952,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string DayText { get; set; } = "Day";
 
+    internal string EffectiveDayText => GetText(nameof(DayText), DayText, t => t.CalendarDayText);
+
     internal CultureInfo EffectiveCulture => Culture ?? CultureInfo.CurrentCulture;
 
     /// <summary>
@@ -965,6 +973,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the text shown where there are no events: in the Agenda view for a period without events, and in the compact Month view for a selected day without events.")]
     [Parameter]
     public string EmptyText { get; set; } = "No events";
+
+    internal string EffectiveEmptyText => GetText(nameof(EmptyText), EmptyText, t => t.CalendarEmptyText);
 
     /// <summary>
     /// Gets or sets a function that returns the end of an event. An end at midnight is exclusive:
@@ -1057,6 +1067,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string MonthText { get; set; } = "Month";
 
+    internal string EffectiveMonthText => GetText(nameof(MonthText), MonthText, t => t.CalendarMonthText);
+
     internal IReadOnlyList<CalendarLayout.MonthWeek> MonthWeeks => monthWeeks;
 
     /// <summary>
@@ -1082,6 +1094,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of the next button.")]
     [Parameter]
     public string NextText { get; set; } = "Next";
+
+    internal string EffectiveNextText => GetText(nameof(NextText), NextText, t => t.CalendarNextText);
 
     /// <summary>
     /// Gets the current date and time on the clock of the user's device: the browser's clock, in WebAssembly and in a Server app alike.
@@ -1168,6 +1182,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of the previous button.")]
     [Parameter]
     public string PreviousText { get; set; } = "Previous";
+
+    internal string EffectivePreviousText => GetText(nameof(PreviousText), PreviousText, t => t.CalendarPreviousText);
 
     /// <summary>
     /// Gets or sets the selected day. Clicking a day selects it.
@@ -1276,6 +1292,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string TodayText { get; set; } = "Today";
 
+    internal string EffectiveTodayText => GetText(nameof(TodayText), TodayText, t => t.CalendarTodayText);
+
     /// <summary>
     /// Gets the culture whose AM and PM texts a 12-hour clock uses. A culture that has none cannot tell 9 in the morning
     /// from 9 at night on a 12-hour clock, so the culture-free "AM" and "PM" are used for it.
@@ -1314,6 +1332,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of the view switch.")]
     [Parameter]
     public string ViewText { get; set; } = "View";
+
+    internal string EffectiveViewText => GetText(nameof(ViewText), ViewText, t => t.CalendarViewText);
 
     /// <summary>
     /// Gets the number of days the calendar shows. A drag cannot move an event further than this.
@@ -1366,6 +1386,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string WeekNumberText { get; set; } = "Wk";
 
+    internal string EffectiveWeekNumberText => GetText(nameof(WeekNumberText), WeekNumberText, t => t.CalendarWeekNumberText);
+
     /// <summary>
     /// Gets or sets the text of the Week view button.
     /// <para>
@@ -1377,6 +1399,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the text of the Week view button.")]
     [Parameter]
     public string WeekText { get; set; } = "Week";
+
+    internal string EffectiveWeekText => GetText(nameof(WeekText), WeekText, t => t.CalendarWeekText);
 
     /// <summary>
     /// Gets or sets the time the working day ends at. Time after it is shaded in the Week, Work week, and Day views.
@@ -1424,6 +1448,8 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the text of the Work week view button.")]
     [Parameter]
     public string WorkWeekText { get; set; } = "Work week";
+
+    internal string EffectiveWorkWeekText => GetText(nameof(WorkWeekText), WorkWeekText, t => t.CalendarWorkWeekText);
 
     #endregion
 }

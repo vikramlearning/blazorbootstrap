@@ -2,7 +2,7 @@
 @inherits BlazorBootstrapComponentBase
 
 <CascadingValue Value="this" Name="RichTextEditor">
-    <section id="@Id" class="card shadow-sm" aria-label="@AriaLabel" @attributes="AdditionalAttributes">
+    <section id="@Id" class="card shadow-sm" aria-label="@ariaLabel" @attributes="AdditionalAttributes">
         <div class="card-body p-0">
             @if (ShouldRenderToolbar)
             {
@@ -152,7 +152,7 @@
                  contenteditable="@(!Disabled)"
                  role="textbox"
                  aria-multiline="true"
-                 aria-label="@AriaLabel"
+                 aria-label="@ariaLabel"
                  aria-disabled="@Disabled"
                  data-placeholder="@Placeholder">
                 @((MarkupString)Value)

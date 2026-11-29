@@ -32,6 +32,83 @@ public class BlazorBootstrapTexts
     public virtual string AlertCloseButtonAriaLabel => "Close";
 
     /// <summary>
+    /// Gets the text shown when AutoComplete finds no match.
+    /// <para>
+    /// Default value is 'No records found.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No records found.")]
+    [Description("Text shown when AutoComplete finds no match.")]
+    public virtual string AutoCompleteEmptyText => "No records found.";
+
+    /// <summary>
+    /// Gets the text shown while AutoComplete loads suggestions.
+    /// <para>
+    /// Default value is 'Loading...'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Loading...")]
+    [Description("Text shown while AutoComplete loads suggestions.")]
+    public virtual string AutoCompleteLoadingText => "Loading...";
+
+    /// <summary>
+    /// Gets the screen-reader text of the Avatar away status.
+    /// <para>
+    /// Default value is 'Away'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Away")]
+    [Description("Screen-reader text of the Avatar away status.")]
+    public virtual string AvatarAwayText => "Away";
+
+    /// <summary>
+    /// Gets the screen-reader text of the Avatar busy status.
+    /// <para>
+    /// Default value is 'Busy'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Busy")]
+    [Description("Screen-reader text of the Avatar busy status.")]
+    public virtual string AvatarBusyText => "Busy";
+
+    /// <summary>
+    /// Gets the accessible-name format of the AvatarGroup overflow item; {0} is the hidden count.
+    /// <para>
+    /// Default value is '{0} more'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} more")]
+    [Description("Accessible-name format of the AvatarGroup overflow item; {0} is the hidden count.")]
+    public virtual string AvatarGroupOverflowTextFormat => "{0} more";
+
+    /// <summary>
+    /// Gets the screen-reader text of the Avatar offline status.
+    /// <para>
+    /// Default value is 'Offline'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Offline")]
+    [Description("Screen-reader text of the Avatar offline status.")]
+    public virtual string AvatarOfflineText => "Offline";
+
+    /// <summary>
+    /// Gets the screen-reader text of the Avatar online status.
+    /// <para>
+    /// Default value is 'Online'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Online")]
+    [Description("Screen-reader text of the Avatar online status.")]
+    public virtual string AvatarOnlineText => "Online";
+
+    /// <summary>
     /// Gets the accessible name of the Breadcrumb navigation landmark.
     /// <para>
     /// Default value is 'breadcrumb'.
@@ -41,6 +118,171 @@ public class BlazorBootstrapTexts
     [DefaultValue("breadcrumb")]
     [Description("Accessible name of the Breadcrumb navigation landmark.")]
     public virtual string BreadcrumbAriaLabel => "breadcrumb";
+
+    /// <summary>
+    /// Gets the text shown next to the Button spinner while it is loading.
+    /// <para>
+    /// Default value is 'Loading...'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Loading...")]
+    [Description("Text shown next to the Button spinner while it is loading.")]
+    public virtual string ButtonLoadingText => "Loading...";
+
+    /// <summary>
+    /// Gets the name of the Calendar agenda view.
+    /// <para>
+    /// Default value is 'Agenda'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Agenda")]
+    [Description("Name of the Calendar agenda view.")]
+    public virtual string CalendarAgendaText => "Agenda";
+
+    /// <summary>
+    /// Gets the text of all-day Calendar events and the all-day row.
+    /// <para>
+    /// Default value is 'All day'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("All day")]
+    [Description("Text of all-day Calendar events and the all-day row.")]
+    public virtual string CalendarAllDayText => "All day";
+
+    /// <summary>
+    /// Gets the accessible name of the Calendar more-events popup close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Accessible name of the Calendar more-events popup close button.")]
+    public virtual string CalendarCloseText => "Close";
+
+    /// <summary>
+    /// Gets the name of the Calendar day view.
+    /// <para>
+    /// Default value is 'Day'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Day")]
+    [Description("Name of the Calendar day view.")]
+    public virtual string CalendarDayText => "Day";
+
+    /// <summary>
+    /// Gets the text shown when a Calendar view has no events.
+    /// <para>
+    /// Default value is 'No events'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No events")]
+    [Description("Text shown when a Calendar view has no events.")]
+    public virtual string CalendarEmptyText => "No events";
+
+    /// <summary>
+    /// Gets the name of the Calendar month view.
+    /// <para>
+    /// Default value is 'Month'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Month")]
+    [Description("Name of the Calendar month view.")]
+    public virtual string CalendarMonthText => "Month";
+
+    /// <summary>
+    /// Gets the format of the Calendar more-events link; {0} is the hidden count.
+    /// <para>
+    /// Default value is '+{0} more'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("+{0} more")]
+    [Description("Format of the Calendar more-events link; {0} is the hidden count.")]
+    public virtual string CalendarMoreTextFormat => "+{0} more";
+
+    /// <summary>
+    /// Gets the accessible name of the Calendar and date picker next buttons.
+    /// <para>
+    /// Default value is 'Next'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Next")]
+    [Description("Accessible name of the Calendar and date picker next buttons.")]
+    public virtual string CalendarNextText => "Next";
+
+    /// <summary>
+    /// Gets the accessible name of the Calendar and date picker previous buttons.
+    /// <para>
+    /// Default value is 'Previous'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Previous")]
+    [Description("Accessible name of the Calendar and date picker previous buttons.")]
+    public virtual string CalendarPreviousText => "Previous";
+
+    /// <summary>
+    /// Gets the text of the Calendar today button.
+    /// <para>
+    /// Default value is 'Today'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Today")]
+    [Description("Text of the Calendar today button.")]
+    public virtual string CalendarTodayText => "Today";
+
+    /// <summary>
+    /// Gets the accessible name of the Calendar view switch.
+    /// <para>
+    /// Default value is 'View'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("View")]
+    [Description("Accessible name of the Calendar view switch.")]
+    public virtual string CalendarViewText => "View";
+
+    /// <summary>
+    /// Gets the heading of the Calendar week-number column.
+    /// <para>
+    /// Default value is 'Wk'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Wk")]
+    [Description("Heading of the Calendar week-number column.")]
+    public virtual string CalendarWeekNumberText => "Wk";
+
+    /// <summary>
+    /// Gets the name of the Calendar week view.
+    /// <para>
+    /// Default value is 'Week'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Week")]
+    [Description("Name of the Calendar week view.")]
+    public virtual string CalendarWeekText => "Week";
+
+    /// <summary>
+    /// Gets the name of the Calendar work week view.
+    /// <para>
+    /// Default value is 'Work week'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Work week")]
+    [Description("Name of the Calendar work week view.")]
+    public virtual string CalendarWorkWeekText => "Work week";
 
     /// <summary>
     /// Gets the accessible-name format of a Carousel indicator button whose item has no Label; {0} is the 1-based slide number.
@@ -109,6 +351,50 @@ public class BlazorBootstrapTexts
     public virtual string ConfirmDialogYesButtonText => "Yes";
 
     /// <summary>
+    /// Gets the accessible name of the FileInput and DragAndDropFileInput file field.
+    /// <para>
+    /// Default value is 'Select files'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Select files")]
+    [Description("Accessible name of the FileInput and DragAndDropFileInput file field.")]
+    public virtual string FileInputAriaLabel => "Select files";
+
+    /// <summary>
+    /// Gets the message template shown when a file type is not allowed; {FileName} is the file name.
+    /// <para>
+    /// Default value is '{FileName}: the file extension is not allowed.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{FileName}: the file extension is not allowed.")]
+    [Description("Message template shown when a file type is not allowed; {FileName} is the file name.")]
+    public virtual string FileInputInvalidFileTypeErrorMessage => "{FileName}: the file extension is not allowed.";
+
+    /// <summary>
+    /// Gets the message template shown when the file count limit is reached; {FileName} is the file name.
+    /// <para>
+    /// Default value is '{FileName}: the maximum number of files has been reached.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{FileName}: the maximum number of files has been reached.")]
+    [Description("Message template shown when the file count limit is reached; {FileName} is the file name.")]
+    public virtual string FileInputMaxFileCountErrorMessage => "{FileName}: the maximum number of files has been reached.";
+
+    /// <summary>
+    /// Gets the message template shown when a file is too large; {FileName} is the file name.
+    /// <para>
+    /// Default value is '{FileName}: the file exceeds the maximum allowed size.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{FileName}: the file exceeds the maximum allowed size.")]
+    [Description("Message template shown when a file is too large; {FileName} is the file name.")]
+    public virtual string FileInputMaxFileSizeErrorMessage => "{FileName}: the file exceeds the maximum allowed size.";
+
+    /// <summary>
     /// Gets the accessible name of the selected-files list of FileInput and DragAndDropFileInput.
     /// <para>
     /// Default value is 'Selected files'.
@@ -118,6 +404,17 @@ public class BlazorBootstrapTexts
     [DefaultValue("Selected files")]
     [Description("Accessible name of the selected-files list of FileInput and DragAndDropFileInput.")]
     public virtual string FileInputSelectedFilesAriaLabel => "Selected files";
+
+    /// <summary>
+    /// Gets the message shown when several files are selected while only one is allowed.
+    /// <para>
+    /// Default value is 'Only one file can be selected.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Only one file can be selected.")]
+    [Description("Message shown when several files are selected while only one is allowed.")]
+    public virtual string FileInputSingleFileErrorMessage => "Only one file can be selected.";
 
     /// <summary>
     /// Gets the text of the Grid column chooser button and the accessible name of its list.
@@ -450,6 +747,105 @@ public class BlazorBootstrapTexts
     public virtual string GridUnnamedSortColumnText => "Sort column {0}";
 
     /// <summary>
+    /// Gets the accessible name of the MindMap selected node path.
+    /// <para>
+    /// Default value is 'Selected node path'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Selected node path")]
+    [Description("Accessible name of the MindMap selected node path.")]
+    public virtual string MindMapPathLabel => "Selected node path";
+
+    /// <summary>
+    /// Gets the accessible name of the MindMap search field.
+    /// <para>
+    /// Default value is 'Find a node'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Find a node")]
+    [Description("Accessible name of the MindMap search field.")]
+    public virtual string MindMapSearchLabel => "Find a node";
+
+    /// <summary>
+    /// Gets the format of the MindMap search result count; {0} is the count.
+    /// <para>
+    /// Default value is '{0} matches'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} matches")]
+    [Description("Format of the MindMap search result count; {0} is the count.")]
+    public virtual string MindMapSearchMatchesTextFormat => "{0} matches";
+
+    /// <summary>
+    /// Gets the text shown when the MindMap search finds nothing.
+    /// <para>
+    /// Default value is 'No matches'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No matches")]
+    [Description("Text shown when the MindMap search finds nothing.")]
+    public virtual string MindMapSearchNoMatchesText => "No matches";
+
+    /// <summary>
+    /// Gets the text shown when the MindMap search finds one node.
+    /// <para>
+    /// Default value is '1 match'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("1 match")]
+    [Description("Text shown when the MindMap search finds one node.")]
+    public virtual string MindMapSearchOneMatchText => "1 match";
+
+    /// <summary>
+    /// Gets the placeholder of the MindMap search field.
+    /// <para>
+    /// Default value is 'Find a node…'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Find a node…")]
+    [Description("Placeholder of the MindMap search field.")]
+    public virtual string MindMapSearchPlaceholder => "Find a node…";
+
+    /// <summary>
+    /// Gets the accessible name and tooltip of the MindMap zoom-in button.
+    /// <para>
+    /// Default value is 'Zoom in'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Zoom in")]
+    [Description("Accessible name and tooltip of the MindMap zoom-in button.")]
+    public virtual string MindMapZoomInText => "Zoom in";
+
+    /// <summary>
+    /// Gets the accessible name and tooltip of the MindMap zoom-out button.
+    /// <para>
+    /// Default value is 'Zoom out'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Zoom out")]
+    [Description("Accessible name and tooltip of the MindMap zoom-out button.")]
+    public virtual string MindMapZoomOutText => "Zoom out";
+
+    /// <summary>
+    /// Gets the text of the MindMap reset-zoom button.
+    /// <para>
+    /// Default value is 'Reset zoom'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Reset zoom")]
+    [Description("Text of the MindMap reset-zoom button.")]
+    public virtual string MindMapZoomResetText => "Reset zoom";
+
+    /// <summary>
     /// Gets the accessible name of the <see cref="Modal" /> header close button.
     /// <para>
     /// Default value is 'Close'.
@@ -470,6 +866,28 @@ public class BlazorBootstrapTexts
     [DefaultValue("OK")]
     [Description("Footer button text of a modal shown through ModalService.")]
     public virtual string ModalOptionFooterButtonText => "OK";
+
+    /// <summary>
+    /// Gets the accessible name of the Navbar offcanvas close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Accessible name of the Navbar offcanvas close button.")]
+    public virtual string NavbarOffcanvasCloseButtonAriaLabel => "Close";
+
+    /// <summary>
+    /// Gets the accessible name of the Navbar toggler button.
+    /// <para>
+    /// Default value is 'Toggle navigation'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Toggle navigation")]
+    [Description("Accessible name of the Navbar toggler button.")]
+    public virtual string NavbarTogglerAriaLabel => "Toggle navigation";
 
     /// <summary>
     /// Gets the accessible name of the Offcanvas close button.
@@ -558,6 +976,39 @@ public class BlazorBootstrapTexts
     [DefaultValue("Previous pages")]
     [Description("Accessible name of the Pagination link to the previous set of pages.")]
     public virtual string PaginationPreviousPagesLinkText => "Previous pages";
+
+    /// <summary>
+    /// Gets the accessible name and tooltip of the PdfViewer more-actions menu button.
+    /// <para>
+    /// Default value is 'More actions'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("More actions")]
+    [Description("Accessible name and tooltip of the PdfViewer more-actions menu button.")]
+    public virtual string PdfViewerMoreActionsText => "More actions";
+
+    /// <summary>
+    /// Gets the screen-reader text of the Preload overlay.
+    /// <para>
+    /// Default value is 'Loading...'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Loading...")]
+    [Description("Screen-reader text of the Preload overlay.")]
+    public virtual string PreloadVisuallyHiddenText => "Loading...";
+
+    /// <summary>
+    /// Gets the accessible-name format of a RatingInput item; {0} is the value and {1} the maximum.
+    /// <para>
+    /// Default value is '{0} of {1}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} of {1}")]
+    [Description("Accessible-name format of a RatingInput item; {0} is the value and {1} the maximum.")]
+    public virtual string RatingInputItemLabelFormat => "{0} of {1}";
 
     /// <summary>
     /// Gets the table menu item that adds a column to the left in RichTextEditor.
@@ -723,6 +1174,17 @@ public class BlazorBootstrapTexts
     [DefaultValue("Apply selected text color")]
     [Description("Tooltip of the apply text color button in RichTextEditor.")]
     public virtual string RichTextEditorApplyTextColorTitle => "Apply selected text color";
+
+    /// <summary>
+    /// Gets the accessible name of the RichTextEditor.
+    /// <para>
+    /// Default value is 'Rich text editor'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Rich text editor")]
+    [Description("Accessible name of the RichTextEditor.")]
+    public virtual string RichTextEditorAriaLabel => "Rich text editor";
 
     /// <summary>
     /// Gets the name of the automatic text color in RichTextEditor.
@@ -2252,6 +2714,39 @@ public class BlazorBootstrapTexts
     [DefaultValue("Navigation menu")]
     [Description("Title and accessible name of the Sidebar toggle button on small screens.")]
     public virtual string SidebarTogglerTitle => "Navigation menu";
+
+    /// <summary>
+    /// Gets the text shown when a SortableList is empty.
+    /// <para>
+    /// Default value is 'No records to display'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No records to display")]
+    [Description("Text shown when a SortableList is empty.")]
+    public virtual string SortableListEmptyText => "No records to display";
+
+    /// <summary>
+    /// Gets the screen-reader text of the Spinner.
+    /// <para>
+    /// Default value is 'Loading...'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Loading...")]
+    [Description("Screen-reader text of the Spinner.")]
+    public virtual string SpinnerVisuallyHiddenText => "Loading...";
+
+    /// <summary>
+    /// Gets the text shown when a Table has no rows.
+    /// <para>
+    /// Default value is 'No records to display'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No records to display")]
+    [Description("Text shown when a Table has no rows.")]
+    public virtual string TableEmptyText => "No records to display";
 
     /// <summary>
     /// Gets the text of the ThemeSwitcher Auto (system) theme item.

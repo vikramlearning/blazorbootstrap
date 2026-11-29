@@ -259,7 +259,7 @@ public partial class Sidebar : BlazorBootstrapComponentBase
     [Parameter]
     public string TogglerTitle { get; set; } = "Navigation menu";
 
-        private string togglerTitle => GetText(nameof(TogglerTitle), TogglerTitle, t => t.SidebarTogglerTitle);
+    private string togglerTitle => GetText(nameof(TogglerTitle), TogglerTitle, t => t.SidebarTogglerTitle);
 
     /// <summary>
     /// Gets or sets the sidebar width.

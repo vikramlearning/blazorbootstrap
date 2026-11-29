@@ -5,7 +5,7 @@
 <div @ref="@Element" id="@Id" class="@ClassNames" style="@StyleNames" @attributes="@AdditionalAttributes">
     @if (Owner.AgendaLayout.Count == 0)
     {
-        <div class="bb-calendar-agenda-empty text-body-secondary text-center p-4">@Owner.EmptyText</div>
+        <div class="bb-calendar-agenda-empty text-body-secondary text-center p-4">@Owner.EffectiveEmptyText</div>
     }
     @foreach (var day in Owner.AgendaLayout)
     {

@@ -116,6 +116,8 @@ public partial class Avatar : BlazorBootstrapComponentBase
     [Parameter]
     public string AwayText { get; set; } = "Away";
 
+    private string awayText => GetText(nameof(AwayText), AwayText, t => t.AvatarAwayText);
+
     /// <summary>
     /// Gets or sets the accessible text for the <see cref="AvatarStatus.Busy" /> status.
     /// <para>
@@ -127,6 +129,8 @@ public partial class Avatar : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible text for the <b>Busy</b> status.")]
     [Parameter]
     public string BusyText { get; set; } = "Busy";
+
+    private string busyText => GetText(nameof(BusyText), BusyText, t => t.AvatarBusyText);
 
     protected override string? ClassNames =>
         BuildClassNames(Class,
@@ -271,6 +275,8 @@ public partial class Avatar : BlazorBootstrapComponentBase
     [Parameter]
     public string OfflineText { get; set; } = "Offline";
 
+    private string offlineText => GetText(nameof(OfflineText), OfflineText, t => t.AvatarOfflineText);
+
     /// <summary>
     /// Gets or sets the accessible text for the <see cref="AvatarStatus.Online" /> status.
     /// <para>
@@ -282,6 +288,8 @@ public partial class Avatar : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible text for the <b>Online</b> status.")]
     [Parameter]
     public string OnlineText { get; set; } = "Online";
+
+    private string onlineText => GetText(nameof(OnlineText), OnlineText, t => t.AvatarOnlineText);
 
     private string? RootRole => HasConsumerLabel ? "img" : null;
 
@@ -336,10 +344,10 @@ public partial class Avatar : BlazorBootstrapComponentBase
     private string? StatusText =>
         Status switch
         {
-            AvatarStatus.Online => OnlineText,
-            AvatarStatus.Away => AwayText,
-            AvatarStatus.Busy => BusyText,
-            AvatarStatus.Offline => OfflineText,
+            AvatarStatus.Online => onlineText,
+            AvatarStatus.Away => awayText,
+            AvatarStatus.Busy => busyText,
+            AvatarStatus.Offline => offlineText,
             _ => null
         };
 

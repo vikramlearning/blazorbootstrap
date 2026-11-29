@@ -740,6 +740,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Parameter]
     public string PathLabel { get; set; } = "Selected node path";
 
+    private string pathLabel => GetText(nameof(PathLabel), PathLabel, t => t.MindMapPathLabel);
+
     /// <summary>
     /// Gets or sets the root item of the map.
     /// </summary>
@@ -765,6 +767,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Parameter]
     public string SearchLabel { get; set; } = "Find a node";
 
+    private string searchLabel => GetText(nameof(SearchLabel), SearchLabel, t => t.MindMapSearchLabel);
+
     /// <summary>
     /// Gets or sets the match count text format. <c>{0}</c> is replaced by the number of matches.
     /// </summary>
@@ -789,6 +793,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Parameter]
     public string SearchNoMatchesText { get; set; } = "No matches";
 
+    private string searchNoMatchesText => GetText(nameof(SearchNoMatchesText), SearchNoMatchesText, t => t.MindMapSearchNoMatchesText);
+
     /// <summary>
     /// Gets or sets the text shown when a search has exactly one match.
     /// </summary>
@@ -800,6 +806,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Description("Gets or sets the text shown when a search has exactly one match.")]
     [Parameter]
     public string SearchOneMatchText { get; set; } = "1 match";
+
+    private string searchOneMatchText => GetText(nameof(SearchOneMatchText), SearchOneMatchText, t => t.MindMapSearchOneMatchText);
 
     /// <summary>
     /// Gets or sets the placeholder of the find box.
@@ -813,14 +821,16 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Parameter]
     public string SearchPlaceholder { get; set; } = "Find a node…";
 
+    private string searchPlaceholder => GetText(nameof(SearchPlaceholder), SearchPlaceholder, t => t.MindMapSearchPlaceholder);
+
     private string SearchStatusText =>
         searchQuery is null
             ? string.Empty
             : matchCount switch
               {
-                  0 => SearchNoMatchesText,
-                  1 => SearchOneMatchText,
-                  _ => string.Format(CultureInfo.CurrentCulture, SearchMatchesTextFormat, matchCount)
+                  0 => searchNoMatchesText,
+                  1 => searchOneMatchText,
+                  _ => FormatText(nameof(SearchMatchesTextFormat), SearchMatchesTextFormat, t => t.MindMapSearchMatchesTextFormat, matchCount)
               };
 
     /// <summary>
@@ -894,6 +904,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Parameter]
     public string ZoomInText { get; set; } = "Zoom in";
 
+    private string zoomInText => GetText(nameof(ZoomInText), ZoomInText, t => t.MindMapZoomInText);
+
     /// <summary>
     /// Gets or sets the accessible label of the zoom-out button.
     /// </summary>
@@ -906,6 +918,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Parameter]
     public string ZoomOutText { get; set; } = "Zoom out";
 
+    private string zoomOutText => GetText(nameof(ZoomOutText), ZoomOutText, t => t.MindMapZoomOutText);
+
     /// <summary>
     /// Gets or sets the text of the reset-zoom button.
     /// </summary>
@@ -917,6 +931,8 @@ public partial class MindMap<TItem> : BlazorBootstrapComponentBase where TItem :
     [Description("Gets or sets the text of the reset-zoom button.")]
     [Parameter]
     public string ZoomResetText { get; set; } = "Reset zoom";
+
+    private string zoomResetText => GetText(nameof(ZoomResetText), ZoomResetText, t => t.MindMapZoomResetText);
 
     #endregion
 

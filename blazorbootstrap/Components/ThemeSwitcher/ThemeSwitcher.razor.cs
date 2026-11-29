@@ -87,7 +87,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     [Parameter]
     public string AutoText { get; set; } = "Auto";
 
-        private string autoText => GetText(nameof(AutoText), AutoText, t => t.ThemeSwitcherAutoText);
+    private string autoText => GetText(nameof(AutoText), AutoText, t => t.ThemeSwitcherAutoText);
 
     /// <summary>
     /// Gets or sets the text of the Dark theme item.
@@ -101,7 +101,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     [Parameter]
     public string DarkText { get; set; } = "Dark";
 
-        private string darkText => GetText(nameof(DarkText), DarkText, t => t.ThemeSwitcherDarkText);
+    private string darkText => GetText(nameof(DarkText), DarkText, t => t.ThemeSwitcherDarkText);
 
     /// <summary>
     /// Gets or sets the text of the Light theme item.
@@ -115,7 +115,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     [Parameter]
     public string LightText { get; set; } = "Light";
 
-        private string lightText => GetText(nameof(LightText), LightText, t => t.ThemeSwitcherLightText);
+    private string lightText => GetText(nameof(LightText), LightText, t => t.ThemeSwitcherLightText);
 
     /// <summary>
     /// Fired when the theme is changed.
@@ -149,7 +149,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleAriaLabelFormat { get; set; } = "Toggle theme ({0})";
 
-        private string toggleAriaLabel => FormatText(nameof(ToggleAriaLabelFormat), ToggleAriaLabelFormat, t => t.ThemeSwitcherToggleAriaLabelFormat,
+    private string toggleAriaLabel => FormatText(nameof(ToggleAriaLabelFormat), ToggleAriaLabelFormat, t => t.ThemeSwitcherToggleAriaLabelFormat,
         chosenTheme switch { "light" => lightText, "dark" => darkText, _ => autoText });
 
     /// <summary>
@@ -164,7 +164,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     [Parameter]
     public string ToggleText { get; set; } = "Toggle theme";
 
-        private string toggleText => GetText(nameof(ToggleText), ToggleText, t => t.ThemeSwitcherToggleText);
+    private string toggleText => GetText(nameof(ToggleText), ToggleText, t => t.ThemeSwitcherToggleText);
 
     [Inject] 
     private ThemeSwitcherJsInterop ThemeSwitcherJsInterop { get; set; } = default!;

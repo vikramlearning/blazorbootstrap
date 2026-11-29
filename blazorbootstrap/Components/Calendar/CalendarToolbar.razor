@@ -3,14 +3,14 @@
 
 <div @ref="@Element" id="@Id" class="@ClassNames" style="@StyleNames" @attributes="@AdditionalAttributes">
     <div class="btn-group" role="group">
-        <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="@PreviousText" title="@PreviousText" data-bb-nav="previous" @onclick="OnPreviousClick">
+        <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="@previousText" title="@previousText" data-bb-nav="previous" @onclick="OnPreviousClick">
             <Icon Name="IconName.ChevronLeft" Class="bb-calendar-direction-icon" />
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="@NextText" title="@NextText" data-bb-nav="next" @onclick="OnNextClick">
+        <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="@nextText" title="@nextText" data-bb-nav="next" @onclick="OnNextClick">
             <Icon Name="IconName.ChevronRight" Class="bb-calendar-direction-icon" />
         </button>
     </div>
-    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="OnTodayClick">@TodayText</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="OnTodayClick">@todayText</button>
     @* The browser script closes the picker on Escape: it clicks the title and gives it focus, before a modal that holds the calendar sees the key. *@
     <div class="bb-calendar-title-wrap">
         <div class="fs-5" aria-live="polite">
@@ -32,13 +32,13 @@
                                     FirstDayOfWeek="@FirstDayOfWeek"
                                     Date="@Date"
                                     Today="@Today"
-                                    PreviousText="@PreviousText"
-                                    NextText="@NextText"
+                                    PreviousText="@previousText"
+                                    NextText="@nextText"
                                     OnDateSelected="SelectDateAsync" />
             </div>
         }
     </div>
-    <div class="btn-group bb-calendar-view-switch" role="group" aria-label="@ViewText">
+    <div class="btn-group bb-calendar-view-switch" role="group" aria-label="@viewText">
         @foreach (var (view, text) in ViewItems)
         {
             <button type="button"
@@ -50,7 +50,7 @@
         }
     </div>
     @* Below the calendar's compact breakpoint the list replaces the button group; CSS shows one of the two. *@
-    <select class="bb-calendar-view-select form-select form-select-sm w-auto" aria-label="@ViewText" value="@View" @onchange="OnViewSelectChangedAsync">
+    <select class="bb-calendar-view-select form-select form-select-sm w-auto" aria-label="@viewText" value="@View" @onchange="OnViewSelectChangedAsync">
         @foreach (var (view, text) in ViewItems)
         {
             <option value="@view" selected="@(view == View)">@text</option>

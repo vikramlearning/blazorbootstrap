@@ -94,7 +94,7 @@ public partial class Preload : BlazorBootstrapComponentBase
         if (!string.IsNullOrWhiteSpace(LoadingText))
             return LoadingText;
 
-        return VisuallyHiddenText;
+        return visuallyHiddenText;
     }
 
     // PreloadService events can be raised off the renderer's thread (for example from Task.Run), so render through InvokeAsync;
@@ -178,6 +178,8 @@ public partial class Preload : BlazorBootstrapComponentBase
     [Description("Gets or sets the text screen readers announce while the overlay is shown and no loading text is set.")]
     [Parameter]
     public string VisuallyHiddenText { get; set; } = "Loading...";
+
+    private string visuallyHiddenText => GetText(nameof(VisuallyHiddenText), VisuallyHiddenText, t => t.PreloadVisuallyHiddenText);
 
     #endregion
 }

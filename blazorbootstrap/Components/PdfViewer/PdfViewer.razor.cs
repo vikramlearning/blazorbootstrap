@@ -246,6 +246,8 @@ public partial class PdfViewer : BlazorBootstrapComponentBase
     [Parameter]
     public string MoreActionsText { get; set; } = "More actions";
 
+    private string moreActionsText => GetText(nameof(MoreActionsText), MoreActionsText, t => t.PdfViewerMoreActionsText);
+
     /// <summary>
     /// This event fires immediately after the PDF document is loaded.
     /// </summary>

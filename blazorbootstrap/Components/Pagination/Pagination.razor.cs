@@ -176,7 +176,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public string NavigationAriaLabel { get; set; } = "Pagination links";
 
-        private string navigationAriaLabel => GetText(nameof(NavigationAriaLabel), NavigationAriaLabel, t => t.PaginationNavigationAriaLabel);
+    private string navigationAriaLabel => GetText(nameof(NavigationAriaLabel), NavigationAriaLabel, t => t.PaginationNavigationAriaLabel);
 
     /// <summary>
     /// Gets or sets the next link icon.
@@ -218,7 +218,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public string NextPagesLinkText { get; set; } = "Next pages";
 
-        private string nextPagesLinkText => GetText(nameof(NextPagesLinkText), NextPagesLinkText, t => t.PaginationNextPagesLinkText);
+    private string nextPagesLinkText => GetText(nameof(NextPagesLinkText), NextPagesLinkText, t => t.PaginationNextPagesLinkText);
 
     /// <summary>
     /// This event fires immediately when the page number is changed.
@@ -272,7 +272,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public string PreviousPagesLinkText { get; set; } = "Previous pages";
 
-        private string previousPagesLinkText => GetText(nameof(PreviousPagesLinkText), PreviousPagesLinkText, t => t.PaginationPreviousPagesLinkText);
+    private string previousPagesLinkText => GetText(nameof(PreviousPagesLinkText), PreviousPagesLinkText, t => t.PaginationPreviousPagesLinkText);
 
     /// <summary>
     /// Gets or sets the pagination size.
