@@ -94,4 +94,4 @@ We are excited to release version 3.0.0, which includes new Carousel, Google Map
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)

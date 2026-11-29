@@ -48,7 +48,7 @@ const config = {
                 docs: {
                     routeBasePath: '/', // Serve the docs at the site's root
                     sidebarPath: require.resolve('./sidebars.js'),
-                    editUrl: 'https://github.com/vikramlearning/blazorbootstrap/edit/master/docs/',
+                    editUrl: 'https://github.com/vikramlearning/blazorbootstrap/edit/main/docs/',
                 },
                 blog: {
                     // The description of /blog, the one indexed blog listing page (work item 26112202 D-016).
@@ -56,7 +56,8 @@ const config = {
                     showReadingTime: true,
                     onInlineAuthors: 'ignore', // posts declare their author inline in front matter
                     onUntruncatedBlogPosts: 'ignore',
-                    editUrl: 'https://github.com/vikramlearning/blazorbootstrap/edit/master/docs/blog/',
+                    // Docusaurus appends the post's path from the site folder (blog/<file>), so stop at docs/.
+                    editUrl: 'https://github.com/vikramlearning/blazorbootstrap/edit/main/docs/',
                 },
                 theme: {
                     customCss: require.resolve('./src/css/custom.css'),

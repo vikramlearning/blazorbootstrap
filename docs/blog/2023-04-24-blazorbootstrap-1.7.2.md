@@ -22,5 +22,5 @@ We are excited to release 1.7.2 with Currency Input updates!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Currency Input Documentation](https://getblazorbootstrap.com/docs/forms/currency-input)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Currency Input Documentation](https://docs.blazorbootstrap.com/forms/currency-input)

@@ -22,4 +22,4 @@ In this release, we made minor updates to the Alert component parameter. Also, d
 
 ### Demo Website
 
-- https://demos.getblazorbootstrap.com/
+- https://demos.blazorbootstrap.com/

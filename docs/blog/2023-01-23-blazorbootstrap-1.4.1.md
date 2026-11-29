@@ -29,6 +29,6 @@ We are excited to release 1.4.1, with modal updates and more examples!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Modal Documentation](https://getblazorbootstrap.com/docs/components/modal)
-- [Blazor Confirm Dialog Documentation](https://getblazorbootstrap.com/docs/components/confirm-dialog)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Modal Documentation](https://docs.blazorbootstrap.com/components/modal)
+- [Blazor Confirm Dialog Documentation](https://docs.blazorbootstrap.com/components/confirm-dialog)

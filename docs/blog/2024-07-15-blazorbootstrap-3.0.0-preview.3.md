@@ -59,4 +59,4 @@ We are excited to release version 3.0.0-preview.3, which includes new Radar char
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)

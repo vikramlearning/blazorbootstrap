@@ -38,7 +38,7 @@ We are excited to release `0.4.1` with enhancements.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Blazor AutoComplete Component Documentation](https://getblazorbootstrap.com/docs/components/autocomplete)
-- [Blazor Callout Component Documentation](https://getblazorbootstrap.com/docs/components/callout)
-- [Blazor Grid Component Documentation](https://getblazorbootstrap.com/docs/components/grid)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Blazor AutoComplete Component Documentation](https://docs.blazorbootstrap.com/forms/autocomplete)
+- [Blazor Callout Component Documentation](https://docs.blazorbootstrap.com/components/callout)
+- [Blazor Grid Component Documentation](https://docs.blazorbootstrap.com/components/grid)

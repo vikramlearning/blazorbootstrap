@@ -36,8 +36,8 @@ We are excited to release 1.1.0, with new Toast Service, ConfirmDialog, Icons en
 - New examples for 'Blazor Icon Component'
 
 ## Links
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Blazor Toasts Component Documentation](https://getblazorbootstrap.com/docs/components/toasts)
-- [Blazor Confirm Dialog Component Documentation](https://getblazorbootstrap.com/docs/components/confirmation-dialog)
-- [Blazor Preload Component Documentation](https://getblazorbootstrap.com/docs/components/preload)
-- [Blazor Icon Component Documentation](https://getblazorbootstrap.com/docs/content/icons)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Blazor Toasts Component Documentation](https://docs.blazorbootstrap.com/components/toasts)
+- [Blazor Confirm Dialog Component Documentation](https://docs.blazorbootstrap.com/components/confirm-dialog)
+- [Blazor Preload Component Documentation](https://docs.blazorbootstrap.com/components/preload)
+- [Blazor Icon Component Documentation](https://docs.blazorbootstrap.com/content/icons)

@@ -24,5 +24,5 @@ We are excited to release 1.9.3 with Grid component updates!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Grid Documentation](https://getblazorbootstrap.com/docs/components/grid)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Grid Documentation](https://docs.blazorbootstrap.com/components/grid)

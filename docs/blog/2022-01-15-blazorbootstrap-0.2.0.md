@@ -26,8 +26,8 @@ We are excited to release `0.2.0` with lots of updates.
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Modals](https://demos.getblazorbootstrap.com/modals)
-- [Offcanvas](https://demos.getblazorbootstrap.com/offcanvas)
-- [Grid](https://demos.getblazorbootstrap.com/grid)
-- [Pagination](https://demos.getblazorbootstrap.com/pagination)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Modals](https://demos.blazorbootstrap.com/demos/modals)
+- [Offcanvas](https://demos.blazorbootstrap.com/demos/offcanvas)
+- [Grid](https://demos.blazorbootstrap.com/demos/grid/overview)
+- [Pagination](https://demos.blazorbootstrap.com/demos/pagination)

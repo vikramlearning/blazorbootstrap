@@ -49,6 +49,6 @@ We are excited to release our major version, `1.0.0`, with new components, enhan
 
 ### Links
 
-- [Demo Website](https://demos.getblazorbootstrap.com/form/number-input)
-- [Blazor NumberInput Component Documentation](https://getblazorbootstrap.com/docs/forms/number-input)
-- [Blazor Tabs Component Documentation](https://getblazorbootstrap.com/docs/components/tabs)
+- [Demo Website](https://demos.blazorbootstrap.com/demos/form/number-input)
+- [Blazor NumberInput Component Documentation](https://docs.blazorbootstrap.com/forms/number-input)
+- [Blazor Tabs Component Documentation](https://docs.blazorbootstrap.com/components/tabs)

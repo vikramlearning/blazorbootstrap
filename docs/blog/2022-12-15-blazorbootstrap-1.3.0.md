@@ -25,6 +25,6 @@ We are excited to release 1.3.0, with new Switch component, and more examples!!!
 - Updates to 'Blazor Auto Complete Component' examples
 
 ## Links
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Blazor Switch Documentation](https://getblazorbootstrap.com/docs/forms/switch)
+- [Blazor Switch Documentation](https://docs.blazorbootstrap.com/forms/switch)

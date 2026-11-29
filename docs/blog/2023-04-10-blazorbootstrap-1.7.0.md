@@ -49,10 +49,10 @@ We are excited to release 1.7.0 with new Badge, Collapse, and Accordion componen
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Badge Documentation](https://getblazorbootstrap.com/docs/components/badge)
-- [Blazor Collapse Documentation](https://getblazorbootstrap.com/docs/components/collapse)
-- [Blazor Accordion Documentation](https://getblazorbootstrap.com/docs/components/accordion)
-- [Blazor Buttons Documentation](https://getblazorbootstrap.com/docs/components/buttons)
-- [Layout Setup - Blazor WebAssembly Documentation](https://getblazorbootstrap.com/docs/layout/blazor-webassembly)
-- [Layout Setup - Blazor Server Documentation](https://getblazorbootstrap.com/docs/layout/blazor-server)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Badge Documentation](https://docs.blazorbootstrap.com/components/badge)
+- [Blazor Collapse Documentation](https://docs.blazorbootstrap.com/components/collapse)
+- [Blazor Accordion Documentation](https://docs.blazorbootstrap.com/components/accordion)
+- [Blazor Buttons Documentation](https://docs.blazorbootstrap.com/components/buttons)
+- [Layout Setup - Blazor WebAssembly Documentation](https://docs.blazorbootstrap.com/layout/blazor-webassembly)
+- [Layout Setup - Blazor Server Documentation](https://docs.blazorbootstrap.com/layout/blazor-server)

@@ -22,5 +22,5 @@ We are excited to release 1.4.5 with the Toasts component bug fix!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Toasts Documentation](https://getblazorbootstrap.com/docs/components/toasts)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Toasts Documentation](https://docs.blazorbootstrap.com/components/toasts)

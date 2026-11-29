@@ -39,8 +39,8 @@ We are excited to release 1.5.0 with new DateInput component and other updates!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor DateInput Documentation](https://getblazorbootstrap.com/docs/forms/date-input)
-- [Blazor Offcanvas Documentation](https://getblazorbootstrap.com/docs/components/offcanvas)
-- [Blazor Button Documentation](https://getblazorbootstrap.com/docs/components/buttons)
-- [Blazor Tooltip Documentation](https://getblazorbootstrap.com/docs/components/tooltips)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor DateInput Documentation](https://docs.blazorbootstrap.com/forms/date-input)
+- [Blazor Offcanvas Documentation](https://docs.blazorbootstrap.com/components/offcanvas)
+- [Blazor Button Documentation](https://docs.blazorbootstrap.com/components/buttons)
+- [Blazor Tooltip Documentation](https://docs.blazorbootstrap.com/components/tooltips)

@@ -22,5 +22,5 @@ We are excited to release 1.9.1 with Modal Service updates!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Modal Service Documentation](https://getblazorbootstrap.com/docs/services/modal)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Modal Service Documentation](https://docs.blazorbootstrap.com/services/modal)

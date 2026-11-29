@@ -28,6 +28,6 @@ We are excited to release 1.7.1 with Auto complete and Buttons updates!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Auto Complete Documentation](https://getblazorbootstrap.com/docs/forms/autocomplete)
-- [Blazor Buttons Documentation](https://getblazorbootstrap.com/docs/components/buttons)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Auto Complete Documentation](https://docs.blazorbootstrap.com/forms/autocomplete)
+- [Blazor Buttons Documentation](https://docs.blazorbootstrap.com/components/buttons)

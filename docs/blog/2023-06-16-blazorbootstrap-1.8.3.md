@@ -25,6 +25,6 @@ We are excited to release 1.8.3 with Grid and Progress components updates!!!
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Grid Documentation](https://getblazorbootstrap.com/docs/components/grid)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Grid Documentation](https://docs.blazorbootstrap.com/components/grid)
 - [Blazor Progress Documentation](https://demos.blazorbootstrap.com/progress)

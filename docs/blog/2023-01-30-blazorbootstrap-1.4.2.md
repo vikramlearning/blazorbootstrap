@@ -30,5 +30,5 @@ We are excited to release 1.4.2, with Auto Complete updates and new starter temp
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Auto Complete Documentation](https://getblazorbootstrap.com/docs/forms/autocomplete)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Auto Complete Documentation](https://docs.blazorbootstrap.com/forms/autocomplete)

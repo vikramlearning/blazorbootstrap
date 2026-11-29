@@ -36,9 +36,9 @@ We are excited to release 1.9.0 with Modal Service, Modals, Icons, Toasts, and T
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor Modal Documentation](https://getblazorbootstrap.com/docs/components/modal)
-- [Blazor Modal Service Documentation](https://getblazorbootstrap.com/docs/services/modal)
-- [Blazor Icon Documentation](https://getblazorbootstrap.com/docs/content/icons)
-- [Blazor Toasts Documentation](https://getblazorbootstrap.com/docs/components/toasts)
-- [Blazor Tabs Documentation](https://getblazorbootstrap.com/docs/components/tabs)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor Modal Documentation](https://docs.blazorbootstrap.com/components/modal)
+- [Blazor Modal Service Documentation](https://docs.blazorbootstrap.com/services/modal)
+- [Blazor Icon Documentation](https://docs.blazorbootstrap.com/content/icons)
+- [Blazor Toasts Documentation](https://docs.blazorbootstrap.com/components/toasts)
+- [Blazor Tabs Documentation](https://docs.blazorbootstrap.com/components/tabs)

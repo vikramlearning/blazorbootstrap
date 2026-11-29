@@ -31,7 +31,7 @@ We are excited to release 1.0.1, with enhancements and more examples!!!
 - SEO Updates
 
 ## Links
-- [Demo Website](https://demos.getblazorbootstrap.com/)
-- [Blazor Confirm Dialog Component Documentation](https://getblazorbootstrap.com/docs/components/confirmation-dialog)
-- [Blazor Offcanvas Component Documentation](https://getblazorbootstrap.com/docs/components/offcanvas)
-- [Blazor Preload Component Documentation](https://getblazorbootstrap.com/docs/components/preload)
+- [Demo Website](https://demos.blazorbootstrap.com/)
+- [Blazor Confirm Dialog Component Documentation](https://docs.blazorbootstrap.com/components/confirm-dialog)
+- [Blazor Offcanvas Component Documentation](https://docs.blazorbootstrap.com/components/offcanvas)
+- [Blazor Preload Component Documentation](https://docs.blazorbootstrap.com/components/preload)

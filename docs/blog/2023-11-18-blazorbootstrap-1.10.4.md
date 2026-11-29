@@ -36,5 +36,5 @@ We are excited to release 1.10.4 with enhancements to grid, preload, modal, and 
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
 - [Documentation](https://docs.blazorbootstrap.com/)

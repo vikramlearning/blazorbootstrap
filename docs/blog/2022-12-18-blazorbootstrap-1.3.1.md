@@ -26,5 +26,5 @@ We are excited to release 1.3.1, with AutoComplete - keyboard navigation support
 
 ## Links
 - [Demo Website - Blazor Server](https://demos.blazorbootstrap.com/)
-- [Demo Website - Blazor WebAssembly](https://demos.getblazorbootstrap.com/)
-- [Blazor AutoComplete Documentation](https://getblazorbootstrap.com/docs/forms/autocomplete)
+- [Demo Website - Blazor WebAssembly](https://demos.blazorbootstrap.com/)
+- [Blazor AutoComplete Documentation](https://docs.blazorbootstrap.com/forms/autocomplete)
