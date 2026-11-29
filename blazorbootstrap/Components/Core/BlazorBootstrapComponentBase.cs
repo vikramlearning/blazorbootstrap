@@ -10,11 +10,28 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
 
     private bool isJsRuntimeAvailable = true;
 
+    private readonly HashSet<string> suppliedParameterNames = new(StringComparer.Ordinal);
+
+    private BlazorBootstrapTexts? texts;
+
     internal Queue<Func<Task>> queuedTasks = new();
 
     #endregion
 
     #region Methods
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        // Remember which parameters the parent supplied in this render, so built-in texts can tell
+        // an explicit value from the English default (rules.md: Localizable user-facing text).
+        suppliedParameterNames.Clear();
+
+        foreach (var parameter in parameters)
+            suppliedParameterNames.Add(parameter.Name);
+
+        return base.SetParametersAsync(parameters);
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -74,6 +91,69 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
         {
             isJsRuntimeAvailable = false;
             return fallback;
+        }
+    }
+
+    /// <summary>
+    /// Resolves a built-in text: the parameter value when the parent supplied a non-blank one,
+    /// then the app-wide <see cref="BlazorBootstrapTexts" />, then the English default.
+    /// </summary>
+    private protected string GetText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText)
+    {
+        if (suppliedParameterNames.Contains(parameterName) && !string.IsNullOrWhiteSpace(parameterValue))
+            return parameterValue!;
+
+        return GetText(null, appText);
+    }
+
+    /// <summary>
+    /// Resolves a built-in text from an options object: the explicit value when it is not blank,
+    /// then the app-wide <see cref="BlazorBootstrapTexts" />, then the English default.
+    /// </summary>
+    private protected string GetText(string? explicitValue, Func<BlazorBootstrapTexts, string?> appText)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitValue))
+            return explicitValue!;
+
+        var appValue = appText(Texts);
+
+        if (!string.IsNullOrWhiteSpace(appValue))
+            return appValue!;
+
+        return appText(BlazorBootstrapTexts.Default) ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
+    /// and formats it with the current culture. A malformed format falls back to the English format.
+    /// </summary>
+    private protected string FormatText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args)
+    {
+        var format = GetText(parameterName, parameterValue, appText);
+
+        return FormatTextCore(format, appText, args);
+    }
+
+    /// <summary>
+    /// Resolves a built-in format text from an options object like <see cref="GetText(string?, Func{BlazorBootstrapTexts, string?})" />
+    /// and formats it with the current culture. A malformed format falls back to the English format.
+    /// </summary>
+    private protected string FormatText(string? explicitValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args)
+    {
+        var format = GetText(explicitValue, appText);
+
+        return FormatTextCore(format, appText, args);
+    }
+
+    private static string FormatTextCore(string format, Func<BlazorBootstrapTexts, string?> appText, object?[] args)
+    {
+        try
+        {
+            return string.Format(CultureInfo.CurrentCulture, format, args);
+        }
+        catch (FormatException)
+        {
+            return string.Format(CultureInfo.CurrentCulture, appText(BlazorBootstrapTexts.Default) ?? string.Empty, args);
         }
     }
 
@@ -240,6 +320,8 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
 
     [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
 
+    [Inject] private IServiceProvider ServiceProvider { get; set; } = default!;
+
     /// <summary>
     /// Gets or sets the CSS style string that defines the inline styles for the component.
     /// <para>
@@ -254,6 +336,12 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     public string? Style { get; set; }
 
     protected virtual string? StyleNames => Style;
+
+    /// <summary>
+    /// Gets the app-wide texts registered in DI, or the English defaults when none are registered.
+    /// </summary>
+    private protected BlazorBootstrapTexts Texts =>
+        texts ??= ServiceProvider?.GetService(typeof(BlazorBootstrapTexts)) as BlazorBootstrapTexts ?? BlazorBootstrapTexts.Default;
 
     #endregion
 

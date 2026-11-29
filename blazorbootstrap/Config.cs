@@ -1,4 +1,5 @@
 using BlazorBootstrap;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +23,25 @@ public static class Config
         services.AddScoped<RichTextEditorJsInterop>();
         services.AddScoped<SortableListJsInterop>();
         services.AddScoped<ThemeSwitcherJsInterop>();
+
+        services.TryAddScoped<BlazorBootstrapTexts>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers an app-wide set of built-in texts that replaces the English defaults of every Blazor Bootstrap component.
+    /// A value set on a component instance still wins over it.
+    /// </summary>
+    /// <typeparam name="TTexts">The app's class derived from <see cref="BlazorBootstrapTexts" />.</typeparam>
+    /// <param name="services">The service collection.</param>
+    /// <returns>IServiceCollection</returns>
+    [AddedVersion("4.2.0")]
+    [Description("Registers an app-wide set of built-in texts that replaces the English defaults of every Blazor Bootstrap component.")]
+    public static IServiceCollection AddBlazorBootstrapTexts<TTexts>(this IServiceCollection services)
+        where TTexts : BlazorBootstrapTexts
+    {
+        services.Replace(ServiceDescriptor.Scoped<BlazorBootstrapTexts, TTexts>());
 
         return services;
     }
