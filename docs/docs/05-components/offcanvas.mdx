@@ -21,6 +21,7 @@ Build hidden sidebars for navigation, shopping carts and more with the Blazor Bo
 |:--|:--|:--|:--|:--|:--|
 | BodyCssClass | string | null | | Gets or sets the body CSS class. | 1.0.0 |
 | BodyTemplate | RenderFragment | null | | Gets or sets the body template. | 1.0.0 |
+| CloseButtonAriaLabel | string | `Close` | | Gets or sets the accessible name of the close button. | 4.2.0 |
 | CloseOnEscape | bool | true | | If true, offcanvas closes when escape key is pressed. | 1.0.0 |
 | FooterCssClass | string | null | | Gets or sets the footer CSS class. | 1.0.0 |
 | FooterTemplate | RenderFragment | null | | Gets or sets the footer template. | 1.0.0 |
@@ -426,3 +427,31 @@ BlazorBootstrap's offcanvas component exposes a few events for hooking into offc
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/offcanvas#events)
+
+### Translations
+
+Every built-in text of `Offcanvas` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Button Color="ButtonColor.Primary" @onclick="() => offcanvas.ShowAsync()">Toon paneel</Button>
+
+<Offcanvas @ref="offcanvas" Title="Instellingen" CloseButtonAriaLabel="Sluiten">
+    <BodyTemplate>Inhoud van het paneel.</BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string OffcanvasCloseButtonAriaLabel => localizer["Close"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/offcanvas#translations)

@@ -19,6 +19,7 @@ The Blazor Bootstrap `Breadcrumb` component shows the current page's place in a 
 
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
+| AriaLabel | string | `breadcrumb` | | Gets or sets the accessible name of the breadcrumb navigation landmark. | 4.2.0 |
 | Items | `List<BreadcrumbItem>` | null | ✔️ | Gets or sets the items. | 1.0.0 |
 
 ## Examples
@@ -115,3 +116,32 @@ It's also possible to use an embedded SVG icon. Apply it via our CSS custom prop
 }
 ```
 [See breadcrumb with embedded svg icon demo here.](https://demos.blazorbootstrap.com/demos/breadcrumb#embedded-svg-icon)
+
+### Translations
+
+Every built-in text of `Breadcrumb` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Breadcrumb Items="items" AriaLabel="Kruimelpad" />
+
+@code {
+    private readonly List<BreadcrumbItem> items = new()
+    {
+        new BreadcrumbItem { Text = "Start", Href = "/" },
+        new BreadcrumbItem { Text = "Bestellingen", Href = "/demos/breadcrumb" },
+        new BreadcrumbItem { Text = "Bestelling 1203", IsCurrentPage = true }
+    };
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string BreadcrumbAriaLabel => localizer["breadcrumb"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/breadcrumb#translations)

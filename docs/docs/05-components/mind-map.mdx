@@ -291,3 +291,56 @@ When the children your `Children` selector returns change, the map shows the new
 | Enter / Space | Select the focused node. |
 
 Arrow keys work the same way in every direction.
+
+### Translations
+
+Every built-in text of `MindMap` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<MindMap TItem="Topic"
+         Root="plan"
+         Children="topic => topic.Children"
+         Label="topic => topic.Name"
+         aria-label="Lanceringsplan"
+         SearchLabel="Zoek een onderwerp"
+         SearchPlaceholder="Zoek een onderwerp…"
+         SearchNoMatchesText="Geen resultaten"
+         SearchOneMatchText="1 resultaat"
+         SearchMatchesTextFormat="{0} resultaten"
+         PathLabel="Pad naar het gekozen onderwerp"
+         ZoomInText="Inzoomen"
+         ZoomOutText="Uitzoomen"
+         ZoomResetText="Zoom herstellen" />
+
+@code {
+    private readonly Topic plan = new("Lancering", new Topic("Ontwerp"), new Topic("Bouw"), new Topic("Inhoud"));
+
+    public sealed class Topic
+    {
+        public Topic(string name, params Topic[] children)
+        {
+            Name = name;
+            Children = children;
+        }
+
+        public IReadOnlyList<Topic> Children { get; }
+
+        public string Name { get; }
+    }
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string MindMapSearchLabel => localizer["Find a node"];
+    public override string MindMapSearchMatchesTextFormat => localizer["{0} matches"];
+    public override string MindMapZoomInText => localizer["Zoom in"];
+    public override string MindMapZoomOutText => localizer["Zoom out"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/mind-map#translations)

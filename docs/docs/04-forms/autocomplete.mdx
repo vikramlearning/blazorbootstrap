@@ -542,3 +542,46 @@ Do not use both the **Disabled** parameter and **Enable()** & **Disable()** meth
 ```
 
 [See demo here](https://demos.blazorbootstrap.com/autocomplete#disable)
+
+### Translations
+
+Every built-in text of `AutoComplete` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<div class="row">
+    <div class="col-md-5 col-sm-12">
+        <AutoComplete @bind-Value="customerName"
+                      TItem="string"
+                      DataProvider="CustomersDataProvider"
+                      Placeholder="Zoek een klant..."
+                      aria-label="Klant"
+                      LoadingText="Laden..."
+                      EmptyText="Geen klanten gevonden." />
+    </div>
+</div>
+
+@code {
+    private string? customerName;
+    private readonly List<string> customers = new() { "Anna de Vries", "Bram Jansen", "Chantal Bakker" };
+
+    private Task<AutoCompleteDataProviderResult<string>> CustomersDataProvider(AutoCompleteDataProviderRequest<string> request) =>
+        Task.FromResult(new AutoCompleteDataProviderResult<string>
+        {
+            Data = customers.Where(c => c.Contains(request.Filter.Value, StringComparison.OrdinalIgnoreCase)),
+            TotalCount = customers.Count
+        });
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string AutoCompleteLoadingText => localizer["Loading..."];
+    public override string AutoCompleteEmptyText => localizer["No records found."];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/autocomplete#translations)

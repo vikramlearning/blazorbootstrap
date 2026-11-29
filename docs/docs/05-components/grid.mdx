@@ -3303,6 +3303,22 @@ In the example below, you will see translations related to pagination and filter
 
 [See demo here](https://demos.blazorbootstrap.com/demos/grid/translations)
 
+To translate every Grid at once, override the Grid members of your app-wide text set; a value set on the Grid and a `FiltersTranslationProvider` still win. See [Localization](/localization).
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string GridItemsPerPageText => localizer["Items per page"];
+    public override string GridPaginationItemsTextFormat => localizer["{0} - {1} of {2} items"];
+    public override string GridEnumFilterSelectText => localizer["Select"];
+    public override string GridEmptyText => localizer["No records to display"];
+    public override string GridFilterOperatorEqualsText => localizer["Equals"];
+    public override string GridFilterOperatorContainsText => localizer["Contains"];
+}
+```
+
+
 ### Fixed header
 
 To set the fixed header, set the **FixedHeader** parameter to **true**. The minimum height of the grid is **320 pixels**. You can change the units to em, pt, px, or etc. by setting the **Unit** parameter.

@@ -28,6 +28,7 @@ The Blazor Bootstrap `FileInput` component follows the standard Bootstrap file-c
 | MaxFileSize | long | null | Maximum file size in bytes. | 4.0.0 |
 | MaxFileSizeErrorMessage | string | `{FileName}: the file exceeds the maximum allowed size.` | Maximum-size message template. Supports `{FileName}` and `{MaxFileSize}`. | 4.0.0 |
 | Multiple | bool | false | Allows multiple files to be selected. | 4.0.0 |
+| SelectedFilesAriaLabel | string | `Selected files` | | Gets or sets the accessible name of the list of selected files. | 4.2.0 |
 | SingleFileErrorMessage | string | Only one file can be selected. | Single-file selection message template; no dynamic token applies. | 4.0.0 |
 | Size | FileInputSize | FileInputSize.Default | Applies Bootstrap `form-control-lg` or `form-control-sm` sizing. | 4.0.0 |
 
@@ -127,3 +128,28 @@ Use `Size` to apply Bootstrap's `form-control-lg` or `form-control-sm` classes.
 
 
 Provide a clear `AriaLabel` when the default label does not describe the expected files. FileInput announces validation errors through an alert region, and each selected file has an accessible, keyboard-operable remove button. For drag-and-drop with a touch-friendly native-picker fallback, use [DragAndDropFileInput](./drag-and-drop-file-input).
+
+### Translations
+
+Every built-in text of `FileInput` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<FileInput Multiple="true" MaxFileCount="2"
+           AriaLabel="Bestanden kiezen"
+           SelectedFilesAriaLabel="Gekozen bestanden"
+           MaxFileCountErrorMessage="{FileName}: het maximumaantal bestanden is bereikt." />
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string FileInputAriaLabel => localizer["Select files"];
+    public override string FileInputSelectedFilesAriaLabel => localizer["Selected files"];
+    public override string FileInputMaxFileCountErrorMessage => localizer["{FileName}: the maximum number of files has been reached."];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/file-input#translations)

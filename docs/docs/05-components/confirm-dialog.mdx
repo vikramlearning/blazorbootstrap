@@ -29,6 +29,7 @@ Use the Blazor Bootstrap confirm dialog component when the user must verify or a
 
 | Name | Type | Default | Description | Added Version |
 |:--|:--|:--|:--|:--|
+| CloseButtonAriaLabel | string | `Close` | | Gets or sets the accessible name of the close button. | 4.2.0 |
 | DialogCssClass | string | null | Additional CSS class for the dialog (div.modal-dialog element). | 1.1.0 |
 | Dismissable | bool | false | Adds a dismissable close button to the confirm dialog. | 1.1.0 |
 | HeaderCssClass | string | null | Additional header CSS class (div.modal-header element). | 1.1.0 |
@@ -420,3 +421,38 @@ To disabe the autofocus, set `AutoFocusYesButton = false` on the ConfirmDialogOp
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/confirm-dialog#disable-auto-focus-on-the-yes-button)
+
+### Translations
+
+Every built-in text of `ConfirmDialog` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<ConfirmDialog @ref="dialog" />
+
+<Button Color="ButtonColor.Danger" @onclick="DeleteAsync">Verwijderen</Button>
+
+@code {
+    private ConfirmDialog dialog = default!;
+
+    private async Task DeleteAsync()
+    {
+        var options = new ConfirmDialogOptions { CloseButtonAriaLabel = "Sluiten", YesButtonText = "Ja", NoButtonText = "Nee" };
+
+        await dialog.ShowAsync("Bestelling verwijderen?", "Dit kan niet ongedaan worden gemaakt.", options);
+    }
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string ConfirmDialogCloseButtonAriaLabel => localizer["Close"];
+    public override string ConfirmDialogYesButtonText => localizer["Yes"];
+    public override string ConfirmDialogNoButtonText => localizer["No"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/confirm-dialog#translations)

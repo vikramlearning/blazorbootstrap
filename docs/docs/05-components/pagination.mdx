@@ -26,10 +26,13 @@ Use the Blazor Bootstrap `Pagination` component to show that related content spa
 | FirstLinkText | string | null | | Gets or sets the first link text. If 'FirstLinkIcon' is specified, the icon is shown instead and 'FirstLinkText' is used as the link's accessible name (aria-label). | 1.0.0 |
 | LastLinkIcon | `IconName` | `IconName.None` | | Gets or sets the last link icon. | 1.0.0 |
 | LastLinkText | string | null | | Gets or sets the last link text. If 'LastLinkIcon' is specified, the icon is shown instead and 'LastLinkText' is used as the link's accessible name (aria-label). | 1.0.0 |
+| NavigationAriaLabel | string | `Pagination links` | | Gets or sets the accessible name of the pagination navigation landmark. Give each pagination on a page its own name. | 4.2.0 |
 | NextLinkIcon | `IconName` | `IconName.None` | | Gets or sets the next link icon. | 1.0.0 |
 | NextLinkText | string | null | | Gets or sets the next link text. If 'NextLinkIcon' is specified, the icon is shown instead and 'NextLinkText' is used as the link's accessible name (aria-label). | 1.0.0 |
+| NextPagesLinkText | string | `Next pages` | | Gets or sets the accessible name of the link to the next set of pages. | 4.2.0 |
 | PreviousLinkIcon | `IconName` | `IconName.None` | | Gets or sets the previous link icon. | 1.0.0 |
 | PreviousLinkText | string | null | | Gets or sets the previous link text. If 'PreviousLinkIcon' is specified, the icon is shown instead and 'PreviousLinkText' is used as the link's accessible name (aria-label). | 1.0.0 |
+| PreviousPagesLinkText | string | `Previous pages` | | Gets or sets the accessible name of the link to the previous set of pages. | 4.2.0 |
 | Size | `PaginationSize` | `PaginationSize.None` | | Gets or sets the pagination size. | 1.0.0 |
 | TotalPages | int | 0 | | Gets or sets the total pages. | 1.0.0 |
 
@@ -137,3 +140,37 @@ Fancy larger or smaller pagination? Add `Size="PaginationSize.Small"` or `Size="
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/pagination#events)
+
+### Translations
+
+Every built-in text of `Pagination` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Pagination ActivePageNumber="6"
+            TotalPages="20"
+            NavigationAriaLabel="Resultaatpagina's"
+            FirstLinkText="Eerste"
+            PreviousLinkText="Vorige"
+            NextLinkText="Volgende"
+            LastLinkText="Laatste"
+            PreviousPagesLinkText="Vorige pagina's"
+            NextPagesLinkText="Volgende pagina's" />
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string PaginationNavigationAriaLabel => localizer["Pagination links"];
+    public override string PaginationFirstLinkText => localizer["First"];
+    public override string PaginationPreviousLinkText => localizer["Previous"];
+    public override string PaginationNextLinkText => localizer["Next"];
+    public override string PaginationLastLinkText => localizer["Last"];
+    public override string PaginationPreviousPagesLinkText => localizer["Previous pages"];
+    public override string PaginationNextPagesLinkText => localizer["Next pages"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/pagination#translations)
