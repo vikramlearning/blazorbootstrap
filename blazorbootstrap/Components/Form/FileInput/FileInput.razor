@@ -12,7 +12,7 @@
 
     @if (files.Any())
     {
-        <ul class="list-group list-group-flush mt-3" aria-label="Selected files">
+        <ul class="list-group list-group-flush mt-3" aria-label="@selectedFilesAriaLabel">
             @foreach (var file in files)
             {
                 <li class="list-group-item d-flex align-items-center justify-content-between">

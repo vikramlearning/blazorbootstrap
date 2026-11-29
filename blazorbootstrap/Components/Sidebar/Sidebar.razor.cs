@@ -248,6 +248,20 @@ public partial class Sidebar : BlazorBootstrapComponentBase
     public string? Title { get; set; }
 
     /// <summary>
+    /// Gets or sets the title (tooltip and accessible name) of the toggle button shown on small screens.
+    /// <para>
+    /// Default value is 'Navigation menu'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Navigation menu")]
+    [Description("Gets or sets the title (tooltip and accessible name) of the toggle button shown on small screens.")]
+    [Parameter]
+    public string TogglerTitle { get; set; } = "Navigation menu";
+
+        private string togglerTitle => GetText(nameof(TogglerTitle), TogglerTitle, t => t.SidebarTogglerTitle);
+
+    /// <summary>
     /// Gets or sets the sidebar width.
     /// <para>
     /// Default value is 270.

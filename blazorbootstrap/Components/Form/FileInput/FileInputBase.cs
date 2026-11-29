@@ -217,6 +217,20 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     public IReadOnlyList<IBrowserFile> SelectedFiles => files.AsReadOnly();
 
     /// <summary>
+    /// Gets or sets the accessible name of the list of selected files.
+    /// <para>
+    /// Default value is 'Selected files'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Selected files")]
+    [Description("Gets or sets the accessible name of the list of selected files.")]
+    [Parameter]
+    public string SelectedFilesAriaLabel { get; set; } = "Selected files";
+
+        private protected string selectedFilesAriaLabel => GetText(nameof(SelectedFilesAriaLabel), SelectedFilesAriaLabel, t => t.FileInputSelectedFilesAriaLabel);
+
+    /// <summary>
     /// Gets or sets the single-file selection validation message template.
     /// </summary>
     [AddedVersion("4.0.0")]

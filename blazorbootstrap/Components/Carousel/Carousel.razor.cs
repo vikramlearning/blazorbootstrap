@@ -183,6 +183,18 @@ public partial class Carousel : BlazorBootstrapComponentBase
     private bool HasItems => items.Any();
 
     /// <summary>
+    /// Gets or sets the accessible-name format of an indicator button whose item has no Label. {0} is the 1-based slide number.
+    /// <para>
+    /// Default value is 'Slide {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Slide {0}")]
+    [Description("Gets or sets the accessible-name format of an indicator button whose item has no Label. {0} is the 1-based slide number.")]
+    [Parameter]
+    public string IndicatorAriaLabelFormat { get; set; } = "Slide {0}";
+
+    /// <summary>
     /// The amount of time to delay between automatically cycling an item.
     /// <para>
     /// Default value is 5000 milliseconds.
@@ -209,6 +221,20 @@ public partial class Carousel : BlazorBootstrapComponentBase
     public bool Keyboard { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets the screen-reader text of the next control.
+    /// <para>
+    /// Default value is 'Next'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Next")]
+    [Description("Gets or sets the screen-reader text of the next control.")]
+    [Parameter]
+    public string NextButtonText { get; set; } = "Next";
+
+        private string nextButtonText => GetText(nameof(NextButtonText), NextButtonText, t => t.CarouselNextButtonText);
+
+    /// <summary>
     /// Fired when the carousel has completed its slide transition.
     /// </summary>
     [AddedVersion("3.0.0")]
@@ -223,6 +249,20 @@ public partial class Carousel : BlazorBootstrapComponentBase
     [Description("Fires immediately when the slide instance method is invoked.")]
     [Parameter]
     public EventCallback<CarouselEventArgs> Onslide { get; set; }
+
+    /// <summary>
+    /// Gets or sets the screen-reader text of the previous control.
+    /// <para>
+    /// Default value is 'Previous'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Previous")]
+    [Description("Gets or sets the screen-reader text of the previous control.")]
+    [Parameter]
+    public string PreviousButtonText { get; set; } = "Previous";
+
+        private string previousButtonText => GetText(nameof(PreviousButtonText), PreviousButtonText, t => t.CarouselPreviousButtonText);
 
     /// <summary>
     /// Indicates whether to show indicators (dots) below the carousel to navigate between slides.
