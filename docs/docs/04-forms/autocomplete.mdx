@@ -551,8 +551,9 @@ Every built-in text of `AutoComplete` has an English default. Set it on the comp
 <div class="row">
     <div class="col-md-5 col-sm-12">
         <AutoComplete @bind-Value="customerName"
-                      TItem="string"
+                      TItem="Customer"
                       DataProvider="CustomersDataProvider"
+                      PropertyName="CustomerName"
                       Placeholder="Zoek een klant..."
                       aria-label="Klant"
                       LoadingText="Laden..."
@@ -562,15 +563,16 @@ Every built-in text of `AutoComplete` has an English default. Set it on the comp
 
 @code {
     private string? customerName;
-    private readonly List<string> customers = new() { "Anna de Vries", "Bram Jansen", "Chantal Bakker" };
 
-    private Task<AutoCompleteDataProviderResult<string>> CustomersDataProvider(AutoCompleteDataProviderRequest<string> request) =>
-        Task.FromResult(new AutoCompleteDataProviderResult<string>
-        {
-            Data = customers.Where(c => c.Contains(request.Filter.Value, StringComparison.OrdinalIgnoreCase)),
-            TotalCount = customers.Count
-        });
+    private readonly List<Customer> customers = new() { new(1, "Anna de Vries"), new(2, "Bram Jansen"), new(3, "Chantal Bakker") };
+
+    private Task<AutoCompleteDataProviderResult<Customer>> CustomersDataProvider(AutoCompleteDataProviderRequest<Customer> request) =>
+        Task.FromResult(request.ApplyTo(customers.OrderBy(customer => customer.CustomerName)));
 }
+```
+
+```cs showLineNumbers
+public record Customer(int CustomerId, string CustomerName);
 ```
 
 To translate every instance at once, override these members in your app-wide text set:

@@ -28,7 +28,8 @@ The Blazor Bootstrap `FileInput` component follows the standard Bootstrap file-c
 | MaxFileSize | long | null | Maximum file size in bytes. | 4.0.0 |
 | MaxFileSizeErrorMessage | string | `{FileName}: the file exceeds the maximum allowed size.` | Maximum-size message template. Supports `{FileName}` and `{MaxFileSize}`. | 4.0.0 |
 | Multiple | bool | false | Allows multiple files to be selected. | 4.0.0 |
-| SelectedFilesAriaLabel | string | `Selected files` | | Gets or sets the accessible name of the list of selected files. | 4.2.0 |
+| RemoveFileAriaLabelFormat | string | `Remove {0}` | Gets or sets the accessible-name format of the button that removes a selected file. `{0}` is the file name. | 4.2.0 |
+| SelectedFilesAriaLabel | string | `Selected files` | Gets or sets the accessible name of the list of selected files. | 4.2.0 |
 | SingleFileErrorMessage | string | Only one file can be selected. | Single-file selection message template; no dynamic token applies. | 4.0.0 |
 | Size | FileInputSize | FileInputSize.Default | Applies Bootstrap `form-control-lg` or `form-control-sm` sizing. | 4.0.0 |
 
@@ -137,6 +138,7 @@ Every built-in text of `FileInput` has an English default. Set it on the compone
 <FileInput Multiple="true" MaxFileCount="2"
            AriaLabel="Bestanden kiezen"
            SelectedFilesAriaLabel="Gekozen bestanden"
+           RemoveFileAriaLabelFormat="{0} verwijderen"
            MaxFileCountErrorMessage="{FileName}: het maximumaantal bestanden is bereikt." />
 ```
 
@@ -148,6 +150,7 @@ public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
     public override string FileInputAriaLabel => localizer["Select files"];
     public override string FileInputSelectedFilesAriaLabel => localizer["Selected files"];
+    public override string FileInputRemoveFileAriaLabelFormat => localizer["Remove {0}"];
     public override string FileInputMaxFileCountErrorMessage => localizer["{FileName}: the maximum number of files has been reached."];
 }
 ```
