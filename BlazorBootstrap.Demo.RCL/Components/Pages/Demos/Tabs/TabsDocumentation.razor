@@ -129,6 +129,22 @@
     <Demo Type="typeof(Tabs_Demo_15_Remove_Inactive_Tab_by_Name)" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Tabs</b> has an English default. The example below sets the text in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>EmptyTitleText</code> for a tab that has neither a <code>Title</code> nor a title template.</li>
+                <li>To translate every instance at once, override the member below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Tabs_Demo_16_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Tabs\Tabs_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Tabs;
     private const string pageTitle = "Blazor Tabs";

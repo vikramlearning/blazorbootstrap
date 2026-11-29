@@ -315,5 +315,185 @@ public partial class PdfViewer : BlazorBootstrapComponentBase
     [Parameter]
     public string? Url { get; set; }
 
+    /// <summary>
+    /// Gets or sets the tooltip of the previous page button.
+    /// <para>
+    /// Default value is 'Previous Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Previous Page")]
+    [Description("Gets or sets the tooltip of the previous page button.")]
+    [Parameter]
+    public string PreviousPageTitle { get; set; } = "Previous Page";
+
+    private string previousPageTitle => GetText(nameof(PreviousPageTitle), PreviousPageTitle, t => t.PdfViewerPreviousPageTitle);
+
+    /// <summary>
+    /// Gets or sets the tooltip of the next page button.
+    /// <para>
+    /// Default value is 'Next Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Next Page")]
+    [Description("Gets or sets the tooltip of the next page button.")]
+    [Parameter]
+    public string NextPageTitle { get; set; } = "Next Page";
+
+    private string nextPageTitle => GetText(nameof(NextPageTitle), NextPageTitle, t => t.PdfViewerNextPageTitle);
+
+    /// <summary>
+    /// Gets or sets the placeholder of the page number field.
+    /// <para>
+    /// Default value is 'Enter page number'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Enter page number")]
+    [Description("Gets or sets the placeholder of the page number field.")]
+    [Parameter]
+    public string PageNumberPlaceholder { get; set; } = "Enter page number";
+
+    private string pageNumberPlaceholder => GetText(nameof(PageNumberPlaceholder), PageNumberPlaceholder, t => t.PdfViewerPageNumberPlaceholder);
+
+    /// <summary>
+    /// Gets or sets the format of the page count next to the page number field. {0} is the page count.
+    /// <para>
+    /// Default value is 'of {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("of {0}")]
+    [Description("Gets or sets the format of the page count next to the page number field. {0} is the page count.")]
+    [Parameter]
+    public string PageCountTextFormat { get; set; } = "of {0}";
+
+    /// <summary>
+    /// Gets or sets the tooltip of the zoom out button.
+    /// <para>
+    /// Default value is 'Zoom Out'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Zoom Out")]
+    [Description("Gets or sets the tooltip of the zoom out button.")]
+    [Parameter]
+    public string ZoomOutTitle { get; set; } = "Zoom Out";
+
+    private string zoomOutTitle => GetText(nameof(ZoomOutTitle), ZoomOutTitle, t => t.PdfViewerZoomOutTitle);
+
+    /// <summary>
+    /// Gets or sets the tooltip of the zoom in button.
+    /// <para>
+    /// Default value is 'Zoom In'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Zoom In")]
+    [Description("Gets or sets the tooltip of the zoom in button.")]
+    [Parameter]
+    public string ZoomInTitle { get; set; } = "Zoom In";
+
+    private string zoomInTitle => GetText(nameof(ZoomInTitle), ZoomInTitle, t => t.PdfViewerZoomInTitle);
+
+    /// <summary>
+    /// Gets or sets the text of the rotate clockwise menu item.
+    /// <para>
+    /// Default value is 'Rotate Clockwise'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Rotate Clockwise")]
+    [Description("Gets or sets the text of the rotate clockwise menu item.")]
+    [Parameter]
+    public string RotateClockwiseText { get; set; } = "Rotate Clockwise";
+
+    private string rotateClockwiseText => GetText(nameof(RotateClockwiseText), RotateClockwiseText, t => t.PdfViewerRotateClockwiseText);
+
+    /// <summary>
+    /// Gets or sets the text of the rotate counterclockwise menu item.
+    /// <para>
+    /// Default value is 'Rotate Counterclockwise'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Rotate Counterclockwise")]
+    [Description("Gets or sets the text of the rotate counterclockwise menu item.")]
+    [Parameter]
+    public string RotateCounterclockwiseText { get; set; } = "Rotate Counterclockwise";
+
+    private string rotateCounterclockwiseText => GetText(nameof(RotateCounterclockwiseText), RotateCounterclockwiseText, t => t.PdfViewerRotateCounterclockwiseText);
+
+    /// <summary>
+    /// Gets or sets the text of the switch orientation menu item.
+    /// <para>
+    /// Default value is 'Switch Orientation'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Switch Orientation")]
+    [Description("Gets or sets the text of the switch orientation menu item.")]
+    [Parameter]
+    public string SwitchOrientationText { get; set; } = "Switch Orientation";
+
+    private string switchOrientationText => GetText(nameof(SwitchOrientationText), SwitchOrientationText, t => t.PdfViewerSwitchOrientationText);
+
+    /// <summary>
+    /// Gets or sets the text of the first page menu item.
+    /// <para>
+    /// Default value is 'Go to First Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Go to First Page")]
+    [Description("Gets or sets the text of the first page menu item.")]
+    [Parameter]
+    public string FirstPageText { get; set; } = "Go to First Page";
+
+    private string firstPageText => GetText(nameof(FirstPageText), FirstPageText, t => t.PdfViewerFirstPageText);
+
+    /// <summary>
+    /// Gets or sets the text of the last page menu item.
+    /// <para>
+    /// Default value is 'Go to Last Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Go to Last Page")]
+    [Description("Gets or sets the text of the last page menu item.")]
+    [Parameter]
+    public string LastPageText { get; set; } = "Go to Last Page";
+
+    private string lastPageText => GetText(nameof(LastPageText), LastPageText, t => t.PdfViewerLastPageText);
+
+    /// <summary>
+    /// Gets or sets the text of the reset zoom menu item.
+    /// <para>
+    /// Default value is 'Reset Zoom'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Reset Zoom")]
+    [Description("Gets or sets the text of the reset zoom menu item.")]
+    [Parameter]
+    public string ResetZoomText { get; set; } = "Reset Zoom";
+
+    private string resetZoomText => GetText(nameof(ResetZoomText), ResetZoomText, t => t.PdfViewerResetZoomText);
+
+    /// <summary>
+    /// Gets or sets the text of the download menu item.
+    /// <para>
+    /// Default value is 'Download'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Download")]
+    [Description("Gets or sets the text of the download menu item.")]
+    [Parameter]
+    public string DownloadText { get; set; } = "Download";
+
+    private string downloadText => GetText(nameof(DownloadText), DownloadText, t => t.PdfViewerDownloadText);
+
     #endregion
 }

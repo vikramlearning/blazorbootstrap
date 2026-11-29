@@ -1,5 +1,10 @@
 ﻿// Your app-wide text set (see the Localization page)
 public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
+    public override string PdfViewerPreviousPageTitle => localizer["Previous Page"];
+    public override string PdfViewerNextPageTitle => localizer["Next Page"];
+    public override string PdfViewerPageCountTextFormat => localizer["of {0}"];
+    public override string PdfViewerZoomInTitle => localizer["Zoom In"];
     public override string PdfViewerMoreActionsText => localizer["More actions"];
+    public override string PdfViewerDownloadText => localizer["Download"];
 }

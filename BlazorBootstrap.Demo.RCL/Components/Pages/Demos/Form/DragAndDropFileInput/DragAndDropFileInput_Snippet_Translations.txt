@@ -1,6 +1,7 @@
 ﻿// Your app-wide text set (see the Localization page)
 public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
+    public override string DragAndDropFileInputDropAreaText => localizer["Drop files here or tap to browse"];
     public override string FileInputAriaLabel => localizer["Select files"];
     public override string FileInputSelectedFilesAriaLabel => localizer["Selected files"];
     public override string FileInputMaxFileCountErrorMessage => localizer["{FileName}: the maximum number of files has been reached."];

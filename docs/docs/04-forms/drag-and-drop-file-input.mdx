@@ -22,6 +22,7 @@ The Blazor Bootstrap `DragAndDropFileInput` component displays a file drop area.
 | AllowedFileTypes | IEnumerable&lt;string&gt; | null | Allowed file extensions. Values can use `.pdf` or `pdf` and match case-insensitively. An empty collection allows every extension. | 4.0.0 |
 | AriaLabel | string | Select files | Accessible label for the drop area and native file picker. | 4.0.0 |
 | BackgroundColor | BackgroundColor | BackgroundColor.None | Bootstrap contextual background color for the drop area. | 4.0.0 |
+| DropAreaText | string | `Drop files here or tap to browse` | | Gets or sets the visible text of the drop area. | 4.2.0 |
 | HintText | string | null | Help text displayed in the drop area. | 4.0.0 |
 | InvalidFileTypeErrorMessage | string | `{FileName}: the file extension is not allowed.` | Invalid-extension message template. Supports `{FileName}` and `{AllowedFileTypes}`. | 4.0.0 |
 | MaxFileCount | int | null | Maximum number of selected files. | 4.0.0 |
@@ -106,6 +107,7 @@ Every built-in text of `DragAndDropFileInput` has an English default. Set it on 
 ```cshtml showLineNumbers
 <DragAndDropFileInput Multiple="true" MaxFileCount="2"
                       AriaLabel="Bestanden kiezen"
+                      DropAreaText="Zet bestanden hier neer of tik om te bladeren"
                       SelectedFilesAriaLabel="Gekozen bestanden"
                       MaxFileCountErrorMessage="{FileName}: het maximumaantal bestanden is bereikt." />
 ```
@@ -116,6 +118,7 @@ To translate every instance at once, override these members in your app-wide tex
 // Your app-wide text set (see the Localization page)
 public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
+    public override string DragAndDropFileInputDropAreaText => localizer["Drop files here or tap to browse"];
     public override string FileInputAriaLabel => localizer["Select files"];
     public override string FileInputSelectedFilesAriaLabel => localizer["Selected files"];
     public override string FileInputMaxFileCountErrorMessage => localizer["{FileName}: the maximum number of files has been reached."];

@@ -67,7 +67,7 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 
 ## All texts
 
-254 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
+270 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
 
 | Component | Parameter | App-wide member | English default |
 |:--|:--|:--|:--|
@@ -101,6 +101,7 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 | ConfirmDialog (ConfirmDialogOptions) | CloseButtonAriaLabel | `ConfirmDialogCloseButtonAriaLabel` | Close |
 | ConfirmDialog (ConfirmDialogOptions) | NoButtonText | `ConfirmDialogNoButtonText` | No |
 | ConfirmDialog (ConfirmDialogOptions) | YesButtonText | `ConfirmDialogYesButtonText` | Yes |
+| DragAndDropFileInput | DropAreaText | `DragAndDropFileInputDropAreaText` | Drop files here or tap to browse |
 | FileInput, DragAndDropFileInput | AriaLabel | `FileInputAriaLabel` | Select files |
 | FileInput, DragAndDropFileInput | InvalidFileTypeErrorMessage | `FileInputInvalidFileTypeErrorMessage` | &#123;FileName&#125;: the file extension is not allowed. |
 | FileInput, DragAndDropFileInput | MaxFileCountErrorMessage | `FileInputMaxFileCountErrorMessage` | &#123;FileName&#125;: the maximum number of files has been reached. |
@@ -158,9 +159,23 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 | Pagination | NextPagesLinkText | `PaginationNextPagesLinkText` | Next pages |
 | Pagination | PreviousLinkText | `PaginationPreviousLinkText` | Previous |
 | Pagination | PreviousPagesLinkText | `PaginationPreviousPagesLinkText` | Previous pages |
+| PdfViewer | DownloadText | `PdfViewerDownloadText` | Download |
+| PdfViewer | FirstPageText | `PdfViewerFirstPageText` | Go to First Page |
+| PdfViewer | LastPageText | `PdfViewerLastPageText` | Go to Last Page |
 | PdfViewer | MoreActionsText | `PdfViewerMoreActionsText` | More actions |
+| PdfViewer | NextPageTitle | `PdfViewerNextPageTitle` | Next Page |
+| PdfViewer | PageCountTextFormat | `PdfViewerPageCountTextFormat` | of &#123;0&#125; |
+| PdfViewer | PageNumberPlaceholder | `PdfViewerPageNumberPlaceholder` | Enter page number |
+| PdfViewer | PreviousPageTitle | `PdfViewerPreviousPageTitle` | Previous Page |
+| PdfViewer | ResetZoomText | `PdfViewerResetZoomText` | Reset Zoom |
+| PdfViewer | RotateClockwiseText | `PdfViewerRotateClockwiseText` | Rotate Clockwise |
+| PdfViewer | RotateCounterclockwiseText | `PdfViewerRotateCounterclockwiseText` | Rotate Counterclockwise |
+| PdfViewer | SwitchOrientationText | `PdfViewerSwitchOrientationText` | Switch Orientation |
+| PdfViewer | ZoomInTitle | `PdfViewerZoomInTitle` | Zoom In |
+| PdfViewer | ZoomOutTitle | `PdfViewerZoomOutTitle` | Zoom Out |
 | Preload | VisuallyHiddenText | `PreloadVisuallyHiddenText` | Loading... |
 | RatingInput | ItemLabelFormat | `RatingInputItemLabelFormat` | &#123;0&#125; of &#123;1&#125; |
+| Ribbon | EmptyTitleText | `RibbonEmptyTitleText` | No Title |
 | RichTextEditor | AddColumnLeftText | `RichTextEditorAddColumnLeftText` | Add column to the left |
 | RichTextEditor | AddColumnRightText | `RichTextEditorAddColumnRightText` | Add column to the right |
 | RichTextEditor | AddRowAboveText | `RichTextEditorAddRowAboveText` | Add row above |
@@ -319,6 +334,7 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 | SortableList | EmptyText | `SortableListEmptyText` | No records to display |
 | Spinner | VisuallyHiddenText | `SpinnerVisuallyHiddenText` | Loading... |
 | Table | EmptyText | `TableEmptyText` | No records to display |
+| Tabs | EmptyTitleText | `TabsEmptyTitleText` | No Title |
 | ThemeSwitcher | AutoText | `ThemeSwitcherAutoText` | Auto |
 | ThemeSwitcher | DarkText | `ThemeSwitcherDarkText` | Dark |
 | ThemeSwitcher | LightText | `ThemeSwitcherLightText` | Light |

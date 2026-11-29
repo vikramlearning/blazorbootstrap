@@ -351,6 +351,17 @@ public class BlazorBootstrapTexts
     public virtual string ConfirmDialogYesButtonText => "Yes";
 
     /// <summary>
+    /// Gets the visible text of the DragAndDropFileInput drop area.
+    /// <para>
+    /// Default value is 'Drop files here or tap to browse'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Drop files here or tap to browse")]
+    [Description("Visible text of the DragAndDropFileInput drop area.")]
+    public virtual string DragAndDropFileInputDropAreaText => "Drop files here or tap to browse";
+
+    /// <summary>
     /// Gets the accessible name of the FileInput and DragAndDropFileInput file field.
     /// <para>
     /// Default value is 'Select files'.
@@ -978,6 +989,39 @@ public class BlazorBootstrapTexts
     public virtual string PaginationPreviousPagesLinkText => "Previous pages";
 
     /// <summary>
+    /// Gets the text of the PdfViewer download menu item.
+    /// <para>
+    /// Default value is 'Download'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Download")]
+    [Description("Text of the PdfViewer download menu item.")]
+    public virtual string PdfViewerDownloadText => "Download";
+
+    /// <summary>
+    /// Gets the text of the PdfViewer first page menu item.
+    /// <para>
+    /// Default value is 'Go to First Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Go to First Page")]
+    [Description("Text of the PdfViewer first page menu item.")]
+    public virtual string PdfViewerFirstPageText => "Go to First Page";
+
+    /// <summary>
+    /// Gets the text of the PdfViewer last page menu item.
+    /// <para>
+    /// Default value is 'Go to Last Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Go to Last Page")]
+    [Description("Text of the PdfViewer last page menu item.")]
+    public virtual string PdfViewerLastPageText => "Go to Last Page";
+
+    /// <summary>
     /// Gets the accessible name and tooltip of the PdfViewer more-actions menu button.
     /// <para>
     /// Default value is 'More actions'.
@@ -987,6 +1031,116 @@ public class BlazorBootstrapTexts
     [DefaultValue("More actions")]
     [Description("Accessible name and tooltip of the PdfViewer more-actions menu button.")]
     public virtual string PdfViewerMoreActionsText => "More actions";
+
+    /// <summary>
+    /// Gets the tooltip of the PdfViewer next page button.
+    /// <para>
+    /// Default value is 'Next Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Next Page")]
+    [Description("Tooltip of the PdfViewer next page button.")]
+    public virtual string PdfViewerNextPageTitle => "Next Page";
+
+    /// <summary>
+    /// Gets the format of the PdfViewer page count; {0} is the page count.
+    /// <para>
+    /// Default value is 'of {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("of {0}")]
+    [Description("Format of the PdfViewer page count; {0} is the page count.")]
+    public virtual string PdfViewerPageCountTextFormat => "of {0}";
+
+    /// <summary>
+    /// Gets the placeholder of the PdfViewer page number field.
+    /// <para>
+    /// Default value is 'Enter page number'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Enter page number")]
+    [Description("Placeholder of the PdfViewer page number field.")]
+    public virtual string PdfViewerPageNumberPlaceholder => "Enter page number";
+
+    /// <summary>
+    /// Gets the tooltip of the PdfViewer previous page button.
+    /// <para>
+    /// Default value is 'Previous Page'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Previous Page")]
+    [Description("Tooltip of the PdfViewer previous page button.")]
+    public virtual string PdfViewerPreviousPageTitle => "Previous Page";
+
+    /// <summary>
+    /// Gets the text of the PdfViewer reset zoom menu item.
+    /// <para>
+    /// Default value is 'Reset Zoom'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Reset Zoom")]
+    [Description("Text of the PdfViewer reset zoom menu item.")]
+    public virtual string PdfViewerResetZoomText => "Reset Zoom";
+
+    /// <summary>
+    /// Gets the text of the PdfViewer rotate clockwise menu item.
+    /// <para>
+    /// Default value is 'Rotate Clockwise'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Rotate Clockwise")]
+    [Description("Text of the PdfViewer rotate clockwise menu item.")]
+    public virtual string PdfViewerRotateClockwiseText => "Rotate Clockwise";
+
+    /// <summary>
+    /// Gets the text of the PdfViewer rotate counterclockwise menu item.
+    /// <para>
+    /// Default value is 'Rotate Counterclockwise'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Rotate Counterclockwise")]
+    [Description("Text of the PdfViewer rotate counterclockwise menu item.")]
+    public virtual string PdfViewerRotateCounterclockwiseText => "Rotate Counterclockwise";
+
+    /// <summary>
+    /// Gets the text of the PdfViewer switch orientation menu item.
+    /// <para>
+    /// Default value is 'Switch Orientation'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Switch Orientation")]
+    [Description("Text of the PdfViewer switch orientation menu item.")]
+    public virtual string PdfViewerSwitchOrientationText => "Switch Orientation";
+
+    /// <summary>
+    /// Gets the tooltip of the PdfViewer zoom in button.
+    /// <para>
+    /// Default value is 'Zoom In'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Zoom In")]
+    [Description("Tooltip of the PdfViewer zoom in button.")]
+    public virtual string PdfViewerZoomInTitle => "Zoom In";
+
+    /// <summary>
+    /// Gets the tooltip of the PdfViewer zoom out button.
+    /// <para>
+    /// Default value is 'Zoom Out'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Zoom Out")]
+    [Description("Tooltip of the PdfViewer zoom out button.")]
+    public virtual string PdfViewerZoomOutTitle => "Zoom Out";
 
     /// <summary>
     /// Gets the screen-reader text of the Preload overlay.
@@ -1009,6 +1163,17 @@ public class BlazorBootstrapTexts
     [DefaultValue("{0} of {1}")]
     [Description("Accessible-name format of a RatingInput item; {0} is the value and {1} the maximum.")]
     public virtual string RatingInputItemLabelFormat => "{0} of {1}";
+
+    /// <summary>
+    /// Gets the text shown for a Ribbon tab without a title.
+    /// <para>
+    /// Default value is 'No Title'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No Title")]
+    [Description("Text shown for a Ribbon tab without a title.")]
+    public virtual string RibbonEmptyTitleText => "No Title";
 
     /// <summary>
     /// Gets the table menu item that adds a column to the left in RichTextEditor.
@@ -2747,6 +2912,17 @@ public class BlazorBootstrapTexts
     [DefaultValue("No records to display")]
     [Description("Text shown when a Table has no rows.")]
     public virtual string TableEmptyText => "No records to display";
+
+    /// <summary>
+    /// Gets the text shown for a tab without a title.
+    /// <para>
+    /// Default value is 'No Title'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No Title")]
+    [Description("Text shown for a tab without a title.")]
+    public virtual string TabsEmptyTitleText => "No Title";
 
     /// <summary>
     /// Gets the text of the ThemeSwitcher Auto (system) theme item.

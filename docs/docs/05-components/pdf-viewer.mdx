@@ -19,10 +19,23 @@ The Blazor PDF Viewer component shows PDF files in the browser without third-par
 
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
+| DownloadText | string | `Download` | | Gets or sets the text of the download menu item. | 4.2.0 |
+| FirstPageText | string | `Go to First Page` | | Gets or sets the text of the first page menu item. | 4.2.0 |
+| LastPageText | string | `Go to Last Page` | | Gets or sets the text of the last page menu item. | 4.2.0 |
 | MoreActionsText | string | `More actions` | | Gets or sets the accessible name and tooltip of the toolbar button that opens the menu of more actions. | 4.1.0 |
+| NextPageTitle | string | `Next Page` | | Gets or sets the tooltip of the next page button. | 4.2.0 |
 | Orientation | `Orientation` | `Orientation.Portrait` | | Gets or sets the preferred orientation for the PDF viewer. | 2.1.0 |
+| PageCountTextFormat | string | `of {0}` | | Gets or sets the format of the page count next to the page number field. `{0}` is the page count. | 4.2.0 |
+| PageNumberPlaceholder | string | `Enter page number` | | Gets or sets the placeholder of the page number field. | 4.2.0 |
 | Password | string | null | | Gets or sets the password required to open password-protected PDF documents. | 3.5.0 |
+| PreviousPageTitle | string | `Previous Page` | | Gets or sets the tooltip of the previous page button. | 4.2.0 |
+| ResetZoomText | string | `Reset Zoom` | | Gets or sets the text of the reset zoom menu item. | 4.2.0 |
+| RotateClockwiseText | string | `Rotate Clockwise` | | Gets or sets the text of the rotate clockwise menu item. | 4.2.0 |
+| RotateCounterclockwiseText | string | `Rotate Counterclockwise` | | Gets or sets the text of the rotate counterclockwise menu item. | 4.2.0 |
+| SwitchOrientationText | string | `Switch Orientation` | | Gets or sets the text of the switch orientation menu item. | 4.2.0 |
 | Url | string | null | ✔️ | Gets or sets the URL of the PDF document to be displayed. PDF Viewer component supports base64 string as a URL. | 1.11.0 |
+| ZoomInTitle | string | `Zoom In` | | Gets or sets the tooltip of the zoom in button. | 4.2.0 |
+| ZoomOutTitle | string | `Zoom Out` | | Gets or sets the tooltip of the zoom out button. | 4.2.0 |
 
 ## Callback Events
 
@@ -197,7 +210,20 @@ Every built-in text of `PdfViewer` has an English default. Set it on the compone
 ```cshtml showLineNumbers
 <PdfViewer Class="mb-3"
            Url="https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
-           MoreActionsText="Meer acties" />
+           PreviousPageTitle="Vorige pagina"
+           NextPageTitle="Volgende pagina"
+           PageNumberPlaceholder="Paginanummer"
+           PageCountTextFormat="van {0}"
+           ZoomOutTitle="Uitzoomen"
+           ZoomInTitle="Inzoomen"
+           MoreActionsText="Meer acties"
+           RotateClockwiseText="Rechtsom draaien"
+           RotateCounterclockwiseText="Linksom draaien"
+           SwitchOrientationText="Stand wisselen"
+           FirstPageText="Naar de eerste pagina"
+           LastPageText="Naar de laatste pagina"
+           ResetZoomText="Zoom herstellen"
+           DownloadText="Downloaden" />
 ```
 
 To translate every instance at once, override these members in your app-wide text set:
@@ -206,7 +232,12 @@ To translate every instance at once, override these members in your app-wide tex
 // Your app-wide text set (see the Localization page)
 public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
+    public override string PdfViewerPreviousPageTitle => localizer["Previous Page"];
+    public override string PdfViewerNextPageTitle => localizer["Next Page"];
+    public override string PdfViewerPageCountTextFormat => localizer["of {0}"];
+    public override string PdfViewerZoomInTitle => localizer["Zoom In"];
     public override string PdfViewerMoreActionsText => localizer["More actions"];
+    public override string PdfViewerDownloadText => localizer["Download"];
 }
 ```
 

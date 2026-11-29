@@ -402,5 +402,19 @@ public partial class Tabs : BlazorBootstrapComponentBase
 
     private string? TabContentCssClass => IsVertical ? "tab-content flex-grow-1" : "tab-content";
 
+    /// <summary>
+    /// Gets or sets the text shown for a tab that has neither a title nor a title template.
+    /// <para>
+    /// Default value is 'No Title'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No Title")]
+    [Description("Gets or sets the text shown for a tab that has neither a title nor a title template.")]
+    [Parameter]
+    public string EmptyTitleText { get; set; } = "No Title";
+
+    private string emptyTitleText => GetText(nameof(EmptyTitleText), EmptyTitleText, t => t.TabsEmptyTitleText);
+
     #endregion
 }
