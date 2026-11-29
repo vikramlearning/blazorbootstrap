@@ -10,7 +10,8 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
 
     private bool isJsRuntimeAvailable = true;
 
-    private readonly HashSet<string> suppliedParameterNames = new(StringComparer.Ordinal);
+    // Blazor matches parameter names case-insensitively.
+    private readonly HashSet<string> suppliedParameterNames = new(StringComparer.OrdinalIgnoreCase);
 
     private BlazorBootstrapTexts? texts;
 
@@ -95,12 +96,15 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     }
 
     /// <summary>
-    /// Resolves a built-in text: the parameter value when the parent supplied a non-blank one,
-    /// then the app-wide <see cref="BlazorBootstrapTexts" />, then the English default.
+    /// Resolves a built-in text: the parameter value when it is not blank and was either supplied by the parent
+    /// or set in code to something other than the English default, then the app-wide <see cref="BlazorBootstrapTexts" />,
+    /// then the English default.
     /// </summary>
     private protected string GetText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText)
     {
-        if (suppliedParameterNames.Contains(parameterName) && !string.IsNullOrWhiteSpace(parameterValue))
+        if (!string.IsNullOrWhiteSpace(parameterValue)
+            && (suppliedParameterNames.Contains(parameterName)
+                || !string.Equals(parameterValue, appText(BlazorBootstrapTexts.Default), StringComparison.Ordinal)))
             return parameterValue!;
 
         return GetText(null, appText);
