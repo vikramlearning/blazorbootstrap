@@ -1744,6 +1744,7 @@ function normalizeImageUrl(state, value) {
  * Loads a validated image and returns its intrinsic dimensions.
  *
  * @param {string} url The url argument for this operation.
+ * @param {string} failedMessage The error message when the image cannot be loaded.
  * @returns {any} The result of the operation.
  */
 function loadImageDetails(url, failedMessage = 'The image could not be loaded from this URL.') {
@@ -2338,7 +2339,44 @@ function handleToolbarClick(state, event) {
     }
 }
 
+/**
+ * Rewrites the link and image dialog titles and submit buttons for the current mode (insert or edit), so a text
+ * change while a dialog is open shows at once.
+ *
+ * @param {object} state Current rich-text editor state.
+ * @returns {void} No return value.
+ */
+function refreshDialogTexts(state) {
+    const linkTitle = el(state, 'insert-link-title');
+    const linkSubmit = el(state, 'insert-link-submit');
+    const editingLink = !!state.linkBeingEdited;
+    if (linkTitle) linkTitle.textContent = editingLink ? getText(state, 'editLinkDialogTitle', 'Edit link') : getText(state, 'insertLinkDialogTitle', 'Insert link');
+    if (linkSubmit) linkSubmit.textContent = editingLink ? getText(state, 'saveLinkSubmitText', 'Save link') : getText(state, 'insertLinkSubmitText', 'Insert link');
+
+    const imageTitle = el(state, 'insert-image-title');
+    const imageSubmit = el(state, 'insert-image-submit');
+    const editingImage = !!state.imageBeingEdited;
+    if (imageTitle) imageTitle.textContent = editingImage ? getText(state, 'editImageDialogTitle', 'Edit image') : getText(state, 'insertImageDialogTitle', 'Insert image');
+    if (imageSubmit) imageSubmit.textContent = editingImage ? getText(state, 'saveImageSubmitText', 'Save image') : getText(state, 'insertImageSubmitText', 'Insert image');
+}
+
 // EXPORTED MODULE API
+
+/**
+ * Replaces the built-in texts the editor renders, and refreshes the footer and the dialog titles and submit buttons,
+ * which may be open while the texts change.
+ *
+ * @param {string} editorId The editor identifier.
+ * @param {object} texts Resolved texts keyed by camel-case parameter name.
+ * @returns {void} No return value.
+ */
+export function setTexts(editorId, texts) {
+    const state = getEditorState(editorId);
+    if (!state) return;
+    state.texts = texts || {};
+    if (state.editor) updateFooter(state);
+    refreshDialogTexts(state);
+}
 
 /**
  * Releases DOM listeners and registered state for a disposed Blazor editor.
@@ -2351,20 +2389,6 @@ function handleToolbarClick(state, event) {
  * // Remove event handlers when the component is disposed.
  * dispose(dotNetHelper, 'editor-1');
  */
-/**
- * Replaces the built-in texts the editor renders and refreshes the footer.
- *
- * @param {string} editorId The editor identifier.
- * @param {object} texts Resolved texts keyed by camel-case parameter name.
- * @returns {void} No return value.
- */
-export function setTexts(editorId, texts) {
-    const state = getEditorState(editorId);
-    if (!state) return;
-    state.texts = texts || {};
-    if (state.editor) updateFooter(state);
-}
-
 export function dispose(dotNetHelper, editorId) {
     const state = getEditorState(editorId);
     if (!state) return;

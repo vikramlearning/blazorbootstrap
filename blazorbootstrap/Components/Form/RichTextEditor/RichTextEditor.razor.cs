@@ -62,14 +62,14 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
         {
             objRef ??= DotNetObjectReference.Create(this);
             var texts = GetScriptTexts();
-            scriptTextsSnapshot = string.Join("", texts.Values);
+            scriptTextsSnapshot = GetScriptTextsSnapshot(texts);
             await RichTextEditorJsInterop.InitializeAsync(objRef!, Id!, AllowedLinkDomains, AllowedImageDomains, texts);
         }
         else
         {
             // Send texts again only when a resolved value changed, for example after a culture change.
             var texts = GetScriptTexts();
-            var snapshot = string.Join("", texts.Values);
+            var snapshot = GetScriptTextsSnapshot(texts);
             if (snapshot != scriptTextsSnapshot)
             {
                 scriptTextsSnapshot = snapshot;
@@ -493,26 +493,27 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Gets the resolved texts the editor script renders, keyed by camel-case parameter name.
-    /// </summary>
-    /// <summary>
-    /// Resolves a one-argument format the script applies; a malformed format falls back to the English one.
+    /// Resolves a one-argument format the script applies. The script replaces only a literal {0}, so a format with
+    /// any other brace (such as {0:N0}, {1} or {{) falls back to the app-wide format, then to English.
     /// </summary>
     private string GetScriptFormat(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText)
     {
         var format = GetText(parameterName, parameterValue, appText);
 
-        try
-        {
-            _ = string.Format(CultureInfo.InvariantCulture, format, 0);
+        if (IsScriptFormat(format))
             return format;
-        }
-        catch (FormatException)
-        {
-            return appText(BlazorBootstrapTexts.Default) ?? string.Empty;
-        }
+
+        var appFormat = appText(Texts);
+
+        if (!string.IsNullOrWhiteSpace(appFormat) && IsScriptFormat(appFormat!))
+            return appFormat!;
+
+        return appText(BlazorBootstrapTexts.Default) ?? string.Empty;
     }
 
+    /// <summary>
+    /// Gets the resolved texts the editor script renders, keyed by camel-case parameter name.
+    /// </summary>
     private Dictionary<string, string> GetScriptTexts() => new()
     {
         ["paragraphText"] = paragraphText,
@@ -554,6 +555,14 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
         ["tableHeaderCellTextFormat"] = GetScriptFormat(nameof(TableHeaderCellTextFormat), TableHeaderCellTextFormat, t => t.RichTextEditorTableHeaderCellTextFormat),
         ["tableBodyCellTextFormat"] = GetScriptFormat(nameof(TableBodyCellTextFormat), TableBodyCellTextFormat, t => t.RichTextEditorTableBodyCellTextFormat),
     };
+
+    /// <summary>
+    /// Joins the texts with the unit separator (U+001F), which no text contains, so moving characters between two texts still counts as a change.
+    /// </summary>
+    private static string GetScriptTextsSnapshot(Dictionary<string, string> texts) => string.Join("\u001F", texts.Values);
+
+    private static bool IsScriptFormat(string format) =>
+        format.Replace("{0}", string.Empty, StringComparison.Ordinal).IndexOfAny(new[] { '{', '}' }) < 0;
 
     #endregion
 
@@ -1067,14 +1076,14 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     private string centeredText => GetText(nameof(CenteredText), CenteredText, t => t.RichTextEditorCenteredText);
 
     /// <summary>
-    /// Gets or sets the footer character count format; {0} is the count.
+    /// Gets or sets the footer character count format; {0} is the count. Only {0} is supported, without a format specifier.
     /// <para>
     /// Default value is '{0} characters'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("{0} characters")]
-    [Description("Gets or sets the footer character count format; {0} is the count.")]
+    [Description("Gets or sets the footer character count format; {0} is the count. Only {0} is supported, without a format specifier.")]
     [Parameter]
     public string CharacterCountTextFormat { get; set; } = "{0} characters";
 
@@ -2519,14 +2528,14 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     private string tableAppearanceText => GetText(nameof(TableAppearanceText), TableAppearanceText, t => t.RichTextEditorTableAppearanceText);
 
     /// <summary>
-    /// Gets or sets the placeholder text format of an inserted table's body cells; {0} is the column number.
+    /// Gets or sets the placeholder text format of an inserted table's body cells; {0} is the column number. Only {0} is supported, without a format specifier.
     /// <para>
     /// Default value is 'Cell {0}'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Cell {0}")]
-    [Description("Gets or sets the placeholder text format of an inserted table's body cells; {0} is the column number.")]
+    [Description("Gets or sets the placeholder text format of an inserted table's body cells; {0} is the column number. Only {0} is supported, without a format specifier.")]
     [Parameter]
     public string TableBodyCellTextFormat { get; set; } = "Cell {0}";
 
@@ -2545,14 +2554,14 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     private string tableCellText => GetText(nameof(TableCellText), TableCellText, t => t.RichTextEditorTableCellText);
 
     /// <summary>
-    /// Gets or sets the placeholder text format of an inserted table's header cells; {0} is the column number.
+    /// Gets or sets the placeholder text format of an inserted table's header cells; {0} is the column number. Only {0} is supported, without a format specifier.
     /// <para>
     /// Default value is 'Header {0}'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Header {0}")]
-    [Description("Gets or sets the placeholder text format of an inserted table's header cells; {0} is the column number.")]
+    [Description("Gets or sets the placeholder text format of an inserted table's header cells; {0} is the column number. Only {0} is supported, without a format specifier.")]
     [Parameter]
     public string TableHeaderCellTextFormat { get; set; } = "Header {0}";
 
@@ -2807,14 +2816,14 @@ public partial class RichTextEditor : BlazorBootstrapComponentBase
     private string widthLabelText => GetText(nameof(WidthLabelText), WidthLabelText, t => t.RichTextEditorWidthLabelText);
 
     /// <summary>
-    /// Gets or sets the footer word count format; {0} is the count.
+    /// Gets or sets the footer word count format; {0} is the count. Only {0} is supported, without a format specifier.
     /// <para>
     /// Default value is '{0} words'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("{0} words")]
-    [Description("Gets or sets the footer word count format; {0} is the count.")]
+    [Description("Gets or sets the footer word count format; {0} is the count. Only {0} is supported, without a format specifier.")]
     [Parameter]
     public string WordCountTextFormat { get; set; } = "{0} words";
 
