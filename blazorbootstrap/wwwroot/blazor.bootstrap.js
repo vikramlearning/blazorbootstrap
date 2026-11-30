@@ -999,7 +999,7 @@ window.blazorBootstrap = {
             let state = window.blazorBootstrap.carousel.instances[elementId];
             delete window.blazorBootstrap.carousel.instances[elementId];
 
-            let carouselEl = document.getElementById(elementId) ?? state?.element;
+            let carouselEl = state?.element ?? document.getElementById(elementId);
             if (carouselEl == null)
                 return;
 
@@ -1733,6 +1733,8 @@ window.blazorBootstrap = {
                 dotNetHelper.invokeMethodAsync('bsHidePreventedModal');
             });
 
+            window.blazorBootstrap.modal.trackOverlays();
+
             let options = { backdrop: useStaticBackdrop ? 'static' : true, keyboard: closeOnEscape };
             bootstrap?.Modal?.getOrCreateInstance(modalEl, options);
         },
@@ -1748,39 +1750,86 @@ window.blazorBootstrap = {
         },
         dispose: (elementId) => {
             let modalEl = document.getElementById(elementId);
-            let wasShown = modalEl?.classList.contains('show') ?? false;
             if (modalEl != null)
                 bootstrap?.Modal?.getOrCreateInstance(modalEl)?.dispose();
 
             // On WebAssembly this runs before Blazor removes the element from the page, so check once the page has updated.
-            setTimeout(() => window.blazorBootstrap.modal.releasePage(wasShown), 0);
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
+        },
+        // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events), and the page
+        // styles from before the first of them opened.
+        openOverlays: new Set(),
+        pageSnapshot: null,
+        isTrackingOverlays: false,
+        trackOverlays: () => {
+            let modal = window.blazorBootstrap.modal;
+            if (modal.isTrackingOverlays)
+                return;
+            modal.isTrackingOverlays = true;
+
+            let onShow = (event) => {
+                if (event.defaultPrevented)
+                    return;
+                modal.pruneOverlays();
+                if (modal.openOverlays.size === 0 && modal.pageSnapshot == null)
+                    modal.pageSnapshot = modal.takePageSnapshot();
+                modal.openOverlays.add(event.target);
+            };
+            let onHidden = (event) => {
+                modal.openOverlays.delete(event.target);
+                // Bootstrap has just restored the page to how it was when this one opened; if an earlier one was removed
+                // while open, that was still locked, so finish the release now.
+                modal.releasePage();
+            };
+            ['show.bs.modal', 'show.bs.offcanvas'].forEach((type) => document.addEventListener(type, onShow));
+            ['hidden.bs.modal', 'hidden.bs.offcanvas'].forEach((type) => document.addEventListener(type, onHidden));
+        },
+        pruneOverlays: () => {
+            let overlays = window.blazorBootstrap.modal.openOverlays;
+            overlays.forEach((el) => {
+                if (!el.isConnected)
+                    overlays.delete(el);
+            });
+        },
+        takePageSnapshot: () => {
+            let fixed = [...document.querySelectorAll('.fixed-top, .fixed-bottom, .is-fixed')].map((el) => [el, 'padding-right', el.style.getPropertyValue('padding-right')]);
+            let sticky = [...document.querySelectorAll('.sticky-top')].map((el) => [el, 'margin-right', el.style.getPropertyValue('margin-right')]);
+            return {
+                styles: [
+                    [document.body, 'overflow', document.body.style.getPropertyValue('overflow')],
+                    [document.body, 'padding-right', document.body.style.getPropertyValue('padding-right')],
+                    ...fixed,
+                    ...sticky
+                ]
+            };
         },
         // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
-        // state behind: 'modal-open', a backdrop and the scroll lock. Undo it once nothing on the page is open any more.
-        releasePage: (wasShown = false) => {
-            let body = document.body;
-            // Bootstrap's scroll lock sets 'overflow: hidden' together with a 'padding-right' on the body.
-            let isScrollLocked = body.style.overflow === 'hidden' && body.style.paddingRight !== '';
-            if (!wasShown && !isScrollLocked && !body.classList.contains('modal-open') && !body.hasAttribute('data-bs-overflow')
-                && document.querySelector('.modal-backdrop, .offcanvas-backdrop') == null)
+        // state behind: 'modal-open', a backdrop and the scroll lock. Once nothing is open or opening any more, put the
+        // page back as it was before the first one opened.
+        releasePage: () => {
+            let modal = window.blazorBootstrap.modal;
+            modal.pruneOverlays();
+            if (modal.openOverlays.size > 0 || modal.pageSnapshot == null)
                 return;
 
-            if (document.querySelector('.modal.show, .offcanvas.show, .offcanvas.showing') != null)
+            // A ConfirmDialog (not a Bootstrap modal) renders its own backdrop and locks the page itself.
+            if (document.querySelector('.modal-backdrop-confirmation') != null)
                 return;
 
-            body.classList.remove('modal-open');
-            document.querySelectorAll('.modal-backdrop, .offcanvas-backdrop').forEach((el) => el.remove());
+            let snapshot = modal.pageSnapshot;
+            modal.pageSnapshot = null;
 
-            // Nested scroll locks (a Modal over an Offcanvas) save each other's 'hidden', so restoring the saved value would
-            // keep the page locked. With nothing open, remove Bootstrap's scroll lock and its saved values instead.
-            let clear = (el, property) => {
-                el.style.removeProperty(property);
+            document.body.classList.remove('modal-open');
+            document.querySelectorAll('.modal-backdrop:not(.modal-backdrop-confirmation), .offcanvas-backdrop').forEach((el) => el.remove());
+            snapshot.styles.forEach(([el, property, value]) => {
+                if (!el.isConnected)
+                    return;
+                if (value)
+                    el.style.setProperty(property, value);
+                else
+                    el.style.removeProperty(property);
                 el.removeAttribute(`data-bs-${property}`);
-            };
-            clear(body, 'overflow');
-            clear(body, 'padding-right');
-            document.querySelectorAll('.fixed-top, .fixed-bottom, .is-fixed').forEach((el) => clear(el, 'padding-right'));
-            document.querySelectorAll('.sticky-top').forEach((el) => clear(el, 'margin-right'));
+            });
         }
     },
     navbar: {
@@ -2069,6 +2118,8 @@ window.blazorBootstrap = {
             if (offcanvasEl == null)
                 return;
 
+            window.blazorBootstrap.modal.trackOverlays();
+
             offcanvasEl.addEventListener('show.bs.offcanvas', function () {
                 dotNetHelper.invokeMethodAsync('bsShowOffcanvas');
             });
@@ -2097,12 +2148,11 @@ window.blazorBootstrap = {
         },
         dispose: (elementId) => {
             let offcanvasEl = document.getElementById(elementId);
-            let wasShown = offcanvasEl?.classList.contains('show') ?? false;
             if (offcanvasEl != null)
                 bootstrap?.Offcanvas?.getOrCreateInstance(offcanvasEl)?.dispose();
 
             // On WebAssembly this runs before Blazor removes the element from the page, so check once the page has updated.
-            setTimeout(() => window.blazorBootstrap.modal.releasePage(wasShown), 0);
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
         }
     },
     popover: {
