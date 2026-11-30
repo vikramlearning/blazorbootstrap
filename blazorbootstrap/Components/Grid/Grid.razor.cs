@@ -362,8 +362,9 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Formats a localizable text, falling back to the text itself when a translation's placeholders do not match
-    /// the arguments, so a bad translation never breaks rendering.
+    /// Formats <see cref="ColumnChooserMovedText" /> through the localizable texts; a malformed format falls back
+    /// to the app-wide format, then to English, so a bad translation never breaks rendering. The other
+    /// <c>Format…</c> methods below work the same way for their texts.
     /// </summary>
     internal string FormatColumnChooserMovedText(params object?[] args) => FormatText(nameof(ColumnChooserMovedText), ColumnChooserMovedText, t => t.GridColumnChooserMovedText, args);
 
@@ -376,17 +377,6 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     internal string FormatPaginationItemsTextFormat(params object?[] args) => FormatText(nameof(PaginationItemsTextFormat), PaginationItemsTextFormat, t => t.GridPaginationItemsTextFormat, args);
 
     internal string FormatUnnamedSortColumnText(params object?[] args) => FormatText(nameof(UnnamedSortColumnText), UnnamedSortColumnText, t => t.GridUnnamedSortColumnText, args);
-    internal static string FormatText(string format, params object?[] args)
-    {
-        try
-        {
-            return string.Format(CultureInfo.CurrentCulture, format, args);
-        }
-        catch (FormatException)
-        {
-            return format;
-        }
-    }
 
     /// <summary>
     /// Gets the column's position among the declared columns, from 1.
@@ -1147,6 +1137,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string ColumnChooserButtonText { get; set; } = "Columns";
 
+    private string columnChooserButtonText => GetText(nameof(ColumnChooserButtonText), ColumnChooserButtonText, t => t.GridColumnChooserButtonText);
+
     /// <summary>
     /// Gets or sets the note shown when a column cannot be hidden.
     /// <para>
@@ -1158,6 +1150,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the note shown when a column cannot be hidden.")]
     [Parameter]
     public string ColumnChooserLastColumnText { get; set; } = "At least one column stays visible.";
+
+    private string columnChooserLastColumnText => GetText(nameof(ColumnChooserLastColumnText), ColumnChooserLastColumnText, t => t.GridColumnChooserLastColumnText);
 
     /// <summary>
     /// Gets or sets the announcement after a column moves. {0} is the column name, {1} its new position, and {2} the number of columns.
@@ -1207,6 +1201,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string ColumnChooserNoMatchText { get; set; } = "No columns match";
 
+    private string columnChooserNoMatchText => GetText(nameof(ColumnChooserNoMatchText), ColumnChooserNoMatchText, t => t.GridColumnChooserNoMatchText);
+
     /// <summary>
     /// Gets or sets the column chooser reset button text.
     /// <para>
@@ -1219,6 +1215,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string ColumnChooserResetText { get; set; } = "Reset to default";
 
+    private string columnChooserResetText => GetText(nameof(ColumnChooserResetText), ColumnChooserResetText, t => t.GridColumnChooserResetText);
+
     /// <summary>
     /// Gets or sets the column search box placeholder and accessible name.
     /// <para>
@@ -1230,6 +1228,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the column search box placeholder and accessible name.")]
     [Parameter]
     public string ColumnChooserSearchPlaceholderText { get; set; } = "Search columns";
+
+    private string columnChooserSearchPlaceholderText => GetText(nameof(ColumnChooserSearchPlaceholderText), ColumnChooserSearchPlaceholderText, t => t.GridColumnChooserSearchPlaceholderText);
 
     /// <summary>
     /// Gets or sets the grid data.
@@ -1293,6 +1293,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string EmptyText { get; set; } = "No records to display";
 
+    private string emptyText => GetText(nameof(EmptyText), EmptyText, t => t.GridEmptyText);
+
     /// <summary>
     /// Gets or sets the enum filter select text.
     /// <para>
@@ -1304,6 +1306,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the enum filter select text.")]
     [Parameter]
     public string EnumFilterSelectText { get; set; } = "Select";
+
+    private string enumFilterSelectText => GetText(nameof(EnumFilterSelectText), EnumFilterSelectText, t => t.GridEnumFilterSelectText);
 
     /// <summary>
     /// Gets or sets the export button text.
@@ -1317,6 +1321,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string ExportButtonText { get; set; } = "Export CSV";
 
+    private string exportButtonText => GetText(nameof(ExportButtonText), ExportButtonText, t => t.GridExportButtonText);
+
     /// <summary>
     /// Gets or sets the message shown when the export fails: the rows cannot be read, the file cannot be built, or the browser cannot download it.
     /// <para>
@@ -1328,6 +1334,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the message shown when the export fails: the rows cannot be read, the file cannot be built, or the browser cannot download it.")]
     [Parameter]
     public string ExportErrorText { get; set; } = "The rows could not be exported. Try again.";
+
+    private string exportErrorText => GetText(nameof(ExportErrorText), ExportErrorText, t => t.GridExportErrorText);
 
     /// <summary>
     /// Gets or sets the downloaded file name; .csv is added when missing.
@@ -1352,6 +1360,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the message shown when no row matches the current filters.")]
     [Parameter]
     public string ExportNoDataText { get; set; } = "There are no rows to export.";
+
+    private string exportNoDataText => GetText(nameof(ExportNoDataText), ExportNoDataText, t => t.GridExportNoDataText);
 
     /// <summary>
     /// Gets or sets the accessible name of each filter input in the filters row. <c>{0}</c> is the column's header text
@@ -1532,6 +1542,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string ItemsPerPageText { get; set; } = "Items per page"!;
 
+    private string itemsPerPageText => GetText(nameof(ItemsPerPageText), ItemsPerPageText, t => t.GridItemsPerPageText);
+
     /// <summary>
     /// Gets or sets the locale.
     /// <para>
@@ -1561,6 +1573,22 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("This event is triggered when the user double clicks on the row. Set <b>AllowRowClick</b> to <b>true</b> to enable row double clicking.")]
     [Parameter]
     public EventCallback<GridRowEventArgs<TItem>> OnRowDoubleClick { get; set; }
+
+    // The pager's texts from the app-wide set. Passing them makes the pager re-render with the Grid, so it follows a
+    // change of the app-wide set; with only unchanged primitive parameters Blazor would skip it.
+    private string pagerFirstLinkText => GetText(null, t => t.PaginationFirstLinkText);
+
+    private string pagerLastLinkText => GetText(null, t => t.PaginationLastLinkText);
+
+    private string pagerNavigationAriaLabel => GetText(null, t => t.PaginationNavigationAriaLabel);
+
+    private string pagerNextLinkText => GetText(null, t => t.PaginationNextLinkText);
+
+    private string pagerNextPagesLinkText => GetText(null, t => t.PaginationNextPagesLinkText);
+
+    private string pagerPreviousLinkText => GetText(null, t => t.PaginationPreviousLinkText);
+
+    private string pagerPreviousPagesLinkText => GetText(null, t => t.PaginationPreviousPagesLinkText);
 
     /// <summary>
     /// Gets or sets the page size.
@@ -1696,6 +1724,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string SelectAllRowsText { get; set; } = "Select all rows";
 
+    private string selectAllRowsText => GetText(nameof(SelectAllRowsText), SelectAllRowsText, t => t.GridSelectAllRowsText);
+
     /// <summary>
     /// Gets or sets the accessible name of a row's selection checkbox when <c>RowSelectionLabel</c> is not set, and of the selection column header in single selection mode.
     /// <para>
@@ -1707,6 +1737,8 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of a row's selection checkbox when <b>RowSelectionLabel</b> is not set, and of the selection column header in single selection mode.")]
     [Parameter]
     public string SelectRowText { get; set; } = "Select row";
+
+    private string selectRowText => GetText(nameof(SelectRowText), SelectRowText, t => t.GridSelectRowText);
 
     /// <summary>
     /// Gets or sets the grid selection mode.
@@ -1772,50 +1804,5 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string UnnamedSortColumnText { get; set; } = "Sort column {0}";
 
-    // Resolved built-in texts: the value set on this Grid, then the app-wide BlazorBootstrapTexts, then English
-    // (rules.md: Localizable user-facing text).
-
-    private string columnChooserButtonText => GetText(nameof(ColumnChooserButtonText), ColumnChooserButtonText, t => t.GridColumnChooserButtonText);
-
-    private string columnChooserLastColumnText => GetText(nameof(ColumnChooserLastColumnText), ColumnChooserLastColumnText, t => t.GridColumnChooserLastColumnText);
-
-    private string columnChooserNoMatchText => GetText(nameof(ColumnChooserNoMatchText), ColumnChooserNoMatchText, t => t.GridColumnChooserNoMatchText);
-
-    private string columnChooserResetText => GetText(nameof(ColumnChooserResetText), ColumnChooserResetText, t => t.GridColumnChooserResetText);
-
-    private string columnChooserSearchPlaceholderText => GetText(nameof(ColumnChooserSearchPlaceholderText), ColumnChooserSearchPlaceholderText, t => t.GridColumnChooserSearchPlaceholderText);
-
-    private string emptyText => GetText(nameof(EmptyText), EmptyText, t => t.GridEmptyText);
-
-    private string enumFilterSelectText => GetText(nameof(EnumFilterSelectText), EnumFilterSelectText, t => t.GridEnumFilterSelectText);
-
-    private string exportButtonText => GetText(nameof(ExportButtonText), ExportButtonText, t => t.GridExportButtonText);
-
-    private string exportErrorText => GetText(nameof(ExportErrorText), ExportErrorText, t => t.GridExportErrorText);
-
-    private string exportNoDataText => GetText(nameof(ExportNoDataText), ExportNoDataText, t => t.GridExportNoDataText);
-
-    private string itemsPerPageText => GetText(nameof(ItemsPerPageText), ItemsPerPageText, t => t.GridItemsPerPageText);
-
-    private string selectAllRowsText => GetText(nameof(SelectAllRowsText), SelectAllRowsText, t => t.GridSelectAllRowsText);
-
-    private string selectRowText => GetText(nameof(SelectRowText), SelectRowText, t => t.GridSelectRowText);
-
-    // The pager's texts from the app-wide set. Passing them makes the pager re-render with the Grid, so it follows a
-    // change of the app-wide set; with only unchanged primitive parameters Blazor would skip it.
-
-    private string pagerFirstLinkText => GetText(null, t => t.PaginationFirstLinkText);
-
-    private string pagerLastLinkText => GetText(null, t => t.PaginationLastLinkText);
-
-    private string pagerNavigationAriaLabel => GetText(null, t => t.PaginationNavigationAriaLabel);
-
-    private string pagerNextLinkText => GetText(null, t => t.PaginationNextLinkText);
-
-    private string pagerNextPagesLinkText => GetText(null, t => t.PaginationNextPagesLinkText);
-
-    private string pagerPreviousLinkText => GetText(null, t => t.PaginationPreviousLinkText);
-
-    private string pagerPreviousPagesLinkText => GetText(null, t => t.PaginationPreviousPagesLinkText);
     #endregion
 }
