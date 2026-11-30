@@ -50,19 +50,23 @@ const showActiveTheme = () => {
 // with the listener that reapplies the system theme when the OS theme changes.
 const switchers = new Map();
 
-const systemThemeQuery = () => window.matchMedia(`(prefers-color-scheme: ${DARK_THEME})`);
+// One query object: matchMedia returns a new object on each call, and a listener comes off only the object it was added to.
+const systemThemeQuery = window.matchMedia(`(prefers-color-scheme: ${DARK_THEME})`);
 
 const removeSwitcher = (key) => {
     const entry = switchers.get(key);
     if (!entry)
         return;
 
-    systemThemeQuery().removeEventListener("change", entry.listener);
+    systemThemeQuery.removeEventListener("change", entry.listener);
     switchers.delete(key);
 };
 
 const notifyChosenTheme = () => {
     switchers.forEach((entry, key) => {
+        if (!entry.dotNetHelper)
+            return;
+
         // A disposed switcher (or a disconnected circuit) can throw or reject; it is removed with its listener.
         try {
             entry.dotNetHelper.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
@@ -78,7 +82,7 @@ export function setTheme(dotNetHelper, theme, save = true) {
     state.appliedTheme = theme;
 
     if (theme === SYSTEM_THEME) {
-        state.appliedTheme = window.matchMedia(`(prefers-color-scheme: ${DARK_THEME})`).matches ? DARK_THEME : LIGHT_THEME;
+        state.appliedTheme = systemThemeQuery.matches ? DARK_THEME : LIGHT_THEME;
     }
 
     document.documentElement.setAttribute("data-bs-theme", state.appliedTheme);
@@ -98,11 +102,16 @@ export function setTheme(dotNetHelper, theme, save = true) {
 };
 
 export function initializeTheme(dotNetHelper, elementId = null) {
-    // Reapplies the system theme when the OS theme changes.
-    const listener = () => setTheme(dotNetHelper, SYSTEM_THEME);
+    // Follows the OS theme while the chosen theme is Auto; an explicit Light or Dark choice stays.
+    const listener = () => {
+        if (state.chosenTheme === SYSTEM_THEME)
+            setTheme(dotNetHelper, SYSTEM_THEME);
+    };
 
-    if (dotNetHelper) {
-        const key = elementId ?? dotNetHelper;
+    // Keyed by element id so dispose can remove it. Without an id (the older InitializeAsync overload) the key is the
+    // .NET reference's script wrapper, which a later call cannot match; that entry is removed once a call to it fails.
+    const key = elementId ?? dotNetHelper;
+    if (key) {
         removeSwitcher(key);
         switchers.set(key, { dotNetHelper, listener });
     }
@@ -114,7 +123,7 @@ export function initializeTheme(dotNetHelper, elementId = null) {
         setTheme(dotNetHelper, SYSTEM_THEME);
     }
 
-    systemThemeQuery().addEventListener("change", listener);
+    systemThemeQuery.addEventListener("change", listener);
 }
 
 /**
