@@ -406,7 +406,7 @@ public class BlazorBootstrapTexts
     public virtual string FileInputMaxFileSizeErrorMessage => "{FileName}: the file exceeds the maximum allowed size.";
 
     /// <summary>
-    /// Gets the accessible-name format of the button that removes a selected file in FileInput and DragAndDropFileInput; {0} is the file name.
+    /// Gets the accessible-name format of the button that removes a selected file in FileInput and DragAndDropFileInput; {0} is the file name (the validation messages use {FileName} instead).
     /// <para>
     /// Default value is 'Remove {0}'.
     /// </para>

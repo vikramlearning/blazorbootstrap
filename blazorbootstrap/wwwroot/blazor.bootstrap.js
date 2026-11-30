@@ -2966,13 +2966,14 @@ window.blazorBootstrap = {
     },
     tooltip: {
         // Bootstrap copies the title into 'aria-label' once, when it creates a tooltip on an element that has neither
-        // an 'aria-label' nor text. Mark that derived name so it can follow later title changes; a name the author
-        // set is never marked, so it is left alone.
+        // a non-empty 'aria-label' nor text. Record that derived name so it can follow later title changes; a name
+        // the author set is never recorded, so it is left alone.
         getOrCreate: (elementRef) => {
-            const hadName = elementRef.hasAttribute('aria-label');
+            const hadName = !!elementRef.getAttribute('aria-label');
             const tooltip = bootstrap?.Tooltip?.getOrCreateInstance(elementRef);
-            if (!hadName && elementRef.hasAttribute('aria-label'))
-                elementRef.setAttribute('data-bb-tooltip-name', '');
+            const name = elementRef.getAttribute('aria-label');
+            if (!hadName && name)
+                elementRef.setAttribute('data-bb-tooltip-name', name);
             return tooltip;
         },
         initialize: (elementRef) => {
@@ -2983,13 +2984,32 @@ window.blazorBootstrap = {
             if (elementRef != null)
                 window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.show();
         },
-        // Keeps a name derived from the title in step with the title; a blank title removes that name.
+        // Keeps the stored title and a name derived from it in step with the title; a blank title removes both.
         syncName: (elementRef, title) => {
-            if (elementRef == null || !elementRef.hasAttribute('data-bb-tooltip-name'))
+            if (elementRef == null)
                 return;
 
-            if (typeof title === 'string' && title.trim()) {
+            const hasTitle = typeof title === 'string' && !!title.trim();
+
+            // Bootstrap's dispose writes 'data-bs-original-title' back into 'title', so it must not keep an old title.
+            if (hasTitle)
+                elementRef.setAttribute('data-bs-original-title', title);
+            else
+                elementRef.removeAttribute('data-bs-original-title');
+
+            const derivedName = elementRef.getAttribute('data-bb-tooltip-name');
+            if (derivedName === null)
+                return;
+
+            // The author (or another script) replaced the derived name: it is no longer ours to change.
+            if (elementRef.getAttribute('aria-label') !== derivedName) {
+                elementRef.removeAttribute('data-bb-tooltip-name');
+                return;
+            }
+
+            if (hasTitle) {
                 elementRef.setAttribute('aria-label', title);
+                elementRef.setAttribute('data-bb-tooltip-name', title);
             } else {
                 elementRef.removeAttribute('aria-label');
                 elementRef.removeAttribute('data-bb-tooltip-name');
@@ -3010,8 +3030,9 @@ window.blazorBootstrap = {
             }
         },
         dispose: (elementRef) => {
+            // Dispose only an existing tooltip: creating one here would derive a name and restore an old title.
             if (elementRef != null)
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.dispose();
+                bootstrap?.Tooltip?.getInstance(elementRef)?.dispose();
         }
     },
     treeview: {
