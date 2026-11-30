@@ -1715,6 +1715,23 @@ window.blazorBootstrap = {
             let modalEl = document.getElementById(elementId);
             if (modalEl != null)
                 bootstrap?.Modal?.getOrCreateInstance(modalEl)?.dispose();
+
+            window.blazorBootstrap.modal.releasePage();
+        },
+        // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
+        // state behind: 'modal-open', a backdrop and the scroll lock. Undo it once nothing on the page is open any more.
+        releasePage: () => {
+            let body = document.body;
+            if (!body.classList.contains('modal-open') && !body.hasAttribute('data-bs-overflow')
+                && document.querySelector('.modal-backdrop, .offcanvas-backdrop') == null)
+                return;
+
+            if (document.querySelector('.modal.show, .offcanvas.show, .offcanvas.showing') != null)
+                return;
+
+            body.classList.remove('modal-open');
+            document.querySelectorAll('.modal-backdrop, .offcanvas-backdrop').forEach((el) => el.remove());
+            window.blazorBootstrap.navbar.resetScrollbar();
         }
     },
     navbar: {
@@ -2033,6 +2050,8 @@ window.blazorBootstrap = {
             let offcanvasEl = document.getElementById(elementId);
             if (offcanvasEl != null)
                 bootstrap?.Offcanvas?.getOrCreateInstance(offcanvasEl)?.dispose();
+
+            window.blazorBootstrap.modal.releasePage();
         }
     },
     popover: {
