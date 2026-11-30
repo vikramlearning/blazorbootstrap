@@ -32,7 +32,8 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if(isVisible && shouldAutoFocusYesButton)
+        // An empty Yes text hides the Yes button, so there is nothing to focus.
+        if (isVisible && shouldAutoFocusYesButton && !string.IsNullOrWhiteSpace(yesButtonText))
             await yesButtonElement.FocusAsync();
 
         await base.OnAfterRenderAsync(firstRender);
