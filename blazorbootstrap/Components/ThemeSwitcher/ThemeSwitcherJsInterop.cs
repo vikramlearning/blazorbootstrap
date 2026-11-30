@@ -13,9 +13,25 @@ public class ThemeSwitcherJsInterop : JsInteropBase
 
     #region Methods
 
+    /// <summary>Removes a disposed ThemeSwitcher and its OS theme listener from the script.</summary>
+    [AddedVersion("4.2.0")]
+    [Description("Removes a disposed ThemeSwitcher and its OS theme listener from the script.")]
+    public async Task DisposeThemeSwitcherAsync(string elementId)
+    {
+        await SafeInvokeVoidAsync("disposeTheme", elementId);
+    }
+
     public async Task InitializeAsync(DotNetObjectReference<ThemeSwitcher>? objRef)
     {
         await SafeInvokeVoidAsync("initializeTheme", objRef);
+    }
+
+    /// <summary>Applies the saved theme and registers the switcher under its element id, so it can be removed when disposed.</summary>
+    [AddedVersion("4.2.0")]
+    [Description("Applies the saved theme and registers the switcher under its element id, so it can be removed when disposed.")]
+    public async Task InitializeAsync(DotNetObjectReference<ThemeSwitcher>? objRef, string elementId)
+    {
+        await SafeInvokeVoidAsync("initializeTheme", objRef, elementId);
     }
 
     internal Task SetAutoThemeAsync(DotNetObjectReference<ThemeSwitcher>? objRef) => SetThemeAsync(objRef, "system");

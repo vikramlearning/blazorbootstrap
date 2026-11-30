@@ -46,17 +46,29 @@ const showActiveTheme = () => {
     }
 };
 
-// Every ThemeSwitcher on the page, so each toggle's accessible name follows the page-wide theme.
-const switchers = new Set();
+// Every ThemeSwitcher on the page (by element id), so each toggle's accessible name follows the page-wide theme,
+// with the listener that reapplies the system theme when the OS theme changes.
+const switchers = new Map();
+
+const systemThemeQuery = () => window.matchMedia(`(prefers-color-scheme: ${DARK_THEME})`);
+
+const removeSwitcher = (key) => {
+    const entry = switchers.get(key);
+    if (!entry)
+        return;
+
+    systemThemeQuery().removeEventListener("change", entry.listener);
+    switchers.delete(key);
+};
 
 const notifyChosenTheme = () => {
-    switchers.forEach((switcher) => {
-        // A disposed switcher (or a disconnected circuit) can throw or reject; it is dropped from the set.
+    switchers.forEach((entry, key) => {
+        // A disposed switcher (or a disconnected circuit) can throw or reject; it is removed with its listener.
         try {
-            switcher.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
-                .catch(() => switchers.delete(switcher));
+            entry.dotNetHelper.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
+                .catch(() => removeSwitcher(key));
         } catch {
-            switchers.delete(switcher);
+            removeSwitcher(key);
         }
     });
 };
@@ -75,13 +87,25 @@ export function setTheme(dotNetHelper, theme, save = true) {
     }
     showActiveTheme();
     notifyChosenTheme();
-    if (dotNetHelper)
-        dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme);
+    if (dotNetHelper) {
+        // A disposed switcher (or a disconnected circuit) rejects; there is nothing to update then.
+        try {
+            dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(() => { });
+        } catch {
+            // ignore
+        }
+    }
 };
 
-export function initializeTheme(dotNetHelper) {
-    if (dotNetHelper)
-        switchers.add(dotNetHelper);
+export function initializeTheme(dotNetHelper, elementId = null) {
+    // Reapplies the system theme when the OS theme changes.
+    const listener = () => setTheme(dotNetHelper, SYSTEM_THEME);
+
+    if (dotNetHelper) {
+        const key = elementId ?? dotNetHelper;
+        removeSwitcher(key);
+        switchers.set(key, { dotNetHelper, listener });
+    }
 
     const localTheme = window.localStorage.getItem(STORAGE_KEY);
     if (localTheme) {
@@ -90,12 +114,14 @@ export function initializeTheme(dotNetHelper) {
         setTheme(dotNetHelper, SYSTEM_THEME);
     }
 
-    // register events
-    window
-        .matchMedia(`(prefers-color-scheme: ${DARK_THEME})`)
-        .addEventListener("change", (event) => {
-            //const theme = event.matches ? DARK_THEME : LIGHT_THEME;
-            //setTheme(theme);
-            setTheme(dotNetHelper, SYSTEM_THEME);
-        });
+    systemThemeQuery().addEventListener("change", listener);
+}
+
+/**
+ * Removes a disposed ThemeSwitcher and its OS theme listener.
+ *
+ * @param {string} elementId The ThemeSwitcher element id passed to initializeTheme.
+ */
+export function disposeTheme(elementId) {
+    removeSwitcher(elementId);
 }

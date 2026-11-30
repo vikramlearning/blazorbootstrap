@@ -16,7 +16,13 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     protected override async ValueTask DisposeAsyncCore(bool disposing)
     {
         if (disposing)
+        {
+            // Remove this switcher and its OS theme listener from the script before its reference goes away.
+            if (IsRenderComplete)
+                await ThemeSwitcherJsInterop.DisposeThemeSwitcherAsync(Id!);
+
             objRef?.Dispose();
+        }
 
         await base.DisposeAsyncCore(disposing);
     }
@@ -24,7 +30,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-            await ThemeSwitcherJsInterop.InitializeAsync(objRef);
+            await ThemeSwitcherJsInterop.InitializeAsync(objRef, Id!);
 
         await base.OnAfterRenderAsync(firstRender);
     }
@@ -67,14 +73,6 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
 
     #region Properties, Indexers
 
-    protected override string? ClassNames => BuildClassNames(Class, (BootstrapClass.Dropdown, true));
-
-    protected string? DropdownMenuClassNames =>
-        BuildClassNames(
-            (BootstrapClass.DropdownMenu, true),
-            (Position.ToDropdownMenuPositionClass(), true)
-        );
-
     /// <summary>
     /// Gets or sets the text of the Auto (system) theme item.
     /// <para>
@@ -89,6 +87,8 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
 
     private string autoText => GetText(nameof(AutoText), AutoText, t => t.ThemeSwitcherAutoText);
 
+    protected override string? ClassNames => BuildClassNames(Class, (BootstrapClass.Dropdown, true));
+
     /// <summary>
     /// Gets or sets the text of the Dark theme item.
     /// <para>
@@ -102,6 +102,12 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     public string DarkText { get; set; } = "Dark";
 
     private string darkText => GetText(nameof(DarkText), DarkText, t => t.ThemeSwitcherDarkText);
+
+    protected string? DropdownMenuClassNames =>
+        BuildClassNames(
+            (BootstrapClass.DropdownMenu, true),
+            (Position.ToDropdownMenuPositionClass(), true)
+        );
 
     /// <summary>
     /// Gets or sets the text of the Light theme item.
@@ -137,6 +143,9 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     [Parameter]
     public DropdownMenuPosition Position { get; set; } = DropdownMenuPosition.Start;
 
+    [Inject] 
+    private ThemeSwitcherJsInterop ThemeSwitcherJsInterop { get; set; } = default!;
+
     /// <summary>
     /// Gets or sets the accessible-name format of the toggle button. {0} is the text of the chosen theme.
     /// <para>
@@ -165,9 +174,6 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     public string ToggleText { get; set; } = "Toggle theme";
 
     private string toggleText => GetText(nameof(ToggleText), ToggleText, t => t.ThemeSwitcherToggleText);
-
-    [Inject] 
-    private ThemeSwitcherJsInterop ThemeSwitcherJsInterop { get; set; } = default!;
 
     #endregion
 }
