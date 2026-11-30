@@ -2985,6 +2985,8 @@ window.blazorBootstrap = {
                 window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.show();
         },
         // Keeps the stored title and a name derived from it in step with the title; a blank title removes both.
+        // A name is tracked by its value, so an author 'aria-label' added later with exactly the derived text is
+        // treated as derived; any other value is left alone.
         syncName: (elementRef, title) => {
             if (elementRef == null)
                 return;
@@ -2998,8 +3000,15 @@ window.blazorBootstrap = {
                 elementRef.removeAttribute('data-bs-original-title');
 
             const derivedName = elementRef.getAttribute('data-bb-tooltip-name');
-            if (derivedName === null)
+            if (derivedName === null) {
+                // Derive the name the way Bootstrap would (no name and no text), also while no tooltip exists,
+                // for example on a disabled button.
+                if (hasTitle && !elementRef.getAttribute('aria-label') && !elementRef.textContent.trim()) {
+                    elementRef.setAttribute('aria-label', title);
+                    elementRef.setAttribute('data-bb-tooltip-name', title);
+                }
                 return;
+            }
 
             // The author (or another script) replaced the derived name: it is no longer ours to change.
             if (elementRef.getAttribute('aria-label') !== derivedName) {
@@ -3017,14 +3026,9 @@ window.blazorBootstrap = {
         },
         update: (elementRef, title) => {
             if (elementRef != null) {
-                // Bootstrap keeps the old 'data-bs-original-title' when the new title is empty
-                if (typeof title === 'string' && title.trim())
-                    elementRef.setAttribute('data-bs-original-title', title);
-                else if (title !== undefined)
-                    elementRef.removeAttribute('data-bs-original-title');
-
                 window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.update();
 
+                // Sets the stored title (Bootstrap reads it when the tooltip shows) and keeps a derived name in step.
                 if (title !== undefined)
                     window.blazorBootstrap.tooltip.syncName(elementRef, title);
             }

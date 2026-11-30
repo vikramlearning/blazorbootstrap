@@ -4,6 +4,8 @@ public partial class Button : BlazorBootstrapComponentBase
 {
     #region Fields and Constants
 
+    private bool hasTooltip;
+
     private bool isFirstRenderComplete;
 
     private bool isLoadingTextFromShowLoading;
@@ -33,7 +35,8 @@ public partial class Button : BlazorBootstrapComponentBase
     /// <inheritdoc />
     protected override async ValueTask DisposeAsyncCore(bool disposing)
     {
-        if (disposing && !string.IsNullOrWhiteSpace(TooltipTitle) && IsRenderComplete)
+        // Dispose any tooltip this button created, also when its title has since become blank.
+        if (disposing && hasTooltip && IsRenderComplete)
             try
             {
                 await JSRuntime.InvokeVoidAsync("window.blazorBootstrap.tooltip.dispose", Element);
@@ -57,7 +60,18 @@ public partial class Button : BlazorBootstrapComponentBase
             isFirstRenderComplete = true;
 
             if (!string.IsNullOrWhiteSpace(TooltipTitle))
-                await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.initialize", Element);
+            {
+                if (Disabled)
+                {
+                    // A disabled button gets no tooltip, but an icon-only button still takes its name from the title.
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.syncName", Element, TooltipTitle);
+                }
+                else
+                {
+                    hasTooltip = true;
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.initialize", Element);
+                }
+            }
         }
 
         await base.OnAfterRenderAsync(firstRender);
@@ -85,6 +99,9 @@ public partial class Button : BlazorBootstrapComponentBase
     {
         if (isFirstRenderComplete)
         {
+            // A disabled button has no tooltip, so re-enabling it must create one even when the title is unchanged.
+            var tooltipNeededAgain = previousDisabled && !Disabled && !string.IsNullOrWhiteSpace(TooltipTitle);
+
             if (previousDisabled != Disabled)
             {
                 previousDisabled = Disabled;
@@ -139,9 +156,10 @@ public partial class Button : BlazorBootstrapComponentBase
                 if (previousTooltipTitle != TooltipTitle)
                     await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.syncName", Element, TooltipTitle);
             }
-            else if (previousTooltipTitle != TooltipTitle || previousTooltipColor != TooltipColor)
+            else if (tooltipNeededAgain || previousTooltipTitle != TooltipTitle || previousTooltipColor != TooltipColor)
             {
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.dispose", Element);
+                hasTooltip = true;
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.update", Element, TooltipTitle);
             }
 
@@ -157,6 +175,8 @@ public partial class Button : BlazorBootstrapComponentBase
     [Description("Hides the loading state and enables the button.")]
     public void HideLoading()
     {
+        // The text passed to ShowLoading applies to that loading state only.
+        isLoadingTextFromShowLoading = false;
         Loading = false;
         Disabled = false;
         StateHasChanged();
