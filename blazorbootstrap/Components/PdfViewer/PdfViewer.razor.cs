@@ -32,7 +32,7 @@ public partial class PdfViewer : BlazorBootstrapComponentBase
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-            await PdfViewerJsInterop!.InitializeAsync(objRef!, Id!, scale, rotation, Url!, Password!);
+            await PdfViewerJsInterop!.InitializeAsync(objRef!, Id!, scale, rotation, Url!, Password!, passwordPromptText, incorrectPasswordPromptText);
 
         await base.OnAfterRenderAsync(firstRender);
     }
@@ -494,6 +494,34 @@ public partial class PdfViewer : BlazorBootstrapComponentBase
     public string DownloadText { get; set; } = "Download";
 
     private string downloadText => GetText(nameof(DownloadText), DownloadText, t => t.PdfViewerDownloadText);
+
+    /// <summary>
+    /// Gets or sets the prompt shown after a wrong password for a protected PDF.
+    /// <para>
+    /// Default value is 'Incorrect password. Please try again:'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Incorrect password. Please try again:")]
+    [Description("Gets or sets the prompt shown after a wrong password for a protected PDF.")]
+    [Parameter]
+    public string IncorrectPasswordPromptText { get; set; } = "Incorrect password. Please try again:";
+
+    private string incorrectPasswordPromptText => GetText(nameof(IncorrectPasswordPromptText), IncorrectPasswordPromptText, t => t.PdfViewerIncorrectPasswordPromptText);
+
+    /// <summary>
+    /// Gets or sets the prompt that asks for the password of a protected PDF.
+    /// <para>
+    /// Default value is 'This PDF is password protected. Enter password:'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("This PDF is password protected. Enter password:")]
+    [Description("Gets or sets the prompt that asks for the password of a protected PDF.")]
+    [Parameter]
+    public string PasswordPromptText { get; set; } = "This PDF is password protected. Enter password:";
+
+    private string passwordPromptText => GetText(nameof(PasswordPromptText), PasswordPromptText, t => t.PdfViewerPasswordPromptText);
 
     #endregion
 }

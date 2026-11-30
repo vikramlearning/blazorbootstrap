@@ -1022,6 +1022,17 @@ public class BlazorBootstrapTexts
     public virtual string PdfViewerFirstPageText => "Go to First Page";
 
     /// <summary>
+    /// Gets the PdfViewer prompt shown after a wrong password for a protected PDF.
+    /// <para>
+    /// Default value is 'Incorrect password. Please try again:'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Incorrect password. Please try again:")]
+    [Description("PdfViewer prompt shown after a wrong password for a protected PDF.")]
+    public virtual string PdfViewerIncorrectPasswordPromptText => "Incorrect password. Please try again:";
+
+    /// <summary>
     /// Gets the text of the PdfViewer last page menu item.
     /// <para>
     /// Default value is 'Go to Last Page'.
@@ -1075,6 +1086,17 @@ public class BlazorBootstrapTexts
     [DefaultValue("Enter page number")]
     [Description("Placeholder of the PdfViewer page number field.")]
     public virtual string PdfViewerPageNumberPlaceholder => "Enter page number";
+
+    /// <summary>
+    /// Gets the PdfViewer prompt that asks for the password of a protected PDF.
+    /// <para>
+    /// Default value is 'This PDF is password protected. Enter password:'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("This PDF is password protected. Enter password:")]
+    [Description("PdfViewer prompt that asks for the password of a protected PDF.")]
+    public virtual string PdfViewerPasswordPromptText => "This PDF is password protected. Enter password:";
 
     /// <summary>
     /// Gets the tooltip of the PdfViewer previous page button.

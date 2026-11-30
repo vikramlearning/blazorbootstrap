@@ -248,7 +248,7 @@ pageRotateCwButton.disabled = this.pagesCount === 0;
 pageRotateCcwButton.disabled = this.pagesCount === 0;
 */
 
-export function initialize(dotNetHelper, elementId, scale, rotation, url, password = null) {
+export function initialize(dotNetHelper, elementId, scale, rotation, url, password = null, passwordPromptText = null, incorrectPasswordPromptText = null) {
     const canvas = getCanvas(elementId);
     if (!canvas) return;
 
@@ -272,7 +272,8 @@ export function initialize(dotNetHelper, elementId, scale, rotation, url, passwo
 
         if (reason === pdfJS.PasswordResponses.NEED_PASSWORD) {
             // only prompt if PDF actually requires password
-            const password = prompt("This PDF is password protected. Enter password:");
+            // The component resolves the prompt texts (instance value, app-wide set, or English).
+            const password = prompt(passwordPromptText || "This PDF is password protected. Enter password:");
             if (password === null) {
                 passwordPromptCanceled = true;
                 loadingTask.destroy();
@@ -281,7 +282,7 @@ export function initialize(dotNetHelper, elementId, scale, rotation, url, passwo
             }
             updatePassword(password);
         } else if (reason === pdfJS.PasswordResponses.INCORRECT_PASSWORD) {
-            const password = prompt("Incorrect password. Please try again:");
+            const password = prompt(incorrectPasswordPromptText || "Incorrect password. Please try again:");
             if (password === null) {
                 passwordPromptCanceled = true;
                 loadingTask.destroy();
