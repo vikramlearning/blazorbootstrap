@@ -421,7 +421,7 @@ public partial class Calendar<TItem> : BlazorBootstrapComponentBase
     /// <summary>
     /// Gets the "+N more" text for a day with hidden events.
     /// </summary>
-    internal string GetMoreText(int count) => FormatText(nameof(MoreTextFormat), MoreTextFormat, t => t.CalendarMoreTextFormat, count);
+    internal string GetMoreText(int count) => FormatText(EffectiveCulture, nameof(MoreTextFormat), MoreTextFormat, t => t.CalendarMoreTextFormat, count);
 
     /// <summary>
     /// Gets the accessible name of a time slot: its full date and its start and end times.

@@ -129,35 +129,52 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
 
     /// <summary>
     /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
-    /// and formats it with the current culture. A malformed format falls back to the English format.
+    /// and formats it with the current culture. A malformed format falls back to the app-wide format, then to English.
     /// </summary>
-    private protected string FormatText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args)
-    {
-        var format = GetText(parameterName, parameterValue, appText);
-
-        return FormatTextCore(format, appText, args);
-    }
+    private protected string FormatText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
+        FormatText(CultureInfo.CurrentCulture, parameterName, parameterValue, appText, args);
 
     /// <summary>
     /// Resolves a built-in format text from an options object like <see cref="GetText(string?, Func{BlazorBootstrapTexts, string?})" />
-    /// and formats it with the current culture. A malformed format falls back to the English format.
+    /// and formats it with the current culture. A malformed format falls back to the app-wide format, then to English.
     /// </summary>
-    private protected string FormatText(string? explicitValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args)
-    {
-        var format = GetText(explicitValue, appText);
+    private protected string FormatText(string? explicitValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
+        FormatTextCore(CultureInfo.CurrentCulture, GetText(explicitValue, appText), appText, args);
 
-        return FormatTextCore(format, appText, args);
+    /// <summary>
+    /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
+    /// and formats it with <paramref name="provider" />, for a component with its own culture.
+    /// A malformed format falls back to the app-wide format, then to English.
+    /// </summary>
+    private protected string FormatText(IFormatProvider provider, string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
+        FormatTextCore(provider, GetText(parameterName, parameterValue, appText), appText, args);
+
+    private string FormatTextCore(IFormatProvider provider, string format, Func<BlazorBootstrapTexts, string?> appText, object?[] args)
+    {
+        if (TryFormat(provider, format, args, out var text))
+            return text;
+
+        // A malformed instance format falls back to the app-wide format first, so the text keeps the app's language.
+        var appFormat = appText(Texts);
+        if (!string.IsNullOrWhiteSpace(appFormat) && appFormat != format && TryFormat(provider, appFormat!, args, out text))
+            return text;
+
+        var englishFormat = appText(BlazorBootstrapTexts.Default) ?? string.Empty;
+
+        return TryFormat(provider, englishFormat, args, out text) ? text : englishFormat;
     }
 
-    private static string FormatTextCore(string format, Func<BlazorBootstrapTexts, string?> appText, object?[] args)
+    private static bool TryFormat(IFormatProvider provider, string format, object?[] args, out string text)
     {
         try
         {
-            return string.Format(CultureInfo.CurrentCulture, format, args);
+            text = string.Format(provider, format, args);
+            return true;
         }
         catch (FormatException)
         {
-            return string.Format(CultureInfo.CurrentCulture, appText(BlazorBootstrapTexts.Default) ?? string.Empty, args);
+            text = string.Empty;
+            return false;
         }
     }
 
