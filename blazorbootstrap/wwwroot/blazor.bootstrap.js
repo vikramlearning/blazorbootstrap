@@ -2975,6 +2975,11 @@ window.blazorBootstrap = {
         },
         update: (elementRef, title) => {
             if (elementRef != null) {
+                // Bootstrap copies the title into 'aria-label' once, for an element without text. When that name
+                // still matches the old title, keep it in step so the accessible name follows the new title.
+                const previousTitle = elementRef.getAttribute('data-bs-original-title');
+                const nameFromTitle = !!previousTitle && elementRef.getAttribute('aria-label') === previousTitle;
+
                 // Bootstrap keeps the old 'data-bs-original-title' when the new title is empty
                 if (title)
                     elementRef.setAttribute('data-bs-original-title', title);
@@ -2982,6 +2987,10 @@ window.blazorBootstrap = {
                     elementRef.removeAttribute('data-bs-original-title');
 
                 bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.update();
+
+                const currentTitle = elementRef.getAttribute('data-bs-original-title');
+                if (nameFromTitle && currentTitle)
+                    elementRef.setAttribute('aria-label', currentTitle);
             }
         },
         dispose: (elementRef) => {
