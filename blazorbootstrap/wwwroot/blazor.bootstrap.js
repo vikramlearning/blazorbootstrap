@@ -193,8 +193,11 @@ window.blazorBootstrap = {
     confirmDialog: {
         show: (elementId) => {
             let confirmDialogEl = document.getElementById(elementId);
-            if (confirmDialogEl != null)
+            if (confirmDialogEl != null) {
+                // Open from now on for the page release (modal.releasePage); the 'show' class follows after the delay.
+                confirmDialogEl.setAttribute('data-bb-open', '');
                 setTimeout(() => confirmDialogEl.classList.add('show'), 90); // added delay for server
+            }
 
             let bodyEl = document.getElementsByTagName('body');
             if (bodyEl.length > 0) {
@@ -208,12 +211,15 @@ window.blazorBootstrap = {
         pageOverflow: null,
         hide: (elementId) => {
             let confirmDialogEl = document.getElementById(elementId);
-            if (confirmDialogEl != null)
+            if (confirmDialogEl != null) {
                 confirmDialogEl.classList.remove('show');
+                confirmDialogEl.removeAttribute('data-bb-open');
+            }
 
             let bodyEl = document.getElementsByTagName('body');
             if (bodyEl.length > 0)
                 bodyEl[0].style['overflow'] = 'auto';
+            window.blazorBootstrap.confirmDialog.pageOverflow = null;
 
             // Finish releasing the page if a Modal or Offcanvas was removed while open behind this dialog
             // (the dialog's own backdrop kept the release waiting).
@@ -1772,6 +1778,7 @@ window.blazorBootstrap = {
         // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events), and the page
         // styles from before the first of them opened.
         openOverlays: new Set(),
+        latestShow: new WeakMap(),
         pageSnapshot: null,
         isTrackingOverlays: false,
         trackOverlays: () => {
@@ -1785,17 +1792,23 @@ window.blazorBootstrap = {
                     return;
                 modal.pruneOverlays();
                 // An overlay opened by other means without these listeners: track it, and do not snapshot a locked page.
+                // A disposed one (no Bootstrap instance) that Blazor has yet to remove does not count.
                 document.querySelectorAll('.modal.show, .offcanvas.show, .offcanvas.showing, .offcanvas.hiding').forEach((el) => {
-                    if (el !== event.target && !el.classList.contains('modal-confirmation'))
+                    let hasInstance = bootstrap?.Modal?.getInstance(el) != null || bootstrap?.Offcanvas?.getInstance(el) != null;
+                    if (el !== event.target && hasInstance && !el.classList.contains('modal-confirmation'))
                         modal.openOverlays.add(el);
                 });
+                // A snapshot left from an overlay removed while nobody released the page: apply it before taking a new one.
+                if (modal.openOverlays.size === 0 && modal.pageSnapshot != null)
+                    modal.releasePage();
                 if (modal.openOverlays.size === 0 && modal.pageSnapshot == null)
                     modal.pageSnapshot = modal.takePageSnapshot();
                 modal.openOverlays.add(event.target);
+                modal.latestShow.set(event.target, event);
 
                 // A listener that runs after this one can still cancel the show; Bootstrap has decided once show() returns.
                 queueMicrotask(() => {
-                    if (!event.defaultPrevented)
+                    if (!event.defaultPrevented || modal.latestShow.get(event.target) !== event)
                         return;
                     modal.openOverlays.delete(event.target);
                     modal.releasePage();
@@ -1810,6 +1823,7 @@ window.blazorBootstrap = {
             ['show.bs.modal', 'show.bs.offcanvas'].forEach((type) => document.addEventListener(type, onShow));
             ['hidden.bs.modal', 'hidden.bs.offcanvas'].forEach((type) => document.addEventListener(type, onHidden));
         },
+        isConfirmDialogOpen: () => document.querySelector('.modal-confirmation[data-bb-open]') != null,
         pruneOverlays: () => {
             let overlays = window.blazorBootstrap.modal.openOverlays;
             overlays.forEach((el) => {
@@ -1821,7 +1835,7 @@ window.blazorBootstrap = {
             let fixed = [...document.querySelectorAll('.fixed-top, .fixed-bottom, .is-fixed')].map((el) => [el, 'padding-right', el.style.getPropertyValue('padding-right')]);
             let sticky = [...document.querySelectorAll('.sticky-top')].map((el) => [el, 'margin-right', el.style.getPropertyValue('margin-right')]);
             let overflow = document.body.style.getPropertyValue('overflow');
-            if (document.querySelector('.modal-backdrop-confirmation') != null && window.blazorBootstrap.confirmDialog.pageOverflow != null)
+            if (window.blazorBootstrap.modal.isConfirmDialogOpen() && window.blazorBootstrap.confirmDialog.pageOverflow != null)
                 overflow = window.blazorBootstrap.confirmDialog.pageOverflow;
             return {
                 styles: [
@@ -1841,11 +1855,8 @@ window.blazorBootstrap = {
             if (modal.openOverlays.size > 0 || modal.pageSnapshot == null)
                 return;
 
-            // An open ConfirmDialog (not a Bootstrap modal) renders its own backdrop after its root and locks the page itself;
-            // its hide script removes 'show' from the root before Blazor removes the backdrop.
-            let isConfirmDialogOpen = [...document.querySelectorAll('.modal-backdrop-confirmation')]
-                .some((backdrop) => backdrop.previousElementSibling?.classList.contains('show'));
-            if (isConfirmDialogOpen)
+            // An open ConfirmDialog (not a Bootstrap modal) locks the page itself.
+            if (window.blazorBootstrap.modal.isConfirmDialogOpen())
                 return;
 
             let snapshot = modal.pageSnapshot;
@@ -1891,8 +1902,9 @@ window.blazorBootstrap = {
             let wasShown = state.phase === 'shown' || state.phase === 'showing';
             let disposeInstance = () => {
                 instance.dispose(); // an offcanvas also removes its backdrop
-                if (isOffcanvas && wasShown) {
+                if (isOffcanvas && wasShown)
                     window.blazorBootstrap.navbar.resetScrollbar();
+                if (isOffcanvas) {
                     window.blazorBootstrap.modal.openOverlays.delete(menuEl);
                     setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
                 }

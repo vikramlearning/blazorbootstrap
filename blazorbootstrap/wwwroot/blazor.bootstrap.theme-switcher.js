@@ -51,16 +51,19 @@ const switchers = new Map();
 
 const systemThemeQuery = window.matchMedia(`(prefers-color-scheme: ${DARK_THEME})`);
 
-const removeSwitcher = (key) => switchers.delete(key);
+const removeSwitcher = (key, dotNetHelper) => {
+    if (switchers.get(key) === dotNetHelper)
+        switchers.delete(key);
+};
 
 const notifyChosenTheme = () => {
     switchers.forEach((dotNetHelper, key) => {
         // A disposed switcher (or a disconnected circuit) can throw or reject; it is removed.
         try {
             dotNetHelper.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
-                .catch(() => removeSwitcher(key));
+                .catch(() => removeSwitcher(key, dotNetHelper));
         } catch {
-            removeSwitcher(key);
+            removeSwitcher(key, dotNetHelper);
         }
     });
 };
@@ -132,5 +135,5 @@ export function initializeTheme(dotNetHelper, elementId = null) {
  * @param {string} elementId The ThemeSwitcher element id passed to initializeTheme.
  */
 export function disposeTheme(elementId) {
-    removeSwitcher(elementId);
+    switchers.delete(elementId);
 }
