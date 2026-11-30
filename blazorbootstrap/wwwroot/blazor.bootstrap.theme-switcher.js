@@ -77,7 +77,7 @@ const notifyThemeChanged = (dotNetHelper) => {
     }
 };
 
-export function setTheme(dotNetHelper, theme, save = true) {
+const applyTheme = (theme, save) => {
     state.chosenTheme = theme;
     state.appliedTheme = theme;
 
@@ -90,6 +90,10 @@ export function setTheme(dotNetHelper, theme, save = true) {
         window.localStorage.setItem(STORAGE_KEY, state.chosenTheme);
     }
     showActiveTheme();
+};
+
+export function setTheme(dotNetHelper, theme, save = true) {
+    applyTheme(theme, save);
     notifyChosenTheme();
     if (dotNetHelper)
         notifyThemeChanged(dotNetHelper);
@@ -108,14 +112,14 @@ const followSystemTheme = () => {
         if (state.chosenTheme !== SYSTEM_THEME)
             return;
 
-        setTheme(null, SYSTEM_THEME);
+        applyTheme(SYSTEM_THEME, true); // the chosen theme stays Auto, so only the applied theme is sent
         switchers.forEach((dotNetHelper) => notifyThemeChanged(dotNetHelper));
     });
 };
 
 export function initializeTheme(dotNetHelper, elementId = null) {
-    // Keyed by element id so dispose can remove it. Without an id (the older InitializeAsync overload) the key is the
-    // .NET reference's script wrapper, which a later call cannot match; that entry is removed once a call to it fails.
+    // Keyed by element id so dispose can remove it. Without an id (a ThemeSwitcher without an Id) the key is the .NET
+    // reference's script wrapper, which a later call cannot match; that entry is removed once a call to it fails.
     if (dotNetHelper)
         switchers.set(elementId ?? dotNetHelper, dotNetHelper);
 
