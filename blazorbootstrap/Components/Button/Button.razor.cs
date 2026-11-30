@@ -134,6 +134,10 @@ public partial class Button : BlazorBootstrapComponentBase
             if (Disabled)
             {
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.dispose", Element);
+
+                // A disabled button gets no tooltip update, so keep a name derived from the title in step here.
+                if (previousTooltipTitle != TooltipTitle)
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.syncName", Element, TooltipTitle);
             }
             else if (previousTooltipTitle != TooltipTitle || previousTooltipColor != TooltipColor)
             {

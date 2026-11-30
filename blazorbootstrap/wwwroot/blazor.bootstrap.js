@@ -2965,32 +2965,48 @@ window.blazorBootstrap = {
         }
     },
     tooltip: {
+        // Bootstrap copies the title into 'aria-label' once, when it creates a tooltip on an element that has neither
+        // an 'aria-label' nor text. Mark that derived name so it can follow later title changes; a name the author
+        // set is never marked, so it is left alone.
+        getOrCreate: (elementRef) => {
+            const hadName = elementRef.hasAttribute('aria-label');
+            const tooltip = bootstrap?.Tooltip?.getOrCreateInstance(elementRef);
+            if (!hadName && elementRef.hasAttribute('aria-label'))
+                elementRef.setAttribute('data-bb-tooltip-name', '');
+            return tooltip;
+        },
         initialize: (elementRef) => {
             if (elementRef != null)
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef);
+                window.blazorBootstrap.tooltip.getOrCreate(elementRef);
         },
         show: (elementRef) => {
             if (elementRef != null)
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.show();
+                window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.show();
+        },
+        // Keeps a name derived from the title in step with the title; a blank title removes that name.
+        syncName: (elementRef, title) => {
+            if (elementRef == null || !elementRef.hasAttribute('data-bb-tooltip-name'))
+                return;
+
+            if (typeof title === 'string' && title.trim()) {
+                elementRef.setAttribute('aria-label', title);
+            } else {
+                elementRef.removeAttribute('aria-label');
+                elementRef.removeAttribute('data-bb-tooltip-name');
+            }
         },
         update: (elementRef, title) => {
             if (elementRef != null) {
-                // Bootstrap copies the title into 'aria-label' once, for an element without text. When that name
-                // still matches the old title, keep it in step so the accessible name follows the new title.
-                const previousTitle = elementRef.getAttribute('data-bs-original-title');
-                const nameFromTitle = !!previousTitle && elementRef.getAttribute('aria-label') === previousTitle;
-
                 // Bootstrap keeps the old 'data-bs-original-title' when the new title is empty
-                if (title)
+                if (typeof title === 'string' && title.trim())
                     elementRef.setAttribute('data-bs-original-title', title);
                 else if (title !== undefined)
                     elementRef.removeAttribute('data-bs-original-title');
 
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.update();
+                window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.update();
 
-                const currentTitle = elementRef.getAttribute('data-bs-original-title');
-                if (nameFromTitle && currentTitle)
-                    elementRef.setAttribute('aria-label', currentTitle);
+                if (title !== undefined)
+                    window.blazorBootstrap.tooltip.syncName(elementRef, title);
             }
         },
         dispose: (elementRef) => {
