@@ -99,19 +99,26 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     }
 
     /// <summary>
-    /// Resolves a built-in text: the parameter value when it is not blank and was either supplied by the parent
-    /// or set in code to something other than the English default, then the app-wide <see cref="BlazorBootstrapTexts" />,
-    /// then the English default.
+    /// Resolves a built-in format text from an options object like <see cref="GetText(string?, Func{BlazorBootstrapTexts, string?})" />
+    /// and formats it with the current culture. A malformed format falls back to the app-wide format, then to English.
     /// </summary>
-    private protected string GetText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText)
-    {
-        if (!string.IsNullOrWhiteSpace(parameterValue)
-            && (suppliedParameterNames.Contains(parameterName)
-                || !string.Equals(parameterValue, GetParameterDefault(parameterName, appText), StringComparison.Ordinal)))
-            return parameterValue!;
+    private protected string FormatText(string? explicitValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
+        FormatTextCore(CultureInfo.CurrentCulture, GetText(explicitValue, appText), appText, args);
 
-        return GetText(null, appText);
-    }
+    /// <summary>
+    /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
+    /// and formats it with the current culture. A malformed format falls back to the app-wide format, then to English.
+    /// </summary>
+    private protected string FormatText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
+        FormatText(CultureInfo.CurrentCulture, parameterName, parameterValue, appText, args);
+
+    /// <summary>
+    /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
+    /// and formats it with <paramref name="provider" />, for a component with its own culture.
+    /// A malformed format falls back to the app-wide format, then to English.
+    /// </summary>
+    private protected string FormatText(IFormatProvider provider, string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
+        FormatTextCore(provider, GetText(parameterName, parameterValue, appText), appText, args);
 
     /// <summary>
     /// Resolves a built-in text from an options object: the explicit value when it is not blank,
@@ -131,43 +138,18 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     }
 
     /// <summary>
-    /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
-    /// and formats it with the current culture. A malformed format falls back to the app-wide format, then to English.
+    /// Resolves a built-in text: the parameter value when it is not blank and was either supplied by the parent
+    /// or set in code to something other than the English default, then the app-wide <see cref="BlazorBootstrapTexts" />,
+    /// then the English default.
     /// </summary>
-    private protected string FormatText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
-        FormatText(CultureInfo.CurrentCulture, parameterName, parameterValue, appText, args);
-
-    /// <summary>
-    /// Resolves a built-in format text from an options object like <see cref="GetText(string?, Func{BlazorBootstrapTexts, string?})" />
-    /// and formats it with the current culture. A malformed format falls back to the app-wide format, then to English.
-    /// </summary>
-    private protected string FormatText(string? explicitValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
-        FormatTextCore(CultureInfo.CurrentCulture, GetText(explicitValue, appText), appText, args);
-
-    /// <summary>
-    /// Resolves a built-in format text like <see cref="GetText(string, string?, Func{BlazorBootstrapTexts, string?})" />
-    /// and formats it with <paramref name="provider" />, for a component with its own culture.
-    /// A malformed format falls back to the app-wide format, then to English.
-    /// </summary>
-    private protected string FormatText(IFormatProvider provider, string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
-        FormatTextCore(provider, GetText(parameterName, parameterValue, appText), appText, args);
-
-    /// <summary>
-    /// Gets the English default of a text parameter from its <see cref="DefaultValueAttribute" />, so a value set in code
-    /// is compared with the parameter's own default rather than with the app-wide member's (they can drift apart);
-    /// without the attribute, the member's English default is used.
-    /// </summary>
-    private string? GetParameterDefault(string parameterName, Func<BlazorBootstrapTexts, string?> appText)
+    private protected string GetText(string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText)
     {
-        var (found, value) = parameterDefaults.GetOrAdd((GetType(), parameterName), static key =>
-        {
-            var property = key.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(p => p.Name == key.Name);
-            var attribute = property?.GetCustomAttribute<DefaultValueAttribute>();
+        if (!string.IsNullOrWhiteSpace(parameterValue)
+            && (suppliedParameterNames.Contains(parameterName)
+                || !string.Equals(parameterValue, GetParameterDefault(parameterName, appText), StringComparison.Ordinal)))
+            return parameterValue!;
 
-            return attribute is null ? (false, null) : (true, attribute.Value as string);
-        });
-
-        return found ? value : appText(BlazorBootstrapTexts.Default);
+        return GetText(null, appText);
     }
 
     /// <summary>
@@ -189,6 +171,24 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
         var englishFormat = appText(BlazorBootstrapTexts.Default) ?? string.Empty;
 
         return TryFormat(provider, englishFormat, args, out text) ? text : englishFormat;
+    }
+
+    /// <summary>
+    /// Gets the English default of a text parameter from its <see cref="DefaultValueAttribute" />, so a value set in code
+    /// is compared with the parameter's own default rather than with the app-wide member's (they can drift apart);
+    /// without the attribute, the member's English default is used.
+    /// </summary>
+    private string? GetParameterDefault(string parameterName, Func<BlazorBootstrapTexts, string?> appText)
+    {
+        var (found, value) = parameterDefaults.GetOrAdd((GetType(), parameterName), static key =>
+        {
+            var property = key.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(p => p.Name == key.Name);
+            var attribute = property?.GetCustomAttribute<DefaultValueAttribute>();
+
+            return attribute is null ? (false, null) : (true, attribute.Value as string);
+        });
+
+        return found ? value : appText(BlazorBootstrapTexts.Default);
     }
 
     private static bool TryFormat(IFormatProvider provider, string format, object?[] args, out string text)

@@ -27,7 +27,7 @@ The Blazor Bootstrap `Carousel` component is a slideshow that cycles through ima
 | ChildContent | RenderFragment? | null | ✔️ | Gets or sets the content to be rendered within the component. | 3.0.0 |
 | Crossfade | bool | false | | Determines whether to use a crossfade effect when transitioning between slides. | 3.0.0 |
 | IndicatorAriaLabelFormat | string | `Slide {0}` | | Gets or sets the accessible-name format of an indicator button whose item has no Label. `{0}` is the 1-based slide number. | 4.2.0 |
-| Interval | int? | 5000 milliseconds | | The amount of time to delay between automatically cycling an item. Items without their own `Interval` use this value. | 3.0.0 |
+| Interval | int | 5000 milliseconds | | The amount of time to delay between automatically cycling an item. Items without their own `Interval` use this value. | 3.0.0 |
 | Keyboard | bool | true | | Whether the carousel should react to keyboard events. | 3.0.0 |
 | NextButtonText | string | `Next` | | Gets or sets the screen-reader text of the next control. | 4.2.0 |
 | PreviousButtonText | string | `Previous` | | Gets or sets the screen-reader text of the previous control. | 4.2.0 |
@@ -41,7 +41,7 @@ The Blazor Bootstrap `Carousel` component is a slideshow that cycles through ima
 |:--|:--|:--|:--|:--|:--|
 | Active | bool | false | | Gets or sets the active state. | 3.0.0 |
 | ChildContent | RenderFragment | null | ✔️ | Gets or sets the content to be rendered within the component. | 3.0.0 |
-| Interval | int? | 5000 milliseconds | | The amount of time to delay between automatically cycling an item. When not set, the Carousel's `Interval` applies. | 3.0.0 |
+| Interval | int | The Carousel's `Interval` | | The amount of time to delay between automatically cycling an item. When not set, the Carousel's `Interval` applies. | 3.0.0 |
 | Label | string? | null | | Gets or sets the aria-label. | 3.0.0 |
 
 ## Methods

@@ -26,6 +26,8 @@ public sealed class DemoBlazorBootstrapTexts : BlazorBootstrapTexts
 
     public override string AlertCloseButtonAriaLabel => Dutch("Sluiten", base.AlertCloseButtonAriaLabel);
 
+    public override string AutoCompleteClearButtonAriaLabel => Dutch("Wissen", base.AutoCompleteClearButtonAriaLabel);
+
     public override string BreadcrumbAriaLabel => Dutch("kruimelpad", base.BreadcrumbAriaLabel);
 
     public override string ButtonLoadingText => Dutch("Laden...", base.ButtonLoadingText);
@@ -41,6 +43,8 @@ public sealed class DemoBlazorBootstrapTexts : BlazorBootstrapTexts
     public override string ConfirmDialogNoButtonText => Dutch("Nee", base.ConfirmDialogNoButtonText);
 
     public override string ConfirmDialogYesButtonText => Dutch("Ja", base.ConfirmDialogYesButtonText);
+
+    public override string GridDetailViewToggleAriaLabel => Dutch("Rijdetails", base.GridDetailViewToggleAriaLabel);
 
     public override string GridEmptyText => Dutch("Geen gegevens om weer te geven", base.GridEmptyText);
 

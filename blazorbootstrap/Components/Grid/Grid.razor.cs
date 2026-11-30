@@ -362,21 +362,21 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Formats <see cref="ColumnChooserMovedText" /> through the localizable texts; a malformed format falls back
-    /// to the app-wide format, then to English, so a bad translation never breaks rendering. The other
-    /// <c>Format…</c> methods below work the same way for their texts.
+    /// Formats <see cref="ColumnChooserMovedText" /> through the localizable texts with the Grid's culture (<see cref="Locale" />);
+    /// a malformed format falls back to the app-wide format, then to English, so a bad translation never breaks rendering.
+    /// The other <c>Format…</c> methods below work the same way for their texts.
     /// </summary>
-    internal string FormatColumnChooserMovedText(params object?[] args) => FormatText(nameof(ColumnChooserMovedText), ColumnChooserMovedText, t => t.GridColumnChooserMovedText, args);
+    internal string FormatColumnChooserMovedText(params object?[] args) => FormatText(GetCultureInfo(), nameof(ColumnChooserMovedText), ColumnChooserMovedText, t => t.GridColumnChooserMovedText, args);
 
-    internal string FormatColumnChooserMoveDownText(params object?[] args) => FormatText(nameof(ColumnChooserMoveDownText), ColumnChooserMoveDownText, t => t.GridColumnChooserMoveDownText, args);
+    internal string FormatColumnChooserMoveDownText(params object?[] args) => FormatText(GetCultureInfo(), nameof(ColumnChooserMoveDownText), ColumnChooserMoveDownText, t => t.GridColumnChooserMoveDownText, args);
 
-    internal string FormatColumnChooserMoveUpText(params object?[] args) => FormatText(nameof(ColumnChooserMoveUpText), ColumnChooserMoveUpText, t => t.GridColumnChooserMoveUpText, args);
+    internal string FormatColumnChooserMoveUpText(params object?[] args) => FormatText(GetCultureInfo(), nameof(ColumnChooserMoveUpText), ColumnChooserMoveUpText, t => t.GridColumnChooserMoveUpText, args);
 
-    internal string FormatFilterInputLabelText(params object?[] args) => FormatText(nameof(FilterInputLabelText), FilterInputLabelText, t => t.GridFilterInputLabelText, args);
+    internal string FormatFilterInputLabelText(params object?[] args) => FormatText(GetCultureInfo(), nameof(FilterInputLabelText), FilterInputLabelText, t => t.GridFilterInputLabelText, args);
 
-    internal string FormatPaginationItemsTextFormat(params object?[] args) => FormatText(nameof(PaginationItemsTextFormat), PaginationItemsTextFormat, t => t.GridPaginationItemsTextFormat, args);
+    internal string FormatPaginationItemsTextFormat(params object?[] args) => FormatText(GetCultureInfo(), nameof(PaginationItemsTextFormat), PaginationItemsTextFormat, t => t.GridPaginationItemsTextFormat, args);
 
-    internal string FormatUnnamedSortColumnText(params object?[] args) => FormatText(nameof(UnnamedSortColumnText), UnnamedSortColumnText, t => t.GridUnnamedSortColumnText, args);
+    internal string FormatUnnamedSortColumnText(params object?[] args) => FormatText(GetCultureInfo(), nameof(UnnamedSortColumnText), UnnamedSortColumnText, t => t.GridUnnamedSortColumnText, args);
 
     /// <summary>
     /// Gets the column's position among the declared columns, from 1.

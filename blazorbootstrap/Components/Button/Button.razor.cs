@@ -8,8 +8,6 @@ public partial class Button : BlazorBootstrapComponentBase
 
     private bool isFirstRenderComplete;
 
-    private bool isLoadingTextFromShowLoading;
-
     private bool previousActive;
 
     private bool previousDisabled;
@@ -27,6 +25,9 @@ public partial class Button : BlazorBootstrapComponentBase
     private ButtonType previousType;
 
     private bool setButtonAttributesAgain;
+
+    // The text passed to ShowLoading, for that loading state only; null when the LoadingText parameter applies.
+    private string? showLoadingText;
 
     #endregion
 
@@ -176,7 +177,7 @@ public partial class Button : BlazorBootstrapComponentBase
     public void HideLoading()
     {
         // The text passed to ShowLoading applies to that loading state only.
-        isLoadingTextFromShowLoading = false;
+        showLoadingText = null;
         Loading = false;
         Disabled = false;
         StateHasChanged();
@@ -190,8 +191,7 @@ public partial class Button : BlazorBootstrapComponentBase
     [Description("Shows the loading state and disables the button.")]
     public void ShowLoading(string text = "")
     {
-        LoadingText = text;
-        isLoadingTextFromShowLoading = true;
+        showLoadingText = text ?? string.Empty;
         Loading = true;
         Disabled = true;
         StateHasChanged();
@@ -431,7 +431,7 @@ public partial class Button : BlazorBootstrapComponentBase
     [Parameter]
     public string LoadingText { get; set; } = "Loading...";
 
-    private string loadingText => isLoadingTextFromShowLoading ? LoadingText : GetText(nameof(LoadingText), LoadingText, t => t.ButtonLoadingText);
+    private string loadingText => showLoadingText ?? GetText(nameof(LoadingText), LoadingText, t => t.ButtonLoadingText);
 
     /// <summary>
     /// Gets or sets the button outline.

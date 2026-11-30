@@ -49,7 +49,7 @@ public partial class CarouselItem : BlazorBootstrapComponentBase
     /// <summary>
     /// The amount of time to delay between automatically cycling an item. When not set, the Carousel's Interval applies.
     /// <para>
-    /// Default value is 5000 milliseconds.
+    /// Default value is the Carousel's <see cref="Carousel.Interval" /> (5000 milliseconds unless the Carousel sets it).
     /// </para>
     /// </summary>
     [AddedVersion("3.0.0")]
