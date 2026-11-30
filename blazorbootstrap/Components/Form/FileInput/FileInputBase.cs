@@ -38,6 +38,9 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
         return string.Empty;
     }
 
+    private protected string GetRemoveFileAriaLabel(IBrowserFile file) =>
+        FormatText(nameof(RemoveFileAriaLabelFormat), RemoveFileAriaLabelFormat, t => t.FileInputRemoveFileAriaLabelFormat, file.Name);
+
     protected async Task OnInputFileChangedAsync(InputFileChangeEventArgs e)
     {
         validationErrors.Clear();
@@ -218,19 +221,16 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     public bool Multiple { get; set; }
 
     /// <summary>
-    /// Gets or sets the accessible-name format of the button that removes a selected file. {0} is the file name.
+    /// Gets or sets the accessible-name format of the button that removes a selected file. {0} is the file name (the validation messages use {FileName} instead).
     /// <para>
     /// Default value is 'Remove {0}'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Remove {0}")]
-    [Description("Gets or sets the accessible-name format of the button that removes a selected file. {0} is the file name.")]
+    [Description("Gets or sets the accessible-name format of the button that removes a selected file. {0} is the file name (the validation messages use {FileName} instead).")]
     [Parameter]
     public string RemoveFileAriaLabelFormat { get; set; } = "Remove {0}";
-
-    private protected string GetRemoveFileAriaLabel(IBrowserFile file) =>
-        FormatText(nameof(RemoveFileAriaLabelFormat), RemoveFileAriaLabelFormat, t => t.FileInputRemoveFileAriaLabelFormat, file.Name);
 
     /// <summary>
     /// Gets the currently selected files.

@@ -413,7 +413,7 @@ public class BlazorBootstrapTexts
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Remove {0}")]
-    [Description("Accessible-name format of the button that removes a selected file in FileInput and DragAndDropFileInput; {0} is the file name.")]
+    [Description("Accessible-name format of the button that removes a selected file in FileInput and DragAndDropFileInput; {0} is the file name (the validation messages use {FileName} instead).")]
     public virtual string FileInputRemoveFileAriaLabelFormat => "Remove {0}";
 
     /// <summary>
