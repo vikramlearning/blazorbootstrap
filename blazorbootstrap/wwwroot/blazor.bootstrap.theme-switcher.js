@@ -68,12 +68,17 @@ const notifyChosenTheme = () => {
     });
 };
 
-const notifyThemeChanged = (dotNetHelper) => {
-    // A disposed switcher (or a disconnected circuit) rejects; there is nothing to update then.
+// With the key of a registered switcher, a failed call removes it (see notifyChosenTheme).
+const notifyThemeChanged = (dotNetHelper, key = undefined) => {
+    // A disposed switcher (or a disconnected circuit) can throw or reject; there is nothing to update then.
+    const onFailure = () => {
+        if (key !== undefined)
+            removeSwitcher(key, dotNetHelper);
+    };
     try {
-        dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(() => { });
+        dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(onFailure);
     } catch {
-        // ignore
+        onFailure();
     }
 };
 
@@ -113,7 +118,7 @@ const followSystemTheme = () => {
             return;
 
         applyTheme(SYSTEM_THEME, true); // the chosen theme stays Auto, so only the applied theme is sent
-        switchers.forEach((dotNetHelper) => notifyThemeChanged(dotNetHelper));
+        switchers.forEach((dotNetHelper, key) => notifyThemeChanged(dotNetHelper, key));
     });
 };
 

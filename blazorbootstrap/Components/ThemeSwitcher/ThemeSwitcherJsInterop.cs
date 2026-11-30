@@ -22,7 +22,21 @@ public class ThemeSwitcherJsInterop : JsInteropBase
     }
 
     /// <summary>Applies the saved theme and registers the switcher under its <see cref="BlazorBootstrapComponentBase.Id" />, so it can be removed when disposed.</summary>
-    public Task InitializeAsync(DotNetObjectReference<ThemeSwitcher>? objRef) => InitializeAsync(objRef, objRef?.Value?.Id!);
+    public async Task InitializeAsync(DotNetObjectReference<ThemeSwitcher>? objRef)
+    {
+        // A disposed reference has no Value; it is passed on as before, so the call behaves as it did without an id.
+        string? elementId;
+        try
+        {
+            elementId = objRef?.Value?.Id;
+        }
+        catch (ObjectDisposedException)
+        {
+            elementId = null;
+        }
+
+        await InitializeAsync(objRef, elementId!);
+    }
 
     /// <summary>Applies the saved theme and registers the switcher under its element id, so it can be removed when disposed.</summary>
     [AddedVersion("4.2.0")]
