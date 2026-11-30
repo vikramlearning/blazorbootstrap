@@ -1800,5 +1800,22 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     private string selectAllRowsText => GetText(nameof(SelectAllRowsText), SelectAllRowsText, t => t.GridSelectAllRowsText);
 
     private string selectRowText => GetText(nameof(SelectRowText), SelectRowText, t => t.GridSelectRowText);
+
+    // The pager's texts from the app-wide set. Passing them makes the pager re-render with the Grid, so it follows a
+    // change of the app-wide set; with only unchanged primitive parameters Blazor would skip it.
+
+    private string pagerFirstLinkText => GetText(null, t => t.PaginationFirstLinkText);
+
+    private string pagerLastLinkText => GetText(null, t => t.PaginationLastLinkText);
+
+    private string pagerNavigationAriaLabel => GetText(null, t => t.PaginationNavigationAriaLabel);
+
+    private string pagerNextLinkText => GetText(null, t => t.PaginationNextLinkText);
+
+    private string pagerNextPagesLinkText => GetText(null, t => t.PaginationNextPagesLinkText);
+
+    private string pagerPreviousLinkText => GetText(null, t => t.PaginationPreviousLinkText);
+
+    private string pagerPreviousPagesLinkText => GetText(null, t => t.PaginationPreviousPagesLinkText);
     #endregion
 }
