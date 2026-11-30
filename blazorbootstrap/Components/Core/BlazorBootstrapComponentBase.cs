@@ -149,6 +149,12 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     private protected string FormatText(IFormatProvider provider, string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
         FormatTextCore(provider, GetText(parameterName, parameterValue, appText), appText, args);
 
+    /// <summary>
+    /// Gets whether the parent supplied <paramref name="parameterName" /> in the latest parameter set, so a component can
+    /// tell a value set on it from its default.
+    /// </summary>
+    private protected bool IsParameterSupplied(string parameterName) => suppliedParameterNames.Contains(parameterName);
+
     private string FormatTextCore(IFormatProvider provider, string format, Func<BlazorBootstrapTexts, string?> appText, object?[] args)
     {
         if (TryFormat(provider, format, args, out var text))

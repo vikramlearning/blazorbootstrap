@@ -58,6 +58,9 @@ public partial class CarouselItem : BlazorBootstrapComponentBase
     [Parameter]
     public int Interval { get; set; } = 5000;
 
+    // An item without its own Interval uses the Carousel's, since Bootstrap lets an item's value override the Carousel's.
+    private int itemInterval => IsParameterSupplied(nameof(Interval)) ? Interval : Parent?.Interval ?? Interval;
+
     /// <summary>
     /// Gets or sets the aria-label.
     /// <para>
