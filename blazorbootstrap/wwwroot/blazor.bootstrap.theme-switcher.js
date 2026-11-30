@@ -68,17 +68,14 @@ const notifyChosenTheme = () => {
     });
 };
 
-// With the key of a registered switcher, a failed call removes it (see notifyChosenTheme).
-const notifyThemeChanged = (dotNetHelper, key = undefined) => {
-    // A disposed switcher (or a disconnected circuit) can throw or reject; there is nothing to update then.
-    const onFailure = () => {
-        if (key !== undefined)
-            removeSwitcher(key, dotNetHelper);
-    };
+const notifyThemeChanged = (dotNetHelper) => {
+    // A disposed switcher (or a disconnected circuit) rejects; there is nothing to update then. The switcher is not
+    // removed here: OnThemeChangedJS runs the app's OnThemeChanged handler, and a handler that throws once must not
+    // drop a live switcher. notifyChosenTheme and disposeTheme remove switchers.
     try {
-        dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(onFailure);
+        dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(() => { });
     } catch {
-        onFailure();
+        // ignore
     }
 };
 
@@ -118,13 +115,14 @@ const followSystemTheme = () => {
             return;
 
         applyTheme(SYSTEM_THEME, true); // the chosen theme stays Auto, so only the applied theme is sent
-        switchers.forEach((dotNetHelper, key) => notifyThemeChanged(dotNetHelper, key));
+        switchers.forEach((dotNetHelper) => notifyThemeChanged(dotNetHelper));
     });
 };
 
 export function initializeTheme(dotNetHelper, elementId = null) {
     // Keyed by element id so dispose can remove it. Without an id (a ThemeSwitcher without an Id) the key is the .NET
-    // reference's script wrapper, which a later call cannot match; that entry is removed once a call to it fails.
+    // reference's script wrapper, which a later call cannot match; that entry is removed when an OnChosenThemeChangedJS
+    // call to it fails (on the next theme choice).
     if (dotNetHelper)
         switchers.set(elementId ?? dotNetHelper, dotNetHelper);
 
