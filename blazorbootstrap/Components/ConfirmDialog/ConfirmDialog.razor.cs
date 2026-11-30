@@ -8,6 +8,7 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
     private string? closeButtonAriaLabel;
     private string? dialogCssClass;
     private bool dismissable;
+    private bool focusYesButtonPending;
     private string? headerCssClass;
     private bool isVisible;
     private string? message1;
@@ -17,7 +18,6 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
     private string? noButtonText;
     private Dictionary<string, object>? parameters;
     private string? scrollable;
-    private bool shouldAutoFocusYesButton;
     private bool showBackdrop;
     private TaskCompletionSource<bool>? taskCompletionSource;
     private string? title;
@@ -32,9 +32,21 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // An empty Yes text hides the Yes button, so there is nothing to focus.
-        if (isVisible && shouldAutoFocusYesButton && !string.IsNullOrWhiteSpace(yesButtonText))
-            await yesButtonElement.FocusAsync();
+        // Focus the Yes button once per show, and only while it is rendered (an empty Yes text hides it).
+        if (focusYesButtonPending && isVisible && !string.IsNullOrWhiteSpace(yesButtonText))
+        {
+            focusYesButtonPending = false;
+
+            try
+            {
+                await yesButtonElement.FocusAsync();
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException)
+            {
+                // The button was not rendered after all (for example the dialog changed again before this render
+                // completed); a missed focus must not end the circuit.
+            }
+        }
 
         await base.OnAfterRenderAsync(firstRender);
     }
@@ -80,6 +92,7 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
     private void Hide()
     {
         isVisible = false;
+        focusYesButtonPending = false;
         showBackdrop = false;
 
         StateHasChanged();
@@ -125,7 +138,7 @@ public partial class ConfirmDialog : BlazorBootstrapComponentBase
         modalSize = confirmDialogOptions.Size.ToDialogSizeClass();
         yesButtonColor = $"{BootstrapClass.Button} {confirmDialogOptions.YesButtonColor.ToButtonColorClass()}";
         yesButtonText = confirmDialogOptions.ExplicitYesButtonText ?? GetText(null, t => t.ConfirmDialogYesButtonText);
-        shouldAutoFocusYesButton = confirmDialogOptions.AutoFocusYesButton;
+        focusYesButtonPending = confirmDialogOptions.AutoFocusYesButton;
         isVisible = true;
         showBackdrop = true;
 
