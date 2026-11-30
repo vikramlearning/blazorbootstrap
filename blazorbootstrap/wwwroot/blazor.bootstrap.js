@@ -992,22 +992,57 @@ window.blazorBootstrap = {
             if (carouselEl != null)
                 bootstrap?.Carousel?.getOrCreateInstance(carouselEl)?.cycle();
         },
+        // Element and .NET event listeners by carousel id. Blazor removes the elements before dispose runs on the server,
+        // so dispose cannot look them up.
+        instances: {},
         dispose: (elementId) => {
-            let carouselEl = document.getElementById(elementId);
-            if (carouselEl != null)
-                bootstrap?.Carousel?.getOrCreateInstance(carouselEl)?.dispose();
+            let state = window.blazorBootstrap.carousel.instances[elementId];
+            delete window.blazorBootstrap.carousel.instances[elementId];
+
+            let carouselEl = document.getElementById(elementId) ?? state?.element;
+            if (carouselEl == null)
+                return;
+
+            // The component's .NET reference is gone, so no event may call it any more (a slide can still finish below).
+            state?.listeners.forEach(([type, handler]) => carouselEl.removeEventListener(type, handler));
+
+            let instance = bootstrap?.Carousel?.getInstance(carouselEl);
+            if (instance == null)
+                return;
+
+            // Stop autoplay; Bootstrap's dispose does not clear the autoplay timer.
+            instance.pause();
+
+            // Bootstrap finishes a slide in a queued callback that reads the instance; disposing first makes it throw.
+            // A sliding carousel marks the incoming item with 'carousel-item-next' or 'carousel-item-prev'.
+            if (carouselEl.querySelector('.carousel-item-next, .carousel-item-prev') != null) {
+                let done = false;
+                let finish = () => {
+                    if (done)
+                        return;
+                    done = true;
+                    carouselEl.removeEventListener('slid.bs.carousel', finish);
+                    instance.pause();
+                    instance.dispose();
+                };
+                carouselEl.addEventListener('slid.bs.carousel', finish);
+                setTimeout(finish, 1000); // safety net if no event arrives
+                return;
+            }
+
+            instance.dispose();
         },
         initialize: (elementId, options, dotNetHelper) => {
             let carouselEl = document.getElementById(elementId);
             if (carouselEl == null)
                 return;
 
-            carouselEl.addEventListener('slid.bs.carousel', function (e) {
-                dotNetHelper.invokeMethodAsync('bsSlid', e);
-            });
-            carouselEl.addEventListener('slide.bs.carousel', function (e) {
-                dotNetHelper.invokeMethodAsync('bslide', e);
-            });
+            let listeners = [
+                ['slid.bs.carousel', (e) => dotNetHelper.invokeMethodAsync('bsSlid', e)],
+                ['slide.bs.carousel', (e) => dotNetHelper.invokeMethodAsync('bslide', e)]
+            ];
+            listeners.forEach(([type, handler]) => carouselEl.addEventListener(type, handler));
+            window.blazorBootstrap.carousel.instances[elementId] = { element: carouselEl, listeners };
 
             bootstrap?.Carousel?.getOrCreateInstance(carouselEl, options);
         },
@@ -1713,16 +1748,20 @@ window.blazorBootstrap = {
         },
         dispose: (elementId) => {
             let modalEl = document.getElementById(elementId);
+            let wasShown = modalEl?.classList.contains('show') ?? false;
             if (modalEl != null)
                 bootstrap?.Modal?.getOrCreateInstance(modalEl)?.dispose();
 
-            window.blazorBootstrap.modal.releasePage();
+            // On WebAssembly this runs before Blazor removes the element from the page, so check once the page has updated.
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(wasShown), 0);
         },
         // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
         // state behind: 'modal-open', a backdrop and the scroll lock. Undo it once nothing on the page is open any more.
-        releasePage: () => {
+        releasePage: (wasShown = false) => {
             let body = document.body;
-            if (!body.classList.contains('modal-open') && !body.hasAttribute('data-bs-overflow')
+            // Bootstrap's scroll lock sets 'overflow: hidden' together with a 'padding-right' on the body.
+            let isScrollLocked = body.style.overflow === 'hidden' && body.style.paddingRight !== '';
+            if (!wasShown && !isScrollLocked && !body.classList.contains('modal-open') && !body.hasAttribute('data-bs-overflow')
                 && document.querySelector('.modal-backdrop, .offcanvas-backdrop') == null)
                 return;
 
@@ -1731,7 +1770,17 @@ window.blazorBootstrap = {
 
             body.classList.remove('modal-open');
             document.querySelectorAll('.modal-backdrop, .offcanvas-backdrop').forEach((el) => el.remove());
-            window.blazorBootstrap.navbar.resetScrollbar();
+
+            // Nested scroll locks (a Modal over an Offcanvas) save each other's 'hidden', so restoring the saved value would
+            // keep the page locked. With nothing open, remove Bootstrap's scroll lock and its saved values instead.
+            let clear = (el, property) => {
+                el.style.removeProperty(property);
+                el.removeAttribute(`data-bs-${property}`);
+            };
+            clear(body, 'overflow');
+            clear(body, 'padding-right');
+            document.querySelectorAll('.fixed-top, .fixed-bottom, .is-fixed').forEach((el) => clear(el, 'padding-right'));
+            document.querySelectorAll('.sticky-top').forEach((el) => clear(el, 'margin-right'));
         }
     },
     navbar: {
@@ -2048,10 +2097,12 @@ window.blazorBootstrap = {
         },
         dispose: (elementId) => {
             let offcanvasEl = document.getElementById(elementId);
+            let wasShown = offcanvasEl?.classList.contains('show') ?? false;
             if (offcanvasEl != null)
                 bootstrap?.Offcanvas?.getOrCreateInstance(offcanvasEl)?.dispose();
 
-            window.blazorBootstrap.modal.releasePage();
+            // On WebAssembly this runs before Blazor removes the element from the page, so check once the page has updated.
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(wasShown), 0);
         }
     },
     popover: {
