@@ -31,7 +31,7 @@ Each component page has a **Translations** section that lists its texts.
 
 1. Derive a class from `BlazorBootstrapTexts` and override the members you translate, for example from your own resources through `IStringLocalizer`. The members are named after the component and the parameter, such as `ModalCloseButtonAriaLabel`.
 2. Register it after `AddBlazorBootstrap()` with `AddBlazorBootstrapTexts<TTexts>()`.
-3. Components read the set each time they render, so a culture change shows on the next render. Blazor re-renders a component only when its parent passes it changed parameters, so a component that takes only simple values, such as a standalone `Pagination` or `ThemeSwitcher`, keeps its texts until it is created again. After changing the set while the app runs, re-create the affected area with `@key` (for example `@key="CultureInfo.CurrentUICulture.Name"`) or reload the page.
+3. Components read the set when they render, so a culture change shows the next time a component renders. Blazor re-renders a component when its parent passes it changed parameters or when the component changes itself (for example after a click), so a component that takes only simple values, such as a standalone `Pagination` or `ThemeSwitcher`, can keep its old texts until then. A few texts are read once: ConfirmDialog reads its texts when it is shown, and PdfViewer hands its password prompts to its script when it first renders. After changing the set while the app runs, re-create the affected area with `@key` (for example `@key="textsVersion"`, a value you change together with the set) or reload the page.
 
 ```cs showLineNumbers
 using BlazorBootstrap;

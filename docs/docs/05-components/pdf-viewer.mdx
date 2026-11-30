@@ -191,7 +191,9 @@ In the following example, the PDF Viewer prompts the user to enter the password 
 ```cshtml {} showLineNumbers
 @if (showPdfViewer)
 {
-    <PdfViewer Class="mb-3" Url="@($"{StringConstants.DocsBasePath}/pdf_password_protected.pdf")" PromptForPassword="true" />
+    <PdfViewer Class="mb-3"
+               Url="@($"{StringConstants.DocsBasePath}/pdf_password_protected.pdf")"
+               OnDocumentLoadError="OnDocumentLoadError" />
 }
 else
 {
@@ -200,6 +202,8 @@ else
 
 @code {
     private bool showPdfViewer = false;
+
+    private void OnDocumentLoadError(string errorMessage) => showPdfViewer = false;
 }
 ```
 

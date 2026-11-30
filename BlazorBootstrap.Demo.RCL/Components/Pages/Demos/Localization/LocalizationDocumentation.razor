@@ -39,9 +39,10 @@
                 <li>Derive a class from <code>BlazorBootstrapTexts</code> and override the members you translate. The members are named after the component and the parameter, for example <code>ModalCloseButtonAriaLabel</code>.</li>
                 <li>Register it after <code>AddBlazorBootstrap()</code> with <code>AddBlazorBootstrapTexts&lt;TTexts&gt;()</code>.</li>
                 <li>
-                    Components read the set each time they render, so a culture change shows on the next render.
-                    Blazor re-renders a component only when its parent passes it changed parameters, so a component that takes only simple values, such as a standalone <code>Pagination</code> or <code>ThemeSwitcher</code>, keeps its texts until it is created again.
-                    After changing the set while the app runs, re-create the affected area with <code>@@key</code> (the live sample below uses <code>@@key="useDutch"</code>) or reload the page.
+                    Components read the set when they render, so a culture change shows the next time a component renders.
+                    Blazor re-renders a component when its parent passes it changed parameters or when the component changes itself (for example after a click), so a component that takes only simple values, such as a standalone <code>Pagination</code> or <code>ThemeSwitcher</code>, can keep its old texts until then.
+                    A few texts are read once: <code>ConfirmDialog</code> reads its texts when it is shown, and <code>PdfViewer</code> hands its password prompts to its script when it first renders.
+                    After changing the set while the app runs, re-create the affected area with <code>@@key</code> (for example <code>@@key="textsVersion"</code>, a value you change together with the set; the live sample below keys on its language switch) or reload the page.
                 </li>
             </ol>
         </div>
