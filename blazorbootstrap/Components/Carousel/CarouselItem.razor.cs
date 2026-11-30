@@ -53,7 +53,7 @@ public partial class CarouselItem : BlazorBootstrapComponentBase
     /// </para>
     /// </summary>
     [AddedVersion("3.0.0")]
-    [DefaultValue("The Carousel's Interval")]
+    [DefaultValue(5000)]
     [Description("The amount of time to delay between automatically cycling an item. When not set, the Carousel's <b>Interval</b> applies.")]
     [Parameter]
     public int Interval { get; set; } = 5000;
