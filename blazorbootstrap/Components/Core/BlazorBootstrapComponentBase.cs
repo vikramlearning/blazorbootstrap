@@ -10,6 +10,9 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
 
     private bool isJsRuntimeAvailable = true;
 
+    // The [DefaultValue] of each text parameter, by component type and parameter name (see GetParameterDefault).
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(Type Type, string Name), (bool Found, string? Value)> parameterDefaults = new();
+
     // Blazor matches parameter names case-insensitively.
     private readonly HashSet<string> suppliedParameterNames = new(StringComparer.OrdinalIgnoreCase);
 
@@ -104,7 +107,7 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     {
         if (!string.IsNullOrWhiteSpace(parameterValue)
             && (suppliedParameterNames.Contains(parameterName)
-                || !string.Equals(parameterValue, appText(BlazorBootstrapTexts.Default), StringComparison.Ordinal)))
+                || !string.Equals(parameterValue, GetParameterDefault(parameterName, appText), StringComparison.Ordinal)))
             return parameterValue!;
 
         return GetText(null, appText);
@@ -148,6 +151,24 @@ public abstract class BlazorBootstrapComponentBase : ComponentBase, IDisposable,
     /// </summary>
     private protected string FormatText(IFormatProvider provider, string parameterName, string? parameterValue, Func<BlazorBootstrapTexts, string?> appText, params object?[] args) =>
         FormatTextCore(provider, GetText(parameterName, parameterValue, appText), appText, args);
+
+    /// <summary>
+    /// Gets the English default of a text parameter from its <see cref="DefaultValueAttribute" />, so a value set in code
+    /// is compared with the parameter's own default rather than with the app-wide member's (they can drift apart);
+    /// without the attribute, the member's English default is used.
+    /// </summary>
+    private string? GetParameterDefault(string parameterName, Func<BlazorBootstrapTexts, string?> appText)
+    {
+        var (found, value) = parameterDefaults.GetOrAdd((GetType(), parameterName), static key =>
+        {
+            var property = key.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(p => p.Name == key.Name);
+            var attribute = property?.GetCustomAttribute<DefaultValueAttribute>();
+
+            return attribute is null ? (false, null) : (true, attribute.Value as string);
+        });
+
+        return found ? value : appText(BlazorBootstrapTexts.Default);
+    }
 
     /// <summary>
     /// Gets whether the parent supplied <paramref name="parameterName" /> in the latest parameter set, so a component can
