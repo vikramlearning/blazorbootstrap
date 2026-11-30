@@ -13,9 +13,9 @@ public class ThemeSwitcherJsInterop : JsInteropBase
 
     #region Methods
 
-    /// <summary>Removes a disposed ThemeSwitcher and its OS theme listener from the script.</summary>
+    /// <summary>Removes a disposed ThemeSwitcher from the script, so the script no longer calls it.</summary>
     [AddedVersion("4.2.0")]
-    [Description("Removes a disposed ThemeSwitcher and its OS theme listener from the script.")]
+    [Description("Removes a disposed ThemeSwitcher from the script, so the script no longer calls it.")]
     public async Task DisposeThemeSwitcherAsync(string elementId)
     {
         await SafeInvokeVoidAsync("disposeTheme", elementId);

@@ -17,7 +17,7 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
-            // Remove this switcher and its OS theme listener from the script before its reference goes away.
+            // Remove this switcher from the script before its reference goes away, so the script no longer calls it.
             if (IsRenderComplete)
                 await ThemeSwitcherJsInterop.DisposeThemeSwitcherAsync(Id!);
 

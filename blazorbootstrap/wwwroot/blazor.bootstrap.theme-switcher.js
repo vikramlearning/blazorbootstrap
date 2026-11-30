@@ -46,35 +46,32 @@ const showActiveTheme = () => {
     }
 };
 
-// Every ThemeSwitcher on the page (by element id), so each toggle's accessible name follows the page-wide theme,
-// with the listener that reapplies the system theme when the OS theme changes.
+// Every ThemeSwitcher on the page (by element id), so each toggle's accessible name follows the page-wide theme.
 const switchers = new Map();
 
-// One query object: matchMedia returns a new object on each call, and a listener comes off only the object it was added to.
 const systemThemeQuery = window.matchMedia(`(prefers-color-scheme: ${DARK_THEME})`);
 
-const removeSwitcher = (key) => {
-    const entry = switchers.get(key);
-    if (!entry)
-        return;
-
-    systemThemeQuery.removeEventListener("change", entry.listener);
-    switchers.delete(key);
-};
+const removeSwitcher = (key) => switchers.delete(key);
 
 const notifyChosenTheme = () => {
-    switchers.forEach((entry, key) => {
-        if (!entry.dotNetHelper)
-            return;
-
-        // A disposed switcher (or a disconnected circuit) can throw or reject; it is removed with its listener.
+    switchers.forEach((dotNetHelper, key) => {
+        // A disposed switcher (or a disconnected circuit) can throw or reject; it is removed.
         try {
-            entry.dotNetHelper.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
+            dotNetHelper.invokeMethodAsync("OnChosenThemeChangedJS", state.chosenTheme)
                 .catch(() => removeSwitcher(key));
         } catch {
             removeSwitcher(key);
         }
     });
+};
+
+const notifyThemeChanged = (dotNetHelper) => {
+    // A disposed switcher (or a disconnected circuit) rejects; there is nothing to update then.
+    try {
+        dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(() => { });
+    } catch {
+        // ignore
+    }
 };
 
 export function setTheme(dotNetHelper, theme, save = true) {
@@ -91,30 +88,33 @@ export function setTheme(dotNetHelper, theme, save = true) {
     }
     showActiveTheme();
     notifyChosenTheme();
-    if (dotNetHelper) {
-        // A disposed switcher (or a disconnected circuit) rejects; there is nothing to update then.
-        try {
-            dotNetHelper.invokeMethodAsync("OnThemeChangedJS", state.appliedTheme).catch(() => { });
-        } catch {
-            // ignore
-        }
-    }
+    if (dotNetHelper)
+        notifyThemeChanged(dotNetHelper);
+};
+
+// One listener for the page: while the chosen theme is Auto, follow the OS theme and tell every switcher (each raises
+// its OnThemeChanged); an explicit Light or Dark choice stays.
+let isFollowingSystemTheme = false;
+
+const followSystemTheme = () => {
+    if (isFollowingSystemTheme)
+        return;
+    isFollowingSystemTheme = true;
+
+    systemThemeQuery.addEventListener("change", () => {
+        if (state.chosenTheme !== SYSTEM_THEME)
+            return;
+
+        setTheme(null, SYSTEM_THEME);
+        switchers.forEach((dotNetHelper) => notifyThemeChanged(dotNetHelper));
+    });
 };
 
 export function initializeTheme(dotNetHelper, elementId = null) {
-    // Follows the OS theme while the chosen theme is Auto; an explicit Light or Dark choice stays.
-    const listener = () => {
-        if (state.chosenTheme === SYSTEM_THEME)
-            setTheme(dotNetHelper, SYSTEM_THEME);
-    };
-
     // Keyed by element id so dispose can remove it. Without an id (the older InitializeAsync overload) the key is the
     // .NET reference's script wrapper, which a later call cannot match; that entry is removed once a call to it fails.
-    const key = elementId ?? dotNetHelper;
-    if (key) {
-        removeSwitcher(key);
-        switchers.set(key, { dotNetHelper, listener });
-    }
+    if (dotNetHelper)
+        switchers.set(elementId ?? dotNetHelper, dotNetHelper);
 
     const localTheme = window.localStorage.getItem(STORAGE_KEY);
     if (localTheme) {
@@ -123,11 +123,11 @@ export function initializeTheme(dotNetHelper, elementId = null) {
         setTheme(dotNetHelper, SYSTEM_THEME);
     }
 
-    systemThemeQuery.addEventListener("change", listener);
+    followSystemTheme();
 }
 
 /**
- * Removes a disposed ThemeSwitcher and its OS theme listener.
+ * Removes a disposed ThemeSwitcher, so the script no longer calls it.
  *
  * @param {string} elementId The ThemeSwitcher element id passed to initializeTheme.
  */
