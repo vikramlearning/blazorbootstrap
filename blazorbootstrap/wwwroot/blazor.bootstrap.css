@@ -1316,6 +1316,13 @@ table > tbody > tr > td:is(.freeze-column-right).freeze-column-active {
     transform: rotate(-180deg);
 }
 
+/* the detail view toggle is a real button that looks like its icon; the outline uses the text color */
+.bb-detail-view-icon:focus-visible {
+    border-radius: var(--bs-border-radius-sm);
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 /* scrollbar */
 .v-scroll-auto {
     overflow-y: auto !important;

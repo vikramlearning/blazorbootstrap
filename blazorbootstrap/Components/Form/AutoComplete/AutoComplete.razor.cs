@@ -326,6 +326,20 @@ public partial class AutoComplete<TItem> : BlazorBootstrapComponentBase
             (Size.ToAutoCompleteSizeClass(), true));
 
     /// <summary>
+    /// Gets or sets the accessible name of the button that clears the input.
+    /// <para>
+    /// Default value is 'Clear'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Clear")]
+    [Description("Gets or sets the accessible name of the button that clears the input.")]
+    [Parameter]
+    public string ClearButtonAriaLabel { get; set; } = "Clear";
+
+    private string clearButtonAriaLabel => GetText(nameof(ClearButtonAriaLabel), ClearButtonAriaLabel, t => t.AutoCompleteClearButtonAriaLabel);
+
+    /// <summary>
     /// Gets or sets the data provider.
     /// <para>
     /// Default value is <see langword="null"/>.

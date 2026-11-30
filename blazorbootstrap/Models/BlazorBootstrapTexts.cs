@@ -32,6 +32,17 @@ public class BlazorBootstrapTexts
     public virtual string AlertCloseButtonAriaLabel => "Close";
 
     /// <summary>
+    /// Gets the accessible name of the AutoComplete button that clears the input.
+    /// <para>
+    /// Default value is 'Clear'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Clear")]
+    [Description("Accessible name of the AutoComplete button that clears the input.")]
+    public virtual string AutoCompleteClearButtonAriaLabel => "Clear";
+
+    /// <summary>
     /// Gets the text shown when AutoComplete finds no match.
     /// <para>
     /// Default value is 'No records found.'.
@@ -525,6 +536,17 @@ public class BlazorBootstrapTexts
     [DefaultValue("Search columns")]
     [Description("Placeholder and accessible name of the Grid column chooser search field.")]
     public virtual string GridColumnChooserSearchPlaceholderText => "Search columns";
+
+    /// <summary>
+    /// Gets the accessible name of the Grid button that shows or hides a row's detail view.
+    /// <para>
+    /// Default value is 'Row details'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Row details")]
+    [Description("Accessible name of the Grid button that shows or hides a row's detail view.")]
+    public virtual string GridDetailViewToggleAriaLabel => "Row details";
 
     /// <summary>
     /// Gets the text shown when the Grid has no rows.

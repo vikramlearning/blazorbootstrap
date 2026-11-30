@@ -1257,6 +1257,20 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
     public GridDataProviderDelegate<TItem>? DataProvider { get; set; }
 
     /// <summary>
+    /// Gets or sets the accessible name of the button that shows or hides a row's detail view.
+    /// <para>
+    /// Default value is 'Row details'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Row details")]
+    [Description("Gets or sets the accessible name of the button that shows or hides a row's detail view.")]
+    [Parameter]
+    public string DetailViewToggleAriaLabel { get; set; } = "Row details";
+
+    private string detailViewToggleAriaLabel => GetText(nameof(DetailViewToggleAriaLabel), DetailViewToggleAriaLabel, t => t.GridDetailViewToggleAriaLabel);
+
+    /// <summary>
     /// Enable or disable the header checkbox selection.
     /// <para>
     /// Default value is <see langword="null"/>.
