@@ -208,6 +208,10 @@ window.blazorBootstrap = {
             let bodyEl = document.getElementsByTagName('body');
             if (bodyEl.length > 0)
                 bodyEl[0].style['overflow'] = 'auto';
+
+            // Finish releasing the page if a Modal or Offcanvas was removed while open behind this dialog
+            // (the dialog's own backdrop kept the release waiting).
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
         }
     },
     calendar: {
