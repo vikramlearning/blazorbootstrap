@@ -21,6 +21,7 @@ The Blazor PDF Viewer component shows PDF files in the browser without third-par
 |:--|:--|:--|:--|:--|:--|
 | DownloadText | string | `Download` | | Gets or sets the text of the download menu item. | 4.2.0 |
 | FirstPageText | string | `Go to First Page` | | Gets or sets the text of the first page menu item. | 4.2.0 |
+| IncorrectPasswordPromptText | string | `Incorrect password. Please try again:` | | Gets or sets the prompt shown after a wrong password for a protected PDF. | 4.2.0 |
 | LastPageText | string | `Go to Last Page` | | Gets or sets the text of the last page menu item. | 4.2.0 |
 | MoreActionsText | string | `More actions` | | Gets or sets the accessible name and tooltip of the toolbar button that opens the menu of more actions. | 4.1.0 |
 | NextPageTitle | string | `Next Page` | | Gets or sets the tooltip of the next page button. | 4.2.0 |
@@ -28,6 +29,7 @@ The Blazor PDF Viewer component shows PDF files in the browser without third-par
 | PageCountTextFormat | string | `of {0}` | | Gets or sets the format of the page count next to the page number field. `{0}` is the page count. | 4.2.0 |
 | PageNumberPlaceholder | string | `Enter page number` | | Gets or sets the placeholder of the page number field. | 4.2.0 |
 | Password | string | null | | Gets or sets the password required to open password-protected PDF documents. | 3.5.0 |
+| PasswordPromptText | string | `This PDF is password protected. Enter password:` | | Gets or sets the prompt that asks for the password of a protected PDF. | 4.2.0 |
 | PreviousPageTitle | string | `Previous Page` | | Gets or sets the tooltip of the previous page button. | 4.2.0 |
 | ResetZoomText | string | `Reset Zoom` | | Gets or sets the text of the reset zoom menu item. | 4.2.0 |
 | RotateClockwiseText | string | `Rotate Clockwise` | | Gets or sets the text of the rotate clockwise menu item. | 4.2.0 |
@@ -223,7 +225,9 @@ Every built-in text of `PdfViewer` has an English default. Set it on the compone
            FirstPageText="Naar de eerste pagina"
            LastPageText="Naar de laatste pagina"
            ResetZoomText="Zoom herstellen"
-           DownloadText="Downloaden" />
+           DownloadText="Downloaden"
+           PasswordPromptText="Deze pdf is beveiligd met een wachtwoord. Voer het wachtwoord in:"
+           IncorrectPasswordPromptText="Onjuist wachtwoord. Probeer het opnieuw:" />
 ```
 
 To translate every instance at once, override these members in your app-wide text set:
@@ -238,6 +242,8 @@ public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
     public override string PdfViewerZoomInTitle => localizer["Zoom In"];
     public override string PdfViewerMoreActionsText => localizer["More actions"];
     public override string PdfViewerDownloadText => localizer["Download"];
+    public override string PdfViewerPasswordPromptText => localizer["This PDF is password protected. Enter password:"];
+    public override string PdfViewerIncorrectPasswordPromptText => localizer["Incorrect password. Please try again:"];
 }
 ```
 

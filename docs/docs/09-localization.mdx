@@ -31,7 +31,7 @@ Each component page has a **Translations** section that lists its texts.
 
 1. Derive a class from `BlazorBootstrapTexts` and override the members you translate, for example from your own resources through `IStringLocalizer`. The members are named after the component and the parameter, such as `ModalCloseButtonAriaLabel`.
 2. Register it after `AddBlazorBootstrap()` with `AddBlazorBootstrapTexts<TTexts>()`.
-3. Components read the set each time they render, so a culture change shows on the next render.
+3. Components read the set each time they render, so a culture change shows on the next render. Blazor re-renders a component only when its parent passes it changed parameters, so a component that takes only simple values, such as a standalone `Pagination` or `ThemeSwitcher`, keeps its texts until it is created again. After changing the set while the app runs, re-create the affected area with `@key` (for example `@key="CultureInfo.CurrentUICulture.Name"`) or reload the page.
 
 ```cs showLineNumbers
 using BlazorBootstrap;
@@ -67,7 +67,7 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 
 ## All texts
 
-271 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
+273 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
 
 | Component | Parameter | App-wide member | English default |
 |:--|:--|:--|:--|
@@ -162,11 +162,13 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 | Pagination | PreviousPagesLinkText | `PaginationPreviousPagesLinkText` | Previous pages |
 | PdfViewer | DownloadText | `PdfViewerDownloadText` | Download |
 | PdfViewer | FirstPageText | `PdfViewerFirstPageText` | Go to First Page |
+| PdfViewer | IncorrectPasswordPromptText | `PdfViewerIncorrectPasswordPromptText` | Incorrect password. Please try again: |
 | PdfViewer | LastPageText | `PdfViewerLastPageText` | Go to Last Page |
 | PdfViewer | MoreActionsText | `PdfViewerMoreActionsText` | More actions |
 | PdfViewer | NextPageTitle | `PdfViewerNextPageTitle` | Next Page |
 | PdfViewer | PageCountTextFormat | `PdfViewerPageCountTextFormat` | of &#123;0&#125; |
 | PdfViewer | PageNumberPlaceholder | `PdfViewerPageNumberPlaceholder` | Enter page number |
+| PdfViewer | PasswordPromptText | `PdfViewerPasswordPromptText` | This PDF is password protected. Enter password: |
 | PdfViewer | PreviousPageTitle | `PdfViewerPreviousPageTitle` | Previous Page |
 | PdfViewer | ResetZoomText | `PdfViewerResetZoomText` | Reset Zoom |
 | PdfViewer | RotateClockwiseText | `PdfViewerRotateClockwiseText` | Rotate Clockwise |

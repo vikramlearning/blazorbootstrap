@@ -7,4 +7,6 @@ public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
     public override string PdfViewerZoomInTitle => localizer["Zoom In"];
     public override string PdfViewerMoreActionsText => localizer["More actions"];
     public override string PdfViewerDownloadText => localizer["Download"];
+    public override string PdfViewerPasswordPromptText => localizer["This PDF is password protected. Enter password:"];
+    public override string PdfViewerIncorrectPasswordPromptText => localizer["Incorrect password. Please try again:"];
 }
