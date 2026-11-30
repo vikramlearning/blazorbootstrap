@@ -56,6 +56,9 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
 
     private object? lastAssignedDataOrDataProvider;
 
+    // The culture of the latest Locale (see GetCultureInfo), so an unknown Locale is looked up once, not on every call.
+    private (string Locale, CultureInfo Culture)? localeCulture;
+
     public GridLoadingTemplate<TItem>? loadingTemplate;
 
     private int pageSize;
@@ -549,14 +552,21 @@ public partial class Grid<TItem> : BlazorBootstrapComponentBase
         if (string.IsNullOrWhiteSpace(Locale))
             return CultureInfo.CurrentCulture;
 
+        if (localeCulture is { } cached && cached.Locale == Locale)
+            return cached.Culture;
+
+        CultureInfo culture;
         try
         {
-            return CultureInfo.GetCultureInfo(Locale);
+            culture = CultureInfo.GetCultureInfo(Locale);
         }
         catch (CultureNotFoundException)
         {
-            return CultureInfo.InvariantCulture;
+            culture = CultureInfo.InvariantCulture;
         }
+
+        localeCulture = (Locale, culture);
+        return culture;
     }
 
     private IEnumerable<SortingItem<TItem>>? GetDefaultSorting() =>
