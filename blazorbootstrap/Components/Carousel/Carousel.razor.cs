@@ -195,14 +195,14 @@ public partial class Carousel : BlazorBootstrapComponentBase
     public string IndicatorAriaLabelFormat { get; set; } = "Slide {0}";
 
     /// <summary>
-    /// The amount of time to delay between automatically cycling an item.
+    /// The amount of time to delay between automatically cycling an item. Items without their own Interval use this value.
     /// <para>
     /// Default value is 5000 milliseconds.
     /// </para>
     /// </summary>
     [AddedVersion("3.0.0")]
     [DefaultValue(5000)]
-    [Description("The amount of time to delay between automatically cycling an item.")]
+    [Description("The amount of time to delay between automatically cycling an item. Items without their own <b>Interval</b> use this value.")]
     [Parameter]
     public int Interval { get; set; } = 5000;
 

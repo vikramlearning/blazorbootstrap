@@ -2,5 +2,6 @@
 public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
     public override string AutoCompleteLoadingText => localizer["Loading..."];
+    public override string AutoCompleteClearButtonAriaLabel => localizer["Clear"];
     public override string AutoCompleteEmptyText => localizer["No records found."];
 }

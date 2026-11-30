@@ -18,6 +18,7 @@ The Blazor Bootstrap `AutoComplete` component is a text box that suggests matche
 ## Parameters
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
+| ClearButtonAriaLabel | string | `Clear` | | Gets or sets the accessible name of the button that clears the input. | 4.2.0 |
 | DataProvider | `AutoCompleteDataProviderDelegate<TItem>` | null | ✔️ | Gets or sets the data provider. | 1.0.0 |
 | Disabled | bool | false | | Gets or sets the disabled state. | 1.0.0 |
 | EmptyText | string | `No records found.` | | Gets or sets the empty text. | 1.10.2 |
@@ -557,7 +558,8 @@ Every built-in text of `AutoComplete` has an English default. Set it on the comp
                       Placeholder="Zoek een klant..."
                       aria-label="Klant"
                       LoadingText="Laden..."
-                      EmptyText="Geen klanten gevonden." />
+                      EmptyText="Geen klanten gevonden."
+                      ClearButtonAriaLabel="Wissen" />
     </div>
 </div>
 
@@ -582,6 +584,7 @@ To translate every instance at once, override these members in your app-wide tex
 public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
 {
     public override string AutoCompleteLoadingText => localizer["Loading..."];
+    public override string AutoCompleteClearButtonAriaLabel => localizer["Clear"];
     public override string AutoCompleteEmptyText => localizer["No records found."];
 }
 ```

@@ -10,12 +10,12 @@
 
 <Callout Color="CalloutColor.Info">
     Every component text has an English default. For each text, a value set on the component wins, then your app-wide set, then the English default.
-    A blank value counts as not set. The library ships English only; you bring the translations.
+    A blank value counts as not set, except that an empty ConfirmDialog Yes or No text still hides that button. The library ships English only; you bring the translations.
 </Callout>
 
 <Section Size="HeadingSize.H2" Name="Set a text on one component" PageUrl="@pageUrl" Link="set-a-text-on-one-component">
     <div class="mb-3">
-        Each built-in text is a parameter: visible texts end in <code>Text</code>, accessible names in <code>AriaLabel</code>, tooltips in <code>Title</code>, and formats in <code>TextFormat</code>.
+        Each built-in text is a parameter, mostly named by where it shows: visible texts end in <code>Text</code>, accessible names in <code>AriaLabel</code>, tooltips in <code>Title</code>, and formats in <code>TextFormat</code> or <code>AriaLabelFormat</code>. A few keep an older name, such as <code>…Placeholder</code>, <code>…ErrorMessage</code>, <code>…Label</code> and <code>ItemLabelFormat</code>; the table below lists every text.
         <br />
         <strong>How to use:</strong>
         <div class="content mb-2">
@@ -44,6 +44,7 @@
                     A few texts are read once: <code>ConfirmDialog</code> reads its texts when it is shown, and <code>PdfViewer</code> hands its password prompts to its script when it first renders.
                     After changing the set while the app runs, re-create the affected area with <code>@@key</code> (for example <code>@@key="textsVersion"</code>, a value you change together with the set; the live sample below keys on its language switch) or reload the page.
                 </li>
+                <li>If you wrap a component and pass one of its texts through, pass <code>null</code> when your own parameter is not set, so the app-wide set still applies; passing the English default counts as setting the text on the component.</li>
             </ol>
         </div>
     </div>
@@ -58,7 +59,7 @@
         <strong>How to use:</strong>
         <div class="content mb-2">
             <ol>
-                <li>Turn on <b>Show in Dutch</b>. It applies to your session only, until you turn it off or reload.</li>
+                <li>Turn on <b>Show in Dutch</b>. It changes every demo page for you (not for other visitors) until you turn it off or reload the page.</li>
                 <li>Open the Grid filters and pager, the confirm dialog, the modal and a toast, or move through the page with a screen reader.</li>
             </ol>
         </div>

@@ -11,13 +11,13 @@ import CarbonAd from '/carbon-ad.mdx'
 
 # Blazor Bootstrap Localization
 
-Every built-in text of the components, visible labels and accessible names alike, has an English default. For each text, a value set on the component wins, then your app-wide text set, then the English default. A blank value counts as not set. The library ships English only; you bring the translations.
+Every built-in text of the components, visible labels and accessible names alike, has an English default. For each text, a value set on the component wins, then your app-wide text set, then the English default. A blank value counts as not set, except that an empty ConfirmDialog Yes or No text still hides that button. The library ships English only; you bring the translations.
 
 <CarbonAd />
 
 ## Set a text on one component
 
-Each built-in text is a component parameter. Visible texts end in `Text`, accessible names in `AriaLabel`, tooltips in `Title`, and formats in `TextFormat`.
+Each built-in text is a component parameter, mostly named by where it shows: visible texts end in `Text`, accessible names in `AriaLabel`, tooltips in `Title`, and formats in `TextFormat` or `AriaLabelFormat`. A few keep an older name, such as `…Placeholder`, `…ErrorMessage`, `…Label` and `ItemLabelFormat`; the table below lists every text.
 
 ```cshtml showLineNumbers
 <Alert Color="AlertColor.Warning" Dismissable="true" CloseButtonAriaLabel="Sluiten">
@@ -32,6 +32,7 @@ Each component page has a **Translations** section that lists its texts.
 1. Derive a class from `BlazorBootstrapTexts` and override the members you translate, for example from your own resources through `IStringLocalizer`. The members are named after the component and the parameter, such as `ModalCloseButtonAriaLabel`.
 2. Register it after `AddBlazorBootstrap()` with `AddBlazorBootstrapTexts<TTexts>()`.
 3. Components read the set when they render, so a culture change shows the next time a component renders. Blazor re-renders a component when its parent passes it changed parameters or when the component changes itself (for example after a click), so a component that takes only simple values, such as a standalone `Pagination` or `ThemeSwitcher`, can keep its old texts until then. A few texts are read once: ConfirmDialog reads its texts when it is shown, and PdfViewer hands its password prompts to its script when it first renders. After changing the set while the app runs, re-create the affected area with `@key` (for example `@key="textsVersion"`, a value you change together with the set) or reload the page.
+4. If you wrap a component and pass one of its texts through, pass `null` when your own parameter is not set, so the app-wide set still applies; passing the English default counts as setting the text on the component.
 
 ```cs showLineNumbers
 using BlazorBootstrap;
@@ -67,11 +68,12 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 
 ## All texts
 
-273 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
+275 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
 
 | Component | Parameter | App-wide member | English default |
 |:--|:--|:--|:--|
 | Alert | CloseButtonAriaLabel | `AlertCloseButtonAriaLabel` | Close |
+| AutoComplete | ClearButtonAriaLabel | `AutoCompleteClearButtonAriaLabel` | Clear |
 | AutoComplete | EmptyText | `AutoCompleteEmptyText` | No records found. |
 | AutoComplete | LoadingText | `AutoCompleteLoadingText` | Loading... |
 | Avatar | AwayText | `AvatarAwayText` | Away |
@@ -117,6 +119,7 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 | Grid | ColumnChooserNoMatchText | `GridColumnChooserNoMatchText` | No columns match |
 | Grid | ColumnChooserResetText | `GridColumnChooserResetText` | Reset to default |
 | Grid | ColumnChooserSearchPlaceholderText | `GridColumnChooserSearchPlaceholderText` | Search columns |
+| Grid | DetailViewToggleAriaLabel | `GridDetailViewToggleAriaLabel` | Row details |
 | Grid | EmptyText | `GridEmptyText` | No records to display |
 | Grid | EnumFilterSelectText | `GridEnumFilterSelectText` | Select |
 | Grid | ExportButtonText | `GridExportButtonText` | Export CSV |
