@@ -216,10 +216,20 @@ window.blazorBootstrap = {
                 confirmDialogEl.removeAttribute('data-bb-open');
             }
 
-            let bodyEl = document.getElementsByTagName('body');
-            if (bodyEl.length > 0)
-                bodyEl[0].style['overflow'] = 'auto';
-            window.blazorBootstrap.confirmDialog.pageOverflow = null;
+            // Put back the page's own overflow, unless another ConfirmDialog, Modal or Offcanvas still locks the page
+            // (that one restores it when it closes). With no saved value, the page was already locked before this dialog.
+            let modal = window.blazorBootstrap.modal;
+            modal.pruneOverlays();
+            let isPageStillLocked = modal.isConfirmDialogOpen() || modal.openOverlays.size > 0;
+            let pageOverflow = window.blazorBootstrap.confirmDialog.pageOverflow;
+            if (!isPageStillLocked && pageOverflow != null) {
+                if (pageOverflow)
+                    document.body.style.setProperty('overflow', pageOverflow);
+                else
+                    document.body.style.removeProperty('overflow');
+            }
+            if (!modal.isConfirmDialogOpen())
+                window.blazorBootstrap.confirmDialog.pageOverflow = null;
 
             // Finish releasing the page if a Modal or Offcanvas was removed while open behind this dialog
             // (the dialog's own backdrop kept the release waiting).
