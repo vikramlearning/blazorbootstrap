@@ -231,8 +231,10 @@ window.blazorBootstrap = {
                     document.body.style.removeProperty('overflow');
             }
             // A Modal or Offcanvas opened over this dialog saved the dialog's lock as the page's own overflow, so it
-            // would leave the page locked when it closes. Give it the page's own value instead.
+            // would leave the page locked when it closes. Give it the page's own value instead. With two or more opened
+            // over it, the last one saved the one below's lock, which must stay until that one closes too.
             if (isPageStillLocked && pageOverflow != null && !modal.isConfirmDialogOpen()
+                && [...modal.openOverlays].filter(modal.locksPage).length === 1
                 && document.body.getAttribute('data-bs-overflow') === 'hidden') {
                 if (pageOverflow)
                     document.body.setAttribute('data-bs-overflow', pageOverflow);
