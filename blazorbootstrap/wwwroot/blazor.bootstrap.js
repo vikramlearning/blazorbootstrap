@@ -1868,7 +1868,8 @@ window.blazorBootstrap = {
         },
         // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
         // state behind: 'modal-open', a backdrop and the scroll lock. Once nothing that locks the page is open or opening
-        // any more, put the page back as it was before the first of them opened, and remove the backdrops left behind.
+        // any more, put the page back as it was before the first overlay that locks it opened, and remove the backdrops
+        // left behind.
         releasePage: () => {
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
