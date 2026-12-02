@@ -218,13 +218,9 @@ window.blazorBootstrap = {
 
             // Put back the page's own overflow, unless another ConfirmDialog, Modal or Offcanvas still locks the page
             // (that one restores it when it closes). With no saved value, the page was already locked before this dialog.
-            // An Offcanvas that allows page scrolling (scroll option) does not lock the page. Bootstrap has no public getter
-            // for the option, so this reads its private _config (Bootstrap 5.x); if that changes, every Offcanvas counts as
-            // a lock again, which keeps the page locked until it closes rather than unlocking it too early.
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
-            let isPageStillLocked = modal.isConfirmDialogOpen()
-                || [...modal.openOverlays].some((el) => bootstrap?.Offcanvas?.getInstance(el)?._config?.scroll !== true);
+            let isPageStillLocked = modal.isConfirmDialogOpen() || [...modal.openOverlays].some(modal.locksPage);
             let pageOverflow = window.blazorBootstrap.confirmDialog.pageOverflow;
             if (!isPageStillLocked && pageOverflow != null) {
                 if (pageOverflow)
@@ -1838,6 +1834,10 @@ window.blazorBootstrap = {
             ['hidden.bs.modal', 'hidden.bs.offcanvas'].forEach((type) => document.addEventListener(type, onHidden));
         },
         isConfirmDialogOpen: () => document.querySelector('.modal-confirmation[data-bb-open]') != null,
+        // An Offcanvas that allows page scrolling (scroll option) does not lock the page. Bootstrap has no public getter
+        // for the option, so this reads its private _config (Bootstrap 5.x); if that changes, every Offcanvas counts as
+        // a lock again, which keeps the page locked until it closes rather than unlocking it too early.
+        locksPage: (el) => bootstrap?.Offcanvas?.getInstance(el)?._config?.scroll !== true,
         pruneOverlays: () => {
             let overlays = window.blazorBootstrap.modal.openOverlays;
             overlays.forEach((el) => {
@@ -1861,23 +1861,38 @@ window.blazorBootstrap = {
             };
         },
         // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
-        // state behind: 'modal-open', a backdrop and the scroll lock. Once nothing is open or opening any more, put the
-        // page back as it was before the first one opened.
+        // state behind: 'modal-open', a backdrop and the scroll lock. Once nothing that locks the page is open or opening
+        // any more, put the page back as it was before the first one opened.
         releasePage: () => {
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
-            if (modal.openOverlays.size > 0 || modal.pageSnapshot == null)
+            if (modal.pageSnapshot == null || [...modal.openOverlays].some(modal.locksPage))
                 return;
 
             // An open ConfirmDialog (not a Bootstrap modal) locks the page itself.
             if (window.blazorBootstrap.modal.isConfirmDialogOpen())
                 return;
 
+            // Only Offcanvases that allow page scrolling may still be open. They leave the page as it was, so release it
+            // now, but keep their backdrops and the snapshot (the page stays in that state) until they close too.
+            let openOffcanvases = [...modal.openOverlays];
             let snapshot = modal.pageSnapshot;
-            modal.pageSnapshot = null;
+            if (openOffcanvases.length === 0)
+                modal.pageSnapshot = null;
+
+            // An open Offcanvas's backdrop is Bootstrap's private _backdrop._element (Bootstrap 5.x); if one cannot be
+            // read, keep every Offcanvas backdrop until all of them have closed.
+            let liveBackdrops = openOffcanvases.map((el) => bootstrap?.Offcanvas?.getInstance(el)?._backdrop);
+            let removeOffcanvasBackdrops = liveBackdrops.every((backdrop) => backdrop != null);
+            let keptBackdrops = new Set(liveBackdrops.map((backdrop) => backdrop?._element).filter((el) => el != null));
 
             document.body.classList.remove('modal-open');
-            document.querySelectorAll('.modal-backdrop:not(.modal-backdrop-confirmation), .offcanvas-backdrop').forEach((el) => el.remove());
+            document.querySelectorAll('.modal-backdrop:not(.modal-backdrop-confirmation)').forEach((el) => el.remove());
+            if (removeOffcanvasBackdrops)
+                document.querySelectorAll('.offcanvas-backdrop').forEach((el) => {
+                    if (!keptBackdrops.has(el))
+                        el.remove();
+                });
             window.blazorBootstrap.confirmDialog.pageOverflow = null;
             snapshot.styles.forEach(([el, property, value]) => {
                 if (!el.isConnected)
