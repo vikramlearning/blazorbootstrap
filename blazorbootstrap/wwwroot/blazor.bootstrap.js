@@ -1887,7 +1887,8 @@ window.blazorBootstrap = {
             let keptBackdrops = new Set(liveBackdrops.map((backdrop) => backdrop?._element).filter((el) => el != null));
 
             document.body.classList.remove('modal-open');
-            document.querySelectorAll('.modal-backdrop:not(.modal-backdrop-confirmation)').forEach((el) => el.remove());
+            // ConfirmDialog and Preload render their own backdrops (Blazor owns those elements).
+            document.querySelectorAll('.modal-backdrop:not(.modal-backdrop-confirmation):not(.modal-backdrop-page-loading)').forEach((el) => el.remove());
             if (removeOffcanvasBackdrops)
                 document.querySelectorAll('.offcanvas-backdrop').forEach((el) => {
                     if (!keptBackdrops.has(el))
