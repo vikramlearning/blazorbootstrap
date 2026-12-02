@@ -218,9 +218,11 @@ window.blazorBootstrap = {
 
             // Put back the page's own overflow, unless another ConfirmDialog, Modal or Offcanvas still locks the page
             // (that one restores it when it closes). With no saved value, the page was already locked before this dialog.
+            // An Offcanvas that allows page scrolling (scroll option) does not lock the page.
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
-            let isPageStillLocked = modal.isConfirmDialogOpen() || modal.openOverlays.size > 0;
+            let isPageStillLocked = modal.isConfirmDialogOpen()
+                || [...modal.openOverlays].some((el) => bootstrap?.Offcanvas?.getInstance(el)?._config?.scroll !== true);
             let pageOverflow = window.blazorBootstrap.confirmDialog.pageOverflow;
             if (!isPageStillLocked && pageOverflow != null) {
                 if (pageOverflow)
