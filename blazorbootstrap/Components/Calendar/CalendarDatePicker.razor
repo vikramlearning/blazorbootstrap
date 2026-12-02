@@ -10,11 +10,11 @@
 
 <div @ref="@Element" id="@Id" class="@ClassNames" style="@StyleNames" @attributes="@AdditionalAttributes">
     <div class="d-flex align-items-center gap-1 mb-1">
-        <button type="button" class="btn btn-sm btn-outline-secondary border-0" aria-label="@PreviousText" title="@PreviousText" @onclick="() => MoveMonth(-1)">
+        <button type="button" class="btn btn-sm btn-outline-secondary border-0" aria-label="@previousText" title="@previousText" @onclick="() => MoveMonth(-1)">
             <Icon Name="IconName.ChevronLeft" Class="bb-calendar-direction-icon" />
         </button>
         <span class="small fw-semibold mx-auto" aria-live="polite">@displayDate.ToString("Y", EffectiveCulture)</span>
-        <button type="button" class="btn btn-sm btn-outline-secondary border-0" aria-label="@NextText" title="@NextText" @onclick="() => MoveMonth(1)">
+        <button type="button" class="btn btn-sm btn-outline-secondary border-0" aria-label="@nextText" title="@nextText" @onclick="() => MoveMonth(1)">
             <Icon Name="IconName.ChevronRight" Class="bb-calendar-direction-icon" />
         </button>
     </div>

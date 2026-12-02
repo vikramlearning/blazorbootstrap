@@ -20,6 +20,7 @@ The Blazor Bootstrap Tabs component switches between panes of content, with a fa
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
 | ChildContent | RenderFragment | null | ✔️ | Gets or sets the content to be rendered within the component. | 1.0.0 |
+| EmptyTitleText | string | `No Title` | | Gets or sets the text shown for a tab that has neither a title nor a title template. | 4.2.0 |
 | EnableFadeEffect | bool | false | | Gets or sets the tabs fade effect. | 1.0.0 |
 | NavStyle | `NavStyle` | `NavStyle.Tabs` | | Get or sets the nav style. | 1.0.0 |
 
@@ -749,3 +750,30 @@ In the following example, we are removing the inactive tab by name. The focus wi
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/tabs#remove-inactive-tab)
+
+### Translations
+
+Every built-in text of `Tabs` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Tabs EmptyTitleText="Zonder titel">
+    <Tab Title="Overzicht" Active="true">
+        <Content><p class="mt-3">Deze tab heeft een titel.</p></Content>
+    </Tab>
+    <Tab>
+        <Content><p class="mt-3">Deze tab heeft geen titel.</p></Content>
+    </Tab>
+</Tabs>
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string TabsEmptyTitleText => localizer["No Title"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/tabs#translations)

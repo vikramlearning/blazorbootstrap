@@ -36,6 +36,14 @@ public class PdfViewerJsInterop : JsInteropBase
         await SafeInvokeVoidAsync("initialize", objRef, elementId, scale, rotation, url, password);
     }
 
+    /// <summary>Loads the document, with the texts of the password prompts the script shows.</summary>
+    [AddedVersion("4.2.0")]
+    [Description("Loads the document, with the texts of the password prompts the script shows.")]
+    public async Task InitializeAsync(object objRef, string elementId, double scale, double rotation, string url, string password, string passwordPromptText, string incorrectPasswordPromptText)
+    {
+        await SafeInvokeVoidAsync("initialize", objRef, elementId, scale, rotation, url, password, passwordPromptText, incorrectPasswordPromptText);
+    }
+
     public async Task LastPageAsync(object objRef, string elementId)
     {
         await SafeInvokeVoidAsync("lastPage", objRef, elementId);

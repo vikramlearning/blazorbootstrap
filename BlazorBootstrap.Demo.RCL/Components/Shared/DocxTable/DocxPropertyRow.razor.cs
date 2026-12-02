@@ -5,7 +5,9 @@
 /// </summary>
 public partial class DocxPropertyRow<TItem> : BlazorBootstrapComponentBase
 {
-    private string DefaultValue => PropertyInfo.GetPropertyDefaultValue();
+    private string DefaultValue => DefaultValueOverrides is not null && DefaultValueOverrides.TryGetValue(PropertyInfo.Name, out var overrideValue)
+        ? overrideValue
+        : PropertyInfo.GetPropertyDefaultValue();
 
     private string ParameterTypeName => PropertyInfo.GetParameterTypeName();
 
@@ -20,6 +22,9 @@ public partial class DocxPropertyRow<TItem> : BlazorBootstrapComponentBase
 
     [Parameter]
     public IReadOnlyDictionary<string, string>? AddedVersionOverrides { get; set; }
+
+    [Parameter]
+    public IReadOnlyDictionary<string, string>? DefaultValueOverrides { get; set; }
 
     [Parameter]
     public Type? VersionContextType { get; set; }

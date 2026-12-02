@@ -1,0 +1,31 @@
+﻿<MindMap TItem="Topic"
+         Root="plan"
+         Children="topic => topic.Children"
+         Label="topic => topic.Name"
+         aria-label="Lanceringsplan"
+         SearchLabel="Zoek een onderwerp"
+         SearchPlaceholder="Zoek een onderwerp…"
+         SearchNoMatchesText="Geen resultaten"
+         SearchOneMatchText="1 resultaat"
+         SearchMatchesTextFormat="{0} resultaten"
+         PathLabel="Pad naar het gekozen onderwerp"
+         ZoomInText="Inzoomen"
+         ZoomOutText="Uitzoomen"
+         ZoomResetText="Zoom herstellen" />
+
+@code {
+    private readonly Topic plan = new("Lancering", new Topic("Ontwerp"), new Topic("Bouw"), new Topic("Inhoud"));
+
+    public sealed class Topic
+    {
+        public Topic(string name, params Topic[] children)
+        {
+            Name = name;
+            Children = children;
+        }
+
+        public IReadOnlyList<Topic> Children { get; }
+
+        public string Name { get; }
+    }
+}

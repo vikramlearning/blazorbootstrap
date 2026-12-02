@@ -41,6 +41,20 @@ public partial class Breadcrumb : BlazorBootstrapComponentBase
     private BreadcrumbService BreadcrumbService { get; set; } = default!;
 
     /// <summary>
+    /// Gets or sets the accessible name of the breadcrumb navigation landmark.
+    /// <para>
+    /// Default value is 'breadcrumb'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("breadcrumb")]
+    [Description("Gets or sets the accessible name of the breadcrumb navigation landmark.")]
+    [Parameter]
+    public string AriaLabel { get; set; } = "breadcrumb";
+
+    private string ariaLabel => GetText(nameof(AriaLabel), AriaLabel, t => t.BreadcrumbAriaLabel);
+
+    /// <summary>
     /// Gets or sets the items.
     /// </summary>
     /// <remarks>

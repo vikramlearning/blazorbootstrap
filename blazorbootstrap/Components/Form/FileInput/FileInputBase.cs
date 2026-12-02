@@ -26,17 +26,20 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     protected string GetFileValidationError(IBrowserFile file)
     {
         if (MaxFileSize.HasValue && file.Size > MaxFileSize.Value)
-            return FormatValidationMessage(MaxFileSizeErrorMessage,
+            return FormatValidationMessage(maxFileSizeErrorMessage,
                 (FileNameToken, file.Name),
                 (MaxFileSizeToken, MaxFileSize.Value.ToString()));
 
         if (NormalizedAllowedFileTypes.Count > 0 && !NormalizedAllowedFileTypes.Contains(NormalizeExtension(Path.GetExtension(file.Name))))
-            return FormatValidationMessage(InvalidFileTypeErrorMessage,
+            return FormatValidationMessage(invalidFileTypeErrorMessage,
                 (AllowedFileTypesToken, Accept),
                 (FileNameToken, file.Name));
 
         return string.Empty;
     }
+
+    private protected string GetRemoveFileAriaLabel(IBrowserFile file) =>
+        FormatText(nameof(RemoveFileAriaLabelFormat), RemoveFileAriaLabelFormat, t => t.FileInputRemoveFileAriaLabelFormat, file.Name);
 
     protected async Task OnInputFileChangedAsync(InputFileChangeEventArgs e)
     {
@@ -51,14 +54,14 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
             hasChanged = true;
 
             if (e.FileCount > 1)
-                validationErrors.Add(SingleFileErrorMessage);
+                validationErrors.Add(singleFileErrorMessage);
         }
 
         foreach (var selectedFile in selectedFiles)
         {
             if (MaxFileCount.HasValue && files.Count >= MaxFileCount.Value)
             {
-                validationErrors.Add(FormatValidationMessage(MaxFileCountErrorMessage,
+                validationErrors.Add(FormatValidationMessage(maxFileCountErrorMessage,
                     (FileNameToken, selectedFile.Name),
                     (MaxFileCountToken, MaxFileCount.Value.ToString())));
                 continue;
@@ -135,6 +138,8 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     [Parameter]
     public string AriaLabel { get; set; } = "Select files";
 
+    private protected string ariaLabel => GetText(nameof(AriaLabel), AriaLabel, t => t.FileInputAriaLabel);
+
     /// <summary>
     /// This event fires when the selected files change.
     /// </summary>
@@ -162,6 +167,8 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     [Parameter]
     public string InvalidFileTypeErrorMessage { get; set; } = DefaultInvalidFileTypeErrorMessage;
 
+    private string invalidFileTypeErrorMessage => GetText(nameof(InvalidFileTypeErrorMessage), InvalidFileTypeErrorMessage, t => t.FileInputInvalidFileTypeErrorMessage);
+
     /// <summary>
     /// Gets or sets the maximum number of selected files.
     /// </summary>
@@ -180,6 +187,8 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     [Description("Gets or sets the message template used when a file exceeds the configured file-count limit. Supports {FileName} and {MaxFileCount} tokens.")]
     [Parameter]
     public string MaxFileCountErrorMessage { get; set; } = DefaultMaxFileCountErrorMessage;
+
+    private string maxFileCountErrorMessage => GetText(nameof(MaxFileCountErrorMessage), MaxFileCountErrorMessage, t => t.FileInputMaxFileCountErrorMessage);
 
     /// <summary>
     /// Gets or sets the maximum allowed file size in bytes.
@@ -200,6 +209,8 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     [Parameter]
     public string MaxFileSizeErrorMessage { get; set; } = DefaultMaxFileSizeErrorMessage;
 
+    private string maxFileSizeErrorMessage => GetText(nameof(MaxFileSizeErrorMessage), MaxFileSizeErrorMessage, t => t.FileInputMaxFileSizeErrorMessage);
+
     /// <summary>
     /// Gets or sets whether multiple files can be selected.
     /// </summary>
@@ -210,11 +221,37 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     public bool Multiple { get; set; }
 
     /// <summary>
+    /// Gets or sets the accessible-name format of the button that removes a selected file. {0} is the file name (the validation messages use {FileName} instead).
+    /// <para>
+    /// Default value is 'Remove {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Remove {0}")]
+    [Description("Gets or sets the accessible-name format of the button that removes a selected file. {0} is the file name (the validation messages use {FileName} instead).")]
+    [Parameter]
+    public string RemoveFileAriaLabelFormat { get; set; } = "Remove {0}";
+
+    /// <summary>
     /// Gets the currently selected files.
     /// </summary>
     [AddedVersion("4.0.0")]
     [Description("Gets a read-only list of files currently accepted by the component.")]
     public IReadOnlyList<IBrowserFile> SelectedFiles => files.AsReadOnly();
+
+    /// <summary>
+    /// Gets or sets the accessible name of the list of selected files.
+    /// <para>
+    /// Default value is 'Selected files'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Selected files")]
+    [Description("Gets or sets the accessible name of the list of selected files.")]
+    [Parameter]
+    public string SelectedFilesAriaLabel { get; set; } = "Selected files";
+
+    private protected string selectedFilesAriaLabel => GetText(nameof(SelectedFilesAriaLabel), SelectedFilesAriaLabel, t => t.FileInputSelectedFilesAriaLabel);
 
     /// <summary>
     /// Gets or sets the single-file selection validation message template.
@@ -224,6 +261,8 @@ public abstract class FileInputBase : BlazorBootstrapComponentBase
     [Description("Gets or sets the message shown when users select multiple files while Multiple is false.")]
     [Parameter]
     public string SingleFileErrorMessage { get; set; } = DefaultSingleFileErrorMessage;
+
+    private string singleFileErrorMessage => GetText(nameof(SingleFileErrorMessage), SingleFileErrorMessage, t => t.FileInputSingleFileErrorMessage);
 
     #endregion
 }

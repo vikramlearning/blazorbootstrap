@@ -18,7 +18,7 @@ public partial class RichTextEditorToolbarButton : BlazorBootstrapComponentBase
 
     private IconName iconName => Item.ToIconName();
 
-    private string? label => Item.ToIconLabel();
+    private string? label => Parent?.GetToolbarButtonTitle(Item) ?? Item.ToIconLabel();
 
     /// <summary>
     /// Gets or sets a value indicating whether the button is disabled.

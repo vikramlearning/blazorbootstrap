@@ -197,3 +197,27 @@ With `AllowHalf`, users can select half values by clicking the left half of an i
 ```
 
 [See demo here](https://demos.blazorbootstrap.com/demos/form/rating-input#events-value-changed)
+
+### Translations
+
+Every built-in text of `RatingInput` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<RatingInput TValue="int" @bind-Value="score" aria-label="Productbeoordeling" ItemLabelFormat="{0} van {1}" />
+
+@code {
+    private int score = 3;
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string RatingInputItemLabelFormat => localizer["{0} of {1}"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/rating-input#translations)

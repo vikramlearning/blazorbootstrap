@@ -41,7 +41,7 @@
                     {
                         <h5 class="offcanvas-title" id="@offcanvasTitleId">@OffcanvasTitle</h5>
                     }
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@OffcanvasCloseButtonAriaLabel"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@offcanvasCloseButtonAriaLabel"></button>
                 </div>
                 <div class="offcanvas-body">
                     @if (BrandInCollapse)
@@ -76,7 +76,7 @@
                     data-bs-target="@($"#{togglerTargetId}")"
                     aria-controls="@togglerTargetId"
                     aria-expanded="false"
-                    aria-label="@TogglerAriaLabel">
+                    aria-label="@togglerAriaLabel">
                 <span class="@BootstrapClass.NavbarTogglerIcon"></span>
             </button>
         }

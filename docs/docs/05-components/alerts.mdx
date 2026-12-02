@@ -20,6 +20,7 @@ Give contextual feedback for typical user actions with Blazor Bootstrap alerts. 
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
 | ChildContent | `RenderFragment?` | ✔️ | Gets or sets the content to be rendered within the component. | 1.0.0 |
+| CloseButtonAriaLabel | string | `Close` | | Gets or sets the accessible name of the close button. | 4.2.0 |
 | Color | `AlertColor` | `AlertColor.None` | | Gets or sets the alert color. | 1.0.0 |
 | Dismissable | bool | false | | If true, shows an inline close button. | 1.0.0 |
 
@@ -129,3 +130,25 @@ It's possible to dismiss any alert inline. Here's how:
 :::caution NOTE
 When an alert is dismissed, the element is completely removed from the page structure. If a keyboard user dismisses the alert using the close button, their focus will suddenly be lost and, depending on the browser, reset to the start of the page/document. For this reason, we recommend subscribing to the `OnClosed` callback event and programmatically sets focus to the most appropriate location on the page.
 :::
+
+### Translations
+
+Every built-in text of `Alert` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Alert Color="AlertColor.Warning" Dismissable="true" CloseButtonAriaLabel="Sluiten">
+    <strong>Let op!</strong> Controleer de velden hieronder.
+</Alert>
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string AlertCloseButtonAriaLabel => localizer["Close"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/alerts#translations)

@@ -22,6 +22,7 @@ The Blazor Bootstrap Ribbon component is an Office-style command bar: tabs hold 
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
 | ChildContent | `RenderFragment` | null | ✔️ | Gets or sets the content to be rendered within the component. | 2.2.0 |
+| EmptyTitleText | string | `No Title` | | Gets or sets the text shown for a tab that has neither a title nor a title template. | 4.2.0 |
 | EnableFadeEffect | bool | false | | Gets or sets the tabs fade effect. | 2.2.0 |
 
 ## RibbonTab Parameters
@@ -242,3 +243,34 @@ In the following example, instead of icons like Bootstrap, Font Awesome, etc., w
 :::note NOTE
 All the PNG icons used on this page are from Flaticon with a premium license only.
 :::
+
+### Translations
+
+Every built-in text of `Ribbon` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Ribbon EmptyTitleText="Zonder titel">
+    <RibbonTab Title="Start" Active="true">
+        <Content>
+            <RibbonItemGroup Name="Nieuw">
+                <RibbonItem Name="NewEmail" IconName="IconName.EnvelopePlus" IconSize="IconSize.x3" IsFirstItem="true" IsLastItem="true">Nieuwe<br />e-mail</RibbonItem>
+            </RibbonItemGroup>
+        </Content>
+    </RibbonTab>
+    <RibbonTab>
+        <Content>Deze tab heeft geen titel.</Content>
+    </RibbonTab>
+</Ribbon>
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string RibbonEmptyTitleText => localizer["No Title"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/ribbon#translations)

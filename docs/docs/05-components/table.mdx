@@ -245,3 +245,32 @@ A table with a caption, a row header, and a right-aligned amount column. Cells c
 ```
 
 [See demo here](https://demos.blazorbootstrap.com/demos/table#nesting)
+
+### Translations
+
+Every built-in text of `Table` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Table TItem="Order" Data="orders" Caption="Bestellingen" EmptyText="Geen bestellingen">
+    <TableColumn TItem="Order" HeaderText="Bestelling" IsRowHeader="true">@context.Number</TableColumn>
+    <TableColumn TItem="Order" HeaderText="Klant">@context.Customer</TableColumn>
+</Table>
+
+@code {
+    private readonly List<Order> orders = new();
+
+    private record Order(string Number, string Customer);
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string TableEmptyText => localizer["No records to display"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/table#translations)

@@ -157,6 +157,8 @@ public partial class SortableList<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string EmptyText { get; set; } = "No records to display";
 
+    private string emptyText => GetText(nameof(EmptyText), EmptyText, t => t.SortableListEmptyText);
+
     /// <summary>
     /// Gets or sets the group name associated with the list.
     /// <para>

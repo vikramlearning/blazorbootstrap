@@ -27,7 +27,7 @@
 </Section>
 
 <Section Class="p-0" Size="HeadingSize.H3" Name="CarouselItem Parameters" PageUrl="@pageUrl" Link="carousel-item-parameters">
-    <DocxTable TItem="CarouselItem" DocType="DocType.Parameters" />
+    <DocxTable TItem="CarouselItem" DocType="DocType.Parameters" DefaultValueOverrides="@carouselItemDefaultValues" />
 </Section>
 
 @code {
@@ -38,4 +38,7 @@
     private const string metaTitle = $"Blazor {componentName} Component";
     private const string metaDescription = $"This documentation provides a comprehensive reference for the {componentName} component, guiding you through its configuration options.";
     private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_Carousel;
+
+    // An item without its own Interval uses the Carousel's; [DefaultValue(5000)] is the value without a Carousel.
+    private static readonly IReadOnlyDictionary<string, string> carouselItemDefaultValues = new Dictionary<string, string> { [nameof(CarouselItem.Interval)] = "The Carousel's Interval" };
 }

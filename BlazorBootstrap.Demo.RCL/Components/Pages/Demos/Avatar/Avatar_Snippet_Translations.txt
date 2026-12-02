@@ -1,0 +1,9 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string AvatarOnlineText => localizer["Online"];
+    public override string AvatarAwayText => localizer["Away"];
+    public override string AvatarBusyText => localizer["Busy"];
+    public override string AvatarOfflineText => localizer["Offline"];
+    public override string AvatarGroupOverflowTextFormat => localizer["{0} more"];
+}

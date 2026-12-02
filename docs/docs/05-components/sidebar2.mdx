@@ -29,6 +29,7 @@ Use the Blazor Bootstrap Sidebar2 component to display consistent, cross-browser
 | ImageSrc | `string?` | null | | Gets or sets the logo. | 2.1.0 |
 | ImageWidth | float | 0 | ✔️ | Gets or sets the sidebar logo width. You can change the unit by setting `WidthUnit`. | 3.4.0 |
 | Title | `string?` | null | ✔️ | Gets or sets the title. | 2.1.0 |
+| TogglerTitle | string | `Navigation menu` | | Gets or sets the title (tooltip and accessible name) of the toggle button shown on small screens. | 4.2.0 |
 | Width | float | 270 | | Gets or sets the sidebar width. | 3.0.0 |
 | WidthUnit | `Unit` | `Unit.Px` | | Gets or sets the sidebar width unit. | 3.0.0 |
 
@@ -481,3 +482,38 @@ Set the **Width** parameter to change the sidebar width. Default value is **270p
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/sidebar2#width)
+
+### Translations
+
+Every built-in text of `Sidebar2` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Sidebar2 Href="/" IconName="IconName.BootstrapFill" Title="Blazor Bootstrap" TogglerTitle="Navigatiemenu" DataProvider="DataProvider" />
+
+@code {
+    private IEnumerable<NavItem>? navItems;
+
+    private Task<Sidebar2DataProviderResult> DataProvider(Sidebar2DataProviderRequest request)
+    {
+        navItems ??= new List<NavItem>
+        {
+            new NavItem { Id = "1", Href = "/demos/getting-started", IconName = IconName.HouseDoorFill, Text = "Aan de slag" },
+            new NavItem { Id = "2", Href = "/demos/localization", IconName = IconName.Translate, Text = "Lokalisatie" }
+        };
+
+        return Task.FromResult(request.ApplyTo(navItems));
+    }
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string Sidebar2TogglerTitle => localizer["Navigation menu"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/sidebar2#translations)

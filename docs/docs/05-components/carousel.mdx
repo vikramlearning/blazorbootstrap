@@ -26,8 +26,11 @@ The Blazor Bootstrap `Carousel` component is a slideshow that cycles through ima
 | Autoplay | `CarouselAutoPlay` | `CarouselAutoPlay.None` | | Controls the autoplay behavior of the carousel. | 3.0.0 |
 | ChildContent | RenderFragment? | null | ✔️ | Gets or sets the content to be rendered within the component. | 3.0.0 |
 | Crossfade | bool | false | | Determines whether to use a crossfade effect when transitioning between slides. | 3.0.0 |
-| Interval | int? | 5000 milliseconds | | The amount of time to delay between automatically cycling an item. | 3.0.0 |
+| IndicatorAriaLabelFormat | string | `Slide {0}` | | Gets or sets the accessible-name format of an indicator button whose item has no Label. `{0}` is the 1-based slide number. | 4.2.0 |
+| Interval | int | 5000 milliseconds | | The amount of time to delay between automatically cycling an item. Items without their own `Interval` use this value. | 3.0.0 |
 | Keyboard | bool | true | | Whether the carousel should react to keyboard events. | 3.0.0 |
+| NextButtonText | string | `Next` | | Gets or sets the screen-reader text of the next control. | 4.2.0 |
+| PreviousButtonText | string | `Previous` | | Gets or sets the screen-reader text of the previous control. | 4.2.0 |
 | ShowIndicators | bool | false | | Indicates whether to show indicators (dots) below the carousel to navigate between slides. | 3.0.0 |
 | ShowPreviousNextControls | bool | true | | Specifies whether to display the previous and next controls (arrows) for navigating slides. | 3.0.0 |
 | Touch | bool | true | | Carousels support swiping left/right on touchscreen devices to move between slides. This can be disabled by setting the `Touch` parameter to `false`. | 3.0.0 |
@@ -38,7 +41,7 @@ The Blazor Bootstrap `Carousel` component is a slideshow that cycles through ima
 |:--|:--|:--|:--|:--|:--|
 | Active | bool | false | | Gets or sets the active state. | 3.0.0 |
 | ChildContent | RenderFragment | null | ✔️ | Gets or sets the content to be rendered within the component. | 3.0.0 |
-| Interval | int? | 5000 milliseconds | | The amount of time to delay between automatically cycling an item. | 3.0.0 |
+| Interval | int | The Carousel's `Interval` | | The amount of time to delay between automatically cycling an item. When not set, the Carousel's `Interval` applies. | 3.0.0 |
 | Label | string? | null | | Gets or sets the aria-label. | 3.0.0 |
 
 ## Methods
@@ -329,3 +332,35 @@ Blazor Bootstrap Carousel component exposes a two events for hooking into Carous
 ```
 
 [See the demo here.](https://demos.blazorbootstrap.com/demos/carousel#events)
+
+### Translations
+
+Every built-in text of `Carousel` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Carousel ShowIndicators="true" PreviousButtonText="Vorige" NextButtonText="Volgende" IndicatorAriaLabelFormat="Dia {0}">
+    <CarouselItem Active="true">
+        <Image Src="_content/BlazorBootstrap.Demo.RCL/images/carousel/slide-01.png" alt="Eerste dia" />
+    </CarouselItem>
+    <CarouselItem>
+        <Image Src="_content/BlazorBootstrap.Demo.RCL/images/carousel/slide-02.png" alt="Tweede dia" />
+    </CarouselItem>
+    <CarouselItem>
+        <Image Src="_content/BlazorBootstrap.Demo.RCL/images/carousel/slide-03.png" alt="Derde dia" />
+    </CarouselItem>
+</Carousel>
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string CarouselPreviousButtonText => localizer["Previous"];
+    public override string CarouselNextButtonText => localizer["Next"];
+    public override string CarouselIndicatorAriaLabelFormat => localizer["Slide {0}"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/carousel#translations)

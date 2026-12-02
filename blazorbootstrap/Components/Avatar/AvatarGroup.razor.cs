@@ -192,7 +192,7 @@ public partial class AvatarGroup : BlazorBootstrapComponentBase
 
     private string OverflowListId => $"{Id}-overflow";
 
-    private string OverflowText => string.Format(CultureInfo.CurrentCulture, OverflowTextFormat, HiddenCount);
+    private string OverflowText => FormatText(nameof(OverflowTextFormat), OverflowTextFormat, t => t.AvatarGroupOverflowTextFormat, HiddenCount);
 
     /// <summary>
     /// Gets or sets the format of the accessible text of the "+N" button. <c>{0}</c> is replaced with the number of hidden avatars.

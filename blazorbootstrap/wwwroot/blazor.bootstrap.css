@@ -201,6 +201,14 @@
     z-index: var(--bb-confirm-dialog-backdrop-z-index) !important;
 }
 
+/* modal - header close: a real button that looks like the icon it wraps. The outline uses the header text color,
+   which every header style keeps at least 4.5:1 against its background, so the focus indicator stays above 3:1. */
+.bb-modal-close:focus-visible {
+    border-radius: var(--bs-border-radius-sm);
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 /* offcanvas */
 .offcanvas-footer {
     display: flex;
@@ -1306,6 +1314,13 @@ table > tbody > tr > td:is(.freeze-column-right).freeze-column-active {
 
 .bb-detail-view-icon[aria-expanded="true"] svg {
     transform: rotate(-180deg);
+}
+
+/* the detail view toggle is a real button that looks like its icon; the outline uses the text color */
+.bb-detail-view-icon:focus-visible {
+    border-radius: var(--bs-border-radius-sm);
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 /* scrollbar */

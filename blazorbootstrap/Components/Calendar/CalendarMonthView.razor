@@ -37,7 +37,7 @@
         <div class="bb-calendar-month-header" role="row">
             @if (Owner.ShowWeekNumbers)
             {
-                <div class="bb-calendar-week-number small text-body-secondary text-truncate" role="columnheader">@Owner.WeekNumberText</div>
+                <div class="bb-calendar-week-number small text-body-secondary text-truncate" role="columnheader">@Owner.EffectiveWeekNumberText</div>
             }
             @foreach (var day in Owner.MonthWeeks[0].Days)
             {
@@ -91,7 +91,7 @@
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <span class="small fw-semibold flex-grow-1">@date.ToString("D", Owner.EffectiveCulture)</span>
                                 @* The browser script clicks this button on Escape, before a modal that holds the calendar sees the key. *@
-                                <button type="button" class="btn-close" aria-label="@Owner.CloseText" @onclick="CloseMoreListAndFocus"></button>
+                                <button type="button" class="btn-close" aria-label="@Owner.EffectiveCloseText" @onclick="CloseMoreListAndFocus"></button>
                             </div>
                             @foreach (var entry in CalendarLayout.GetEntriesOfDay(Owner.Entries, date))
                             {
@@ -159,7 +159,7 @@
         </div>
         @if (CalendarLayout.GetEntriesOfDay(Owner.Entries, ListDay).Count == 0)
         {
-            <div class="text-body-secondary small px-2 py-2">@Owner.EmptyText</div>
+            <div class="text-body-secondary small px-2 py-2">@Owner.EffectiveEmptyText</div>
         }
         else
         {

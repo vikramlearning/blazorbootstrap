@@ -1,0 +1,349 @@
+﻿---
+title: Blazor Bootstrap Localization
+description: Translate the built-in texts and accessible names of every Blazor Bootstrap component, on one component or for the whole app with an IStringLocalizer-backed text set.
+image: https://i.imgur.com/kKNgo2I.png
+
+sidebar_label: Localization
+sidebar_position: 9
+---
+
+import CarbonAd from '/carbon-ad.mdx'
+
+# Blazor Bootstrap Localization
+
+Every built-in text of the components, visible labels and accessible names alike, has an English default. For each text, a value set on the component wins, then your app-wide text set, then the English default. A blank value counts as not set, except that an empty ConfirmDialog Yes or No text still hides that button. The library ships English only; you bring the translations.
+
+<CarbonAd />
+
+## Set a text on one component
+
+Each built-in text is a component parameter, mostly named by where it shows: visible texts end in `Text`, accessible names in `AriaLabel`, tooltips in `Title`, and formats in `TextFormat` or `AriaLabelFormat`. A few keep an older name, such as `…Placeholder`, `…ErrorMessage`, `…Label` and `ItemLabelFormat`; the table below lists every text.
+
+```cshtml showLineNumbers
+<Alert Color="AlertColor.Warning" Dismissable="true" CloseButtonAriaLabel="Sluiten">
+    <strong>Let op!</strong> Controleer de velden hieronder.
+</Alert>
+```
+
+Each component page has a **Translations** section that lists its texts.
+
+## Set texts for the whole app
+
+1. Derive a class from `BlazorBootstrapTexts` and override the members you translate, for example from your own resources through `IStringLocalizer`. The members are named after the component and the parameter, such as `ModalCloseButtonAriaLabel`.
+2. Register it after `AddBlazorBootstrap()` with `AddBlazorBootstrapTexts<TTexts>()`.
+3. Components read the set when they render, so a culture change shows the next time a component renders. Blazor re-renders a component when its parent passes it changed parameters or when the component changes itself (for example after a click), so a component that takes only simple values, such as a standalone `Pagination` or `ThemeSwitcher`, can keep its old texts until then. A few texts are read once: ConfirmDialog reads its texts when it is shown, and PdfViewer hands its password prompts to its script when it first renders. After changing the set while the app runs, re-create the affected area with `@key` (for example `@key="textsVersion"`, a value you change together with the set) or reload the page.
+4. If you wrap a component and pass one of its texts through, pass `null` when your own parameter is not set, so the app-wide set still applies; passing the English default counts as setting the text on the component.
+
+```cs showLineNumbers
+using BlazorBootstrap;
+using Microsoft.Extensions.Localization;
+
+// Override only the texts you translate; every other text keeps its English default.
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    private readonly IStringLocalizer<SharedResources> localizer;
+
+    public AppBlazorBootstrapTexts(IStringLocalizer<SharedResources> localizer) => this.localizer = localizer;
+
+    public override string AlertCloseButtonAriaLabel => localizer["Close"];
+
+    public override string ModalCloseButtonAriaLabel => localizer["Close"];
+
+    public override string PaginationNavigationAriaLabel => localizer["Pagination"];
+
+    public override string GridEmptyText => localizer["No records to display"];
+
+    public override string GridPaginationItemsTextFormat => localizer["{0} - {1} of {2} items"];
+}
+```
+
+```cs showLineNumbers
+// Program.cs
+builder.Services.AddLocalization();
+builder.Services.AddBlazorBootstrap();
+builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/localization#try-the-app-wide-set)
+
+## All texts
+
+275 texts, with the component parameter that sets each one on an instance and the member that sets it app-wide.
+
+| Component | Parameter | App-wide member | English default |
+|:--|:--|:--|:--|
+| Alert | CloseButtonAriaLabel | `AlertCloseButtonAriaLabel` | Close |
+| AutoComplete | ClearButtonAriaLabel | `AutoCompleteClearButtonAriaLabel` | Clear |
+| AutoComplete | EmptyText | `AutoCompleteEmptyText` | No records found. |
+| AutoComplete | LoadingText | `AutoCompleteLoadingText` | Loading... |
+| Avatar | AwayText | `AvatarAwayText` | Away |
+| Avatar | BusyText | `AvatarBusyText` | Busy |
+| AvatarGroup | OverflowTextFormat | `AvatarGroupOverflowTextFormat` | &#123;0&#125; more |
+| Avatar | OfflineText | `AvatarOfflineText` | Offline |
+| Avatar | OnlineText | `AvatarOnlineText` | Online |
+| Breadcrumb | AriaLabel | `BreadcrumbAriaLabel` | breadcrumb |
+| Button | LoadingText | `ButtonLoadingText` | Loading... |
+| Calendar | AgendaText | `CalendarAgendaText` | Agenda |
+| Calendar | AllDayText | `CalendarAllDayText` | All day |
+| Calendar | CloseText | `CalendarCloseText` | Close |
+| Calendar | DayText | `CalendarDayText` | Day |
+| Calendar | EmptyText | `CalendarEmptyText` | No events |
+| Calendar | MonthText | `CalendarMonthText` | Month |
+| Calendar | MoreTextFormat | `CalendarMoreTextFormat` | +&#123;0&#125; more |
+| Calendar | NextText | `CalendarNextText` | Next |
+| Calendar | PreviousText | `CalendarPreviousText` | Previous |
+| Calendar | TodayText | `CalendarTodayText` | Today |
+| Calendar | ViewText | `CalendarViewText` | View |
+| Calendar | WeekNumberText | `CalendarWeekNumberText` | Wk |
+| Calendar | WeekText | `CalendarWeekText` | Week |
+| Calendar | WorkWeekText | `CalendarWorkWeekText` | Work week |
+| Carousel | IndicatorAriaLabelFormat | `CarouselIndicatorAriaLabelFormat` | Slide &#123;0&#125; |
+| Carousel | NextButtonText | `CarouselNextButtonText` | Next |
+| Carousel | PreviousButtonText | `CarouselPreviousButtonText` | Previous |
+| ConfirmDialog (ConfirmDialogOptions) | CloseButtonAriaLabel | `ConfirmDialogCloseButtonAriaLabel` | Close |
+| ConfirmDialog (ConfirmDialogOptions) | NoButtonText | `ConfirmDialogNoButtonText` | No |
+| ConfirmDialog (ConfirmDialogOptions) | YesButtonText | `ConfirmDialogYesButtonText` | Yes |
+| DragAndDropFileInput | DropAreaText | `DragAndDropFileInputDropAreaText` | Drop files here or tap to browse |
+| FileInput, DragAndDropFileInput | AriaLabel | `FileInputAriaLabel` | Select files |
+| FileInput, DragAndDropFileInput | InvalidFileTypeErrorMessage | `FileInputInvalidFileTypeErrorMessage` | &#123;FileName&#125;: the file extension is not allowed. |
+| FileInput, DragAndDropFileInput | MaxFileCountErrorMessage | `FileInputMaxFileCountErrorMessage` | &#123;FileName&#125;: the maximum number of files has been reached. |
+| FileInput, DragAndDropFileInput | MaxFileSizeErrorMessage | `FileInputMaxFileSizeErrorMessage` | &#123;FileName&#125;: the file exceeds the maximum allowed size. |
+| FileInput, DragAndDropFileInput | RemoveFileAriaLabelFormat | `FileInputRemoveFileAriaLabelFormat` | Remove &#123;0&#125; |
+| FileInput, DragAndDropFileInput | SelectedFilesAriaLabel | `FileInputSelectedFilesAriaLabel` | Selected files |
+| FileInput, DragAndDropFileInput | SingleFileErrorMessage | `FileInputSingleFileErrorMessage` | Only one file can be selected. |
+| Grid | ColumnChooserButtonText | `GridColumnChooserButtonText` | Columns |
+| Grid | ColumnChooserLastColumnText | `GridColumnChooserLastColumnText` | At least one column stays visible. |
+| Grid | ColumnChooserMoveDownText | `GridColumnChooserMoveDownText` | Move &#123;0&#125; down |
+| Grid | ColumnChooserMoveUpText | `GridColumnChooserMoveUpText` | Move &#123;0&#125; up |
+| Grid | ColumnChooserMovedText | `GridColumnChooserMovedText` | &#123;0&#125; moved to position &#123;1&#125; of &#123;2&#125;. |
+| Grid | ColumnChooserNoMatchText | `GridColumnChooserNoMatchText` | No columns match |
+| Grid | ColumnChooserResetText | `GridColumnChooserResetText` | Reset to default |
+| Grid | ColumnChooserSearchPlaceholderText | `GridColumnChooserSearchPlaceholderText` | Search columns |
+| Grid | DetailViewToggleAriaLabel | `GridDetailViewToggleAriaLabel` | Row details |
+| Grid | EmptyText | `GridEmptyText` | No records to display |
+| Grid | EnumFilterSelectText | `GridEnumFilterSelectText` | Select |
+| Grid | ExportButtonText | `GridExportButtonText` | Export CSV |
+| Grid | ExportErrorText | `GridExportErrorText` | The rows could not be exported. Try again. |
+| Grid | ExportNoDataText | `GridExportNoDataText` | There are no rows to export. |
+| Grid | FilterInputLabelText | `GridFilterInputLabelText` | Filter by &#123;0&#125; |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorClearText` | Clear |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorContainsText` | Contains |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorDoesNotContainText` | Does not contain |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorEndsWithText` | Ends with |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorEqualsText` | Equals |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorGreaterThanOrEqualsText` | Greater than or equals |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorGreaterThanText` | Greater than |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorLessThanOrEqualsText` | Less than or equals |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorLessThanText` | Less than |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorNotEqualsText` | Not equals |
+| Grid | (filter operator name; a FiltersTranslationProvider wins) | `GridFilterOperatorStartsWithText` | Starts with |
+| Grid | ItemsPerPageText | `GridItemsPerPageText` | Items per page |
+| Grid | PaginationItemsTextFormat | `GridPaginationItemsTextFormat` | &#123;0&#125; - &#123;1&#125; of &#123;2&#125; items |
+| Grid | SelectAllRowsText | `GridSelectAllRowsText` | Select all rows |
+| Grid | SelectRowText | `GridSelectRowText` | Select row |
+| Grid | UnnamedSortColumnText | `GridUnnamedSortColumnText` | Sort column &#123;0&#125; |
+| MindMap | PathLabel | `MindMapPathLabel` | Selected node path |
+| MindMap | SearchLabel | `MindMapSearchLabel` | Find a node |
+| MindMap | SearchMatchesTextFormat | `MindMapSearchMatchesTextFormat` | &#123;0&#125; matches |
+| MindMap | SearchNoMatchesText | `MindMapSearchNoMatchesText` | No matches |
+| MindMap | SearchOneMatchText | `MindMapSearchOneMatchText` | 1 match |
+| MindMap | SearchPlaceholder | `MindMapSearchPlaceholder` | Find a node… |
+| MindMap | ZoomInText | `MindMapZoomInText` | Zoom in |
+| MindMap | ZoomOutText | `MindMapZoomOutText` | Zoom out |
+| MindMap | ZoomResetText | `MindMapZoomResetText` | Reset zoom |
+| Modal | CloseButtonAriaLabel | `ModalCloseButtonAriaLabel` | Close |
+| ModalService (ModalOption) | FooterButtonText | `ModalOptionFooterButtonText` | OK |
+| Navbar | OffcanvasCloseButtonAriaLabel | `NavbarOffcanvasCloseButtonAriaLabel` | Close |
+| Navbar | TogglerAriaLabel | `NavbarTogglerAriaLabel` | Toggle navigation |
+| Offcanvas | CloseButtonAriaLabel | `OffcanvasCloseButtonAriaLabel` | Close |
+| Pagination | FirstLinkText | `PaginationFirstLinkText` | First |
+| Pagination | LastLinkText | `PaginationLastLinkText` | Last |
+| Pagination | NavigationAriaLabel | `PaginationNavigationAriaLabel` | Pagination links |
+| Pagination | NextLinkText | `PaginationNextLinkText` | Next |
+| Pagination | NextPagesLinkText | `PaginationNextPagesLinkText` | Next pages |
+| Pagination | PreviousLinkText | `PaginationPreviousLinkText` | Previous |
+| Pagination | PreviousPagesLinkText | `PaginationPreviousPagesLinkText` | Previous pages |
+| PdfViewer | DownloadText | `PdfViewerDownloadText` | Download |
+| PdfViewer | FirstPageText | `PdfViewerFirstPageText` | Go to First Page |
+| PdfViewer | IncorrectPasswordPromptText | `PdfViewerIncorrectPasswordPromptText` | Incorrect password. Please try again: |
+| PdfViewer | LastPageText | `PdfViewerLastPageText` | Go to Last Page |
+| PdfViewer | MoreActionsText | `PdfViewerMoreActionsText` | More actions |
+| PdfViewer | NextPageTitle | `PdfViewerNextPageTitle` | Next Page |
+| PdfViewer | PageCountTextFormat | `PdfViewerPageCountTextFormat` | of &#123;0&#125; |
+| PdfViewer | PageNumberPlaceholder | `PdfViewerPageNumberPlaceholder` | Enter page number |
+| PdfViewer | PasswordPromptText | `PdfViewerPasswordPromptText` | This PDF is password protected. Enter password: |
+| PdfViewer | PreviousPageTitle | `PdfViewerPreviousPageTitle` | Previous Page |
+| PdfViewer | ResetZoomText | `PdfViewerResetZoomText` | Reset Zoom |
+| PdfViewer | RotateClockwiseText | `PdfViewerRotateClockwiseText` | Rotate Clockwise |
+| PdfViewer | RotateCounterclockwiseText | `PdfViewerRotateCounterclockwiseText` | Rotate Counterclockwise |
+| PdfViewer | SwitchOrientationText | `PdfViewerSwitchOrientationText` | Switch Orientation |
+| PdfViewer | ZoomInTitle | `PdfViewerZoomInTitle` | Zoom In |
+| PdfViewer | ZoomOutTitle | `PdfViewerZoomOutTitle` | Zoom Out |
+| Preload | VisuallyHiddenText | `PreloadVisuallyHiddenText` | Loading... |
+| RatingInput | ItemLabelFormat | `RatingInputItemLabelFormat` | &#123;0&#125; of &#123;1&#125; |
+| Ribbon | EmptyTitleText | `RibbonEmptyTitleText` | No Title |
+| RichTextEditor | AddColumnLeftText | `RichTextEditorAddColumnLeftText` | Add column to the left |
+| RichTextEditor | AddColumnRightText | `RichTextEditorAddColumnRightText` | Add column to the right |
+| RichTextEditor | AddRowAboveText | `RichTextEditorAddRowAboveText` | Add row above |
+| RichTextEditor | AddRowBelowText | `RichTextEditorAddRowBelowText` | Add row below |
+| RichTextEditor | AlignCenterButtonTitle | `RichTextEditorAlignCenterButtonTitle` | Align center |
+| RichTextEditor | AlignJustifyButtonTitle | `RichTextEditorAlignJustifyButtonTitle` | Align justify |
+| RichTextEditor | AlignLeftButtonTitle | `RichTextEditorAlignLeftButtonTitle` | Align left |
+| RichTextEditor | AlignRightButtonTitle | `RichTextEditorAlignRightButtonTitle` | Align right |
+| RichTextEditor | AlignmentGroupAriaLabel | `RichTextEditorAlignmentGroupAriaLabel` | Alignment |
+| RichTextEditor | AlternativeTextInvalidText | `RichTextEditorAlternativeTextInvalidText` | Provide alternative text or mark this image as decorative. |
+| RichTextEditor | AlternativeTextLabelText | `RichTextEditorAlternativeTextLabelText` | Alternative text |
+| RichTextEditor | ApplyHighlightColorAriaLabel | `RichTextEditorApplyHighlightColorAriaLabel` | Apply highlight color |
+| RichTextEditor | ApplyHighlightColorTitle | `RichTextEditorApplyHighlightColorTitle` | Apply selected highlight color |
+| RichTextEditor | ApplyTextColorAriaLabel | `RichTextEditorApplyTextColorAriaLabel` | Apply text color |
+| RichTextEditor | ApplyTextColorTitle | `RichTextEditorApplyTextColorTitle` | Apply selected text color |
+| RichTextEditor | AriaLabel | `RichTextEditorAriaLabel` | Rich text editor |
+| RichTextEditor | AutomaticColorText | `RichTextEditorAutomaticColorText` | Automatic |
+| RichTextEditor | BlockQuoteText | `RichTextEditorBlockQuoteText` | Block quote |
+| RichTextEditor | BlockquoteButtonTitle | `RichTextEditorBlockquoteButtonTitle` | Blockquote |
+| RichTextEditor | BlocksGroupAriaLabel | `RichTextEditorBlocksGroupAriaLabel` | Blocks and view |
+| RichTextEditor | BlueColorText | `RichTextEditorBlueColorText` | Blue |
+| RichTextEditor | BoldButtonTitle | `RichTextEditorBoldButtonTitle` | Bold |
+| RichTextEditor | CancelButtonText | `RichTextEditorCancelButtonText` | Cancel |
+| RichTextEditor | CaptionLabelText | `RichTextEditorCaptionLabelText` | Caption (optional) |
+| RichTextEditor | CaptionText | `RichTextEditorCaptionText` | Caption |
+| RichTextEditor | CenteredText | `RichTextEditorCenteredText` | Centered |
+| RichTextEditor | CharacterCountTextFormat | `RichTextEditorCharacterCountTextFormat` | &#123;0&#125; characters |
+| RichTextEditor | ChooseHighlightColorText | `RichTextEditorChooseHighlightColorText` | Choose highlight color |
+| RichTextEditor | ChooseTextColorText | `RichTextEditorChooseTextColorText` | Choose text color |
+| RichTextEditor | ClearFormattingButtonTitle | `RichTextEditorClearFormattingButtonTitle` | Clear formatting |
+| RichTextEditor | CloseButtonAriaLabel | `RichTextEditorCloseButtonAriaLabel` | Close |
+| RichTextEditor | CodeBlockButtonTitle | `RichTextEditorCodeBlockButtonTitle` | Code block |
+| RichTextEditor | CodeBlockText | `RichTextEditorCodeBlockText` | Code block |
+| RichTextEditor | ColumnsLabelText | `RichTextEditorColumnsLabelText` | Columns |
+| RichTextEditor | DecorativeImageText | `RichTextEditorDecorativeImageText` | Decorative image |
+| RichTextEditor | DeleteColumnText | `RichTextEditorDeleteColumnText` | Delete column |
+| RichTextEditor | DeleteRowText | `RichTextEditorDeleteRowText` | Delete row |
+| RichTextEditor | DeleteTableText | `RichTextEditorDeleteTableText` | Delete table |
+| RichTextEditor | DisabledToolbarTooltipText | `RichTextEditorDisabledToolbarTooltipText` | Editing is disabled |
+| RichTextEditor | EditImageDialogTitle | `RichTextEditorEditImageDialogTitle` | Edit image |
+| RichTextEditor | EditLinkDialogTitle | `RichTextEditorEditLinkDialogTitle` | Edit link |
+| RichTextEditor | FigureOptionText | `RichTextEditorFigureOptionText` | Figure with optional caption |
+| RichTextEditor | FullscreenButtonTitle | `RichTextEditorFullscreenButtonTitle` | Fullscreen |
+| RichTextEditor | GreenColorText | `RichTextEditorGreenColorText` | Green |
+| RichTextEditor | Heading1Text | `RichTextEditorHeading1Text` | Heading 1 |
+| RichTextEditor | Heading2Text | `RichTextEditorHeading2Text` | Heading 2 |
+| RichTextEditor | Heading3Text | `RichTextEditorHeading3Text` | Heading 3 |
+| RichTextEditor | Heading4Text | `RichTextEditorHeading4Text` | Heading 4 |
+| RichTextEditor | Heading5Text | `RichTextEditorHeading5Text` | Heading 5 |
+| RichTextEditor | Heading6Text | `RichTextEditorHeading6Text` | Heading 6 |
+| RichTextEditor | HeightLabelText | `RichTextEditorHeightLabelText` | Height (px) |
+| RichTextEditor | HighlightColorGroupAriaLabel | `RichTextEditorHighlightColorGroupAriaLabel` | Highlight color |
+| RichTextEditor | HistoryGroupAriaLabel | `RichTextEditorHistoryGroupAriaLabel` | History |
+| RichTextEditor | ImageAlignmentLabelText | `RichTextEditorImageAlignmentLabelText` | Alignment |
+| RichTextEditor | ImageContentMismatchText | `RichTextEditorImageContentMismatchText` | The selected file content does not match its image type. |
+| RichTextEditor | ImageContentTypeInvalidText | `RichTextEditorImageContentTypeInvalidText` | The selected file does not have the expected image content type. |
+| RichTextEditor | ImageFileLabelText | `RichTextEditorImageFileLabelText` | Image file |
+| RichTextEditor | ImageInsertPositionLostText | `RichTextEditorImageInsertPositionLostText` | Close this dialog, place the cursor where the image belongs, then open Image again. |
+| RichTextEditor | ImagePreviewAltText | `RichTextEditorImagePreviewAltText` | Image preview |
+| RichTextEditor | ImageSettingsAriaLabel | `RichTextEditorImageSettingsAriaLabel` | Scrollable image settings |
+| RichTextEditor | ImageSizeInvalidText | `RichTextEditorImageSizeInvalidText` | Enter whole-number width and height values greater than zero. |
+| RichTextEditor | ImageTitleLabelText | `RichTextEditorImageTitleLabelText` | Image title (optional) |
+| RichTextEditor | ImageTooLargeText | `RichTextEditorImageTooLargeText` | The selected image exceeds the maximum allowed size. |
+| RichTextEditor | ImageTypeNotAllowedText | `RichTextEditorImageTypeNotAllowedText` | The selected image type is not allowed. |
+| RichTextEditor | ImageUploadFailedText | `RichTextEditorImageUploadFailedText` | The image could not be uploaded. |
+| RichTextEditor | ImageUploadHandlerMissingText | `RichTextEditorImageUploadHandlerMissingText` | An image upload handler is not configured. |
+| RichTextEditor | ImageUploadHelpTextFormat | `RichTextEditorImageUploadHelpTextFormat` | Selecting a file uploads it through the host application's configured handler. Allowed types: &#123;0&#125;. Maximum size: &#123;1&#125; MB. |
+| RichTextEditor | ImageUploadProgressAriaLabel | `RichTextEditorImageUploadProgressAriaLabel` | Image upload in progress |
+| RichTextEditor | ImageUploadUrlNotPermittedText | `RichTextEditorImageUploadUrlNotPermittedText` | The upload did not return a permitted HTTPS image URL. |
+| RichTextEditor | ImageUploadedStatusText | `RichTextEditorImageUploadedStatusText` | Image uploaded. Review its accessibility options, then insert it. |
+| RichTextEditor | ImageUrlHelpText | `RichTextEditorImageUrlHelpText` | Only HTTPS URLs are accepted. Extensionless URLs are verified by loading the image. |
+| RichTextEditor | ImageUrlInvalidText | `RichTextEditorImageUrlInvalidText` | Enter a valid permitted HTTPS image URL with an allowed extension. |
+| RichTextEditor | ImageUrlLabelText | `RichTextEditorImageUrlLabelText` | HTTPS image URL |
+| RichTextEditor | ImageUrlLoadFailedText | `RichTextEditorImageUrlLoadFailedText` | The image could not be loaded from this URL. |
+| RichTextEditor | ImageUrlNotPermittedText | `RichTextEditorImageUrlNotPermittedText` | This image URL is not permitted by the current security policy. |
+| RichTextEditor | ImageUrlTabText | `RichTextEditorImageUrlTabText` | Image URL |
+| RichTextEditor | IndentButtonTitle | `RichTextEditorIndentButtonTitle` | Indent |
+| RichTextEditor | InlineText | `RichTextEditorInlineText` | Inline |
+| RichTextEditor | InsertGroupAriaLabel | `RichTextEditorInsertGroupAriaLabel` | Insert content |
+| RichTextEditor | InsertHorizontalRuleButtonTitle | `RichTextEditorInsertHorizontalRuleButtonTitle` | Insert horizontal rule |
+| RichTextEditor | InsertImageButtonTitle | `RichTextEditorInsertImageButtonTitle` | Insert image |
+| RichTextEditor | InsertImageDialogTitle | `RichTextEditorInsertImageDialogTitle` | Insert image |
+| RichTextEditor | InsertImageSubmitText | `RichTextEditorInsertImageSubmitText` | Insert image |
+| RichTextEditor | InsertLinkButtonTitle | `RichTextEditorInsertLinkButtonTitle` | Insert link |
+| RichTextEditor | InsertLinkDialogTitle | `RichTextEditorInsertLinkDialogTitle` | Insert link |
+| RichTextEditor | InsertLinkSubmitText | `RichTextEditorInsertLinkSubmitText` | Insert link |
+| RichTextEditor | InsertTableButtonTitle | `RichTextEditorInsertTableButtonTitle` | Insert table |
+| RichTextEditor | InsertTableDialogTitle | `RichTextEditorInsertTableDialogTitle` | Insert table |
+| RichTextEditor | InsertTableSubmitText | `RichTextEditorInsertTableSubmitText` | Insert table |
+| RichTextEditor | InsertTableText | `RichTextEditorInsertTableText` | Insert table |
+| RichTextEditor | ItalicButtonTitle | `RichTextEditorItalicButtonTitle` | Italic |
+| RichTextEditor | JustifiedText | `RichTextEditorJustifiedText` | Justified |
+| RichTextEditor | LeftAlignedText | `RichTextEditorLeftAlignedText` | Left aligned |
+| RichTextEditor | LeftText | `RichTextEditorLeftText` | Left |
+| RichTextEditor | LinkTextInvalidText | `RichTextEditorLinkTextInvalidText` | Enter the text to display for this link. |
+| RichTextEditor | LinkTextLabelText | `RichTextEditorLinkTextLabelText` | Link text |
+| RichTextEditor | LinkTextRequiredText | `RichTextEditorLinkTextRequiredText` | Link text is required. |
+| RichTextEditor | LinkUrlInvalidText | `RichTextEditorLinkUrlInvalidText` | Enter a valid URL permitted by this editor. |
+| RichTextEditor | LinkUrlLabelText | `RichTextEditorLinkUrlLabelText` | URL |
+| RichTextEditor | LinkUrlNotAllowedText | `RichTextEditorLinkUrlNotAllowedText` | Enter a valid URL from an allowed domain. |
+| RichTextEditor | ListItemText | `RichTextEditorListItemText` | List item |
+| RichTextEditor | ListsGroupAriaLabel | `RichTextEditorListsGroupAriaLabel` | Lists and indentation |
+| RichTextEditor | LockAspectRatioText | `RichTextEditorLockAspectRatioText` | Lock aspect ratio |
+| RichTextEditor | MaxImageFileSizeInvalidText | `RichTextEditorMaxImageFileSizeInvalidText` | The maximum image size must be greater than zero. |
+| RichTextEditor | NoHighlightText | `RichTextEditorNoHighlightText` | No highlight |
+| RichTextEditor | OpenInNewTabText | `RichTextEditorOpenInNewTabText` | Open link in a new tab |
+| RichTextEditor | OrangeColorText | `RichTextEditorOrangeColorText` | Orange |
+| RichTextEditor | OrderedListButtonTitle | `RichTextEditorOrderedListButtonTitle` | Numbered list |
+| RichTextEditor | OutdentButtonTitle | `RichTextEditorOutdentButtonTitle` | Outdent |
+| RichTextEditor | ParagraphText | `RichTextEditorParagraphText` | Paragraph |
+| RichTextEditor | PinkColorText | `RichTextEditorPinkColorText` | Pink |
+| RichTextEditor | PreviewBeforeInsertText | `RichTextEditorPreviewBeforeInsertText` | Preview an image before inserting it. |
+| RichTextEditor | PreviewButtonText | `RichTextEditorPreviewButtonText` | Preview |
+| RichTextEditor | PrintButtonTitle | `RichTextEditorPrintButtonTitle` | Print |
+| RichTextEditor | RedColorText | `RichTextEditorRedColorText` | Red |
+| RichTextEditor | RedoButtonTitle | `RichTextEditorRedoButtonTitle` | Redo |
+| RichTextEditor | RenderAsLabelText | `RichTextEditorRenderAsLabelText` | Render as |
+| RichTextEditor | ResponsiveImageText | `RichTextEditorResponsiveImageText` | Responsive image |
+| RichTextEditor | RightAlignedText | `RichTextEditorRightAlignedText` | Right aligned |
+| RichTextEditor | RightText | `RichTextEditorRightText` | Right |
+| RichTextEditor | RowsAndColumnsText | `RichTextEditorRowsAndColumnsText` | Rows and columns… |
+| RichTextEditor | RowsLabelText | `RichTextEditorRowsLabelText` | Rows |
+| RichTextEditor | SaveImageSubmitText | `RichTextEditorSaveImageSubmitText` | Save image |
+| RichTextEditor | SaveLinkSubmitText | `RichTextEditorSaveLinkSubmitText` | Save link |
+| RichTextEditor | StandaloneImageOptionText | `RichTextEditorStandaloneImageOptionText` | Standalone image |
+| RichTextEditor | StrikethroughButtonTitle | `RichTextEditorStrikethroughButtonTitle` | Strikethrough |
+| RichTextEditor | SubscriptButtonTitle | `RichTextEditorSubscriptButtonTitle` | Subscript |
+| RichTextEditor | SuperscriptButtonTitle | `RichTextEditorSuperscriptButtonTitle` | Superscript |
+| RichTextEditor | TableActionsText | `RichTextEditorTableActionsText` | Table actions |
+| RichTextEditor | TableAppearanceText | `RichTextEditorTableAppearanceText` | Table appearance |
+| RichTextEditor | TableBodyCellTextFormat | `RichTextEditorTableBodyCellTextFormat` | Cell &#123;0&#125; |
+| RichTextEditor | TableCellText | `RichTextEditorTableCellText` | Table cell |
+| RichTextEditor | TableHeaderCellTextFormat | `RichTextEditorTableHeaderCellTextFormat` | Header &#123;0&#125; |
+| RichTextEditor | TableHeaderText | `RichTextEditorTableHeaderText` | Table header |
+| RichTextEditor | TableSizeInvalidText | `RichTextEditorTableSizeInvalidText` | Enter a whole number from 1 to 20. |
+| RichTextEditor | TableSizeTextFormat | `RichTextEditorTableSizeTextFormat` | &#123;0&#125; × &#123;1&#125; table |
+| RichTextEditor | TextColorGroupAriaLabel | `RichTextEditorTextColorGroupAriaLabel` | Text color |
+| RichTextEditor | TextEmphasisGroupAriaLabel | `RichTextEditorTextEmphasisGroupAriaLabel` | Text emphasis |
+| RichTextEditor | ToggleBordersText | `RichTextEditorToggleBordersText` | Toggle borders |
+| RichTextEditor | ToggleCompactSpacingText | `RichTextEditorToggleCompactSpacingText` | Toggle compact spacing |
+| RichTextEditor | ToggleHeaderRowText | `RichTextEditorToggleHeaderRowText` | Toggle header row |
+| RichTextEditor | ToggleHoverRowsText | `RichTextEditorToggleHoverRowsText` | Toggle hover rows |
+| RichTextEditor | ToggleStripedRowsText | `RichTextEditorToggleStripedRowsText` | Toggle striped rows |
+| RichTextEditor | ToolbarAriaLabel | `RichTextEditorToolbarAriaLabel` | Rich text formatting toolbar |
+| RichTextEditor | UnderlineButtonTitle | `RichTextEditorUnderlineButtonTitle` | Underline |
+| RichTextEditor | UndoButtonTitle | `RichTextEditorUndoButtonTitle` | Undo |
+| RichTextEditor | UnorderedListButtonTitle | `RichTextEditorUnorderedListButtonTitle` | Bulleted list |
+| RichTextEditor | UploadImageTabText | `RichTextEditorUploadImageTabText` | Upload image |
+| RichTextEditor | UploadedImageLoadFailedText | `RichTextEditorUploadedImageLoadFailedText` | The uploaded image could not be loaded. |
+| RichTextEditor | UploadingText | `RichTextEditorUploadingText` | Uploading |
+| RichTextEditor | WidthLabelText | `RichTextEditorWidthLabelText` | Width (px) |
+| RichTextEditor | WordCountTextFormat | `RichTextEditorWordCountTextFormat` | &#123;0&#125; words |
+| RichTextEditor | YellowColorText | `RichTextEditorYellowColorText` | Yellow |
+| Sidebar2 | TogglerTitle | `Sidebar2TogglerTitle` | Navigation menu |
+| Sidebar | TogglerTitle | `SidebarTogglerTitle` | Navigation menu |
+| SortableList | EmptyText | `SortableListEmptyText` | No records to display |
+| Spinner | VisuallyHiddenText | `SpinnerVisuallyHiddenText` | Loading... |
+| Table | EmptyText | `TableEmptyText` | No records to display |
+| Tabs | EmptyTitleText | `TabsEmptyTitleText` | No Title |
+| ThemeSwitcher | AutoText | `ThemeSwitcherAutoText` | Auto |
+| ThemeSwitcher | DarkText | `ThemeSwitcherDarkText` | Dark |
+| ThemeSwitcher | LightText | `ThemeSwitcherLightText` | Light |
+| ThemeSwitcher | ToggleAriaLabelFormat | `ThemeSwitcherToggleAriaLabelFormat` | Toggle theme (&#123;0&#125;) |
+| ThemeSwitcher | ToggleText | `ThemeSwitcherToggleText` | Toggle theme |
+| Toasts, Toast, SimpleToast | CloseButtonAriaLabel | `ToastCloseButtonAriaLabel` | Close |

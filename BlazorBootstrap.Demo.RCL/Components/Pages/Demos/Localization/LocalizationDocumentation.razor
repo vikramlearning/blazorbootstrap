@@ -1,0 +1,82 @@
+﻿@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<Callout Color="CalloutColor.Info">
+    Every component text has an English default. For each text, a value set on the component wins, then your app-wide set, then the English default.
+    A blank value counts as not set, except that an empty ConfirmDialog Yes or No text still hides that button. The library ships English only; you bring the translations.
+</Callout>
+
+<Section Size="HeadingSize.H2" Name="Set a text on one component" PageUrl="@pageUrl" Link="set-a-text-on-one-component">
+    <div class="mb-3">
+        Each built-in text is a parameter, mostly named by where it shows: visible texts end in <code>Text</code>, accessible names in <code>AriaLabel</code>, tooltips in <code>Title</code>, and formats in <code>TextFormat</code> or <code>AriaLabelFormat</code>. A few keep an older name, such as <code>…Placeholder</code>, <code>…ErrorMessage</code>, <code>…Label</code> and <code>ItemLabelFormat</code>; the table below lists every text.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Find the parameter on the component's page, in its <b>Translations</b> section or parameters table.</li>
+                <li>Set it on the component, for example <code>CloseButtonAriaLabel="Sluiten"</code>.</li>
+            </ol>
+        </div>
+        Screen readers announce the Dutch names below; the visible pagination texts change too.
+    </div>
+    <Demo Type="typeof(Localization_Demo_01_One_Component)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Set texts for the whole app" PageUrl="@pageUrl" Link="set-texts-for-the-whole-app">
+    <div class="mb-3">
+        Register one text set to translate every component at once, typically from your own resources through <code>IStringLocalizer</code>, so the texts follow the current culture.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Derive a class from <code>BlazorBootstrapTexts</code> and override the members you translate. The members are named after the component and the parameter, for example <code>ModalCloseButtonAriaLabel</code>.</li>
+                <li>Register it after <code>AddBlazorBootstrap()</code> with <code>AddBlazorBootstrapTexts&lt;TTexts&gt;()</code>.</li>
+                <li>
+                    Components read the set when they render, so a culture change shows the next time a component renders.
+                    Blazor re-renders a component when its parent passes it changed parameters or when the component changes itself (for example after a click), so a component that takes only simple values, such as a standalone <code>Pagination</code> or <code>ThemeSwitcher</code>, can keep its old texts until then.
+                    A few texts are read once: <code>ConfirmDialog</code> reads its texts when it is shown, and <code>PdfViewer</code> hands its password prompts to its script when it first renders.
+                    After changing the set while the app runs, re-create the affected area with <code>@@key</code> (for example <code>@@key="textsVersion"</code>, a value you change together with the set; the live sample below keys on its language switch) or reload the page.
+                </li>
+                <li>If you wrap a component and pass one of its texts through, pass <code>null</code> when your own parameter is not set, so the app-wide set still applies; passing the English default counts as setting the text on the component.</li>
+            </ol>
+        </div>
+    </div>
+    <Snippet FilePath="~\Components\Pages\Demos\Localization\Localization_Snippet_01_App_Texts.txt" LanguageCode="LanguageCode.CSharp" />
+    <Snippet FilePath="~\Components\Pages\Demos\Localization\Localization_Snippet_02_Register.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Try the app-wide set" PageUrl="@pageUrl" Link="try-the-app-wide-set">
+    <div class="mb-3">
+        These demos register a text set with Dutch translations for the components below.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Turn on <b>Show in Dutch</b>. It changes every demo page for you (not for other visitors) until you turn it off or reload the page.</li>
+                <li>Open the Grid filters and pager, the confirm dialog, the modal and a toast, or move through the page with a screen reader.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Localization_Demo_02_App_Wide_Texts)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="All texts" PageUrl="@pageUrl" Link="all-texts">
+    <div class="mb-3">Every built-in text, with the component parameter that sets it on one instance and the member that sets it app-wide.</div>
+    <LocalizationTextsTable />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_Localization;
+    private const string pageTitle = "Blazor Bootstrap Localization";
+    private const string pageDescription = "Translate the built-in texts and accessible names of every Blazor Bootstrap component, on one component or for the whole app with an IStringLocalizer-backed text set.";
+    private const string metaTitle = "Blazor Bootstrap localization";
+    private const string metaDescription = "Translate Blazor Bootstrap's built-in texts and accessible names per component or app-wide, with live examples and a list of every text and its default.";
+    private const string imageUrl = "https://i.imgur.com/kKNgo2I.png";
+}

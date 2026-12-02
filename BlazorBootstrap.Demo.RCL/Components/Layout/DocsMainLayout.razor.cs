@@ -7,6 +7,7 @@ public partial class DocsMainLayout : MainLayoutBase
         navItems ??= new List<NavItem>
         {
             new (){ Id = "1", Text = "Getting Started", Href = DemoRouteConstants.Docs_URL_GettingStarted, IconName = IconName.HouseDoorFill },
+            new (){ Id = "8", Text = "Localization", Href = DemoRouteConstants.Demos_URL_Localization, IconName = IconName.Translate },
 
             new (){ Id = "2", Text = "Layout", IconName = IconName.LayoutTextWindowReverse, IconColor = IconColor.Success },
             new (){ Id = "200", Text = "Blazor Bootstrap Layout", Href = DemoRouteConstants.Docs_URL_Layout, IconName = IconName.BrowserEdge, ParentId = "2" },

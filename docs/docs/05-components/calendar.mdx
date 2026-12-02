@@ -388,3 +388,47 @@ Override the `--bb-calendar-*` CSS properties on the calendar (or a parent) to c
 | `--bb-calendar-event-font-size` | Font size of the text in an event. |
 | `--bb-calendar-day-number-height` | Height of the row that holds the day number in a Month cell. |
 | `--bb-calendar-line-color` | Color of the grid lines. Follows `--bs-border-color` by default. |
+
+### Translations
+
+Every built-in text of `Calendar` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Calendar TItem="Appointment"
+          AriaLabel="Teamagenda"
+          TodayText="Vandaag"
+          PreviousText="Vorige"
+          NextText="Volgende"
+          ViewText="Weergave"
+          MonthText="Maand"
+          WeekText="Week"
+          WorkWeekText="Werkweek"
+          DayText="Dag"
+          AgendaText="Agenda"
+          AllDayText="Hele dag"
+          EmptyText="Geen afspraken"
+          MoreTextFormat="+{0} meer"
+          WeekNumberText="Wk"
+          CloseText="Sluiten" />
+
+@code {
+    private record Appointment(string Title, DateTime Start, DateTime End);
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string CalendarTodayText => localizer["Today"];
+    public override string CalendarMonthText => localizer["Month"];
+    public override string CalendarWeekText => localizer["Week"];
+    public override string CalendarAllDayText => localizer["All day"];
+    public override string CalendarEmptyText => localizer["No events"];
+    public override string CalendarMoreTextFormat => localizer["+{0} more"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/calendar#translations)

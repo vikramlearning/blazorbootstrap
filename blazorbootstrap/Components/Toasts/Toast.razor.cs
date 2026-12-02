@@ -154,6 +154,20 @@ public partial class Toast : BlazorBootstrapComponentBase
     public bool AutoHide { get; set; }
 
     /// <summary>
+    /// Gets or sets the accessible name of the close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Gets or sets the accessible name of the close button.")]
+    [Parameter]
+    public string CloseButtonAriaLabel { get; set; } = "Close";
+
+    private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.ToastCloseButtonAriaLabel);
+
+    /// <summary>
     /// Gets or sets the delay in milliseconds before hiding the toast.
     /// <para>
     /// Default value is 5000.

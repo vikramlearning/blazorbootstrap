@@ -1,7 +1,7 @@
 ﻿@namespace BlazorBootstrap
 @inherits BlazorBootstrapComponentBase
 
-<nav aria-label="Pagination links">
+<nav aria-label="@navigationAriaLabel">
     <ul id="@Id" class="@ClassNames" style="@StyleNames" @attributes="@AdditionalAttributes">
         <PaginationItem Disabled="ActivePageNumber == 1" Text="@firstLinkText" @onclick="() => SetPageNumberTo(firstPageNumber)" LinkIcon="@FirstLinkIcon" LinkText="@firstLinkText" AriaLabel="@firstLinkText"/>
         <PaginationItem Disabled="ActivePageNumber == 1" Text="@previousLinkText" @onclick="() => SetPageNumberTo(previousPageNumber)" LinkIcon="@PreviousLinkIcon" LinkText="@previousLinkText" AriaLabel="@previousLinkText"/>

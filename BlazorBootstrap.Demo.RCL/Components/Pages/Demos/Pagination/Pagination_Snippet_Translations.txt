@@ -1,0 +1,11 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string PaginationNavigationAriaLabel => localizer["Pagination links"];
+    public override string PaginationFirstLinkText => localizer["First"];
+    public override string PaginationPreviousLinkText => localizer["Previous"];
+    public override string PaginationNextLinkText => localizer["Next"];
+    public override string PaginationLastLinkText => localizer["Last"];
+    public override string PaginationPreviousPagesLinkText => localizer["Previous pages"];
+    public override string PaginationNextPagesLinkText => localizer["Next pages"];
+}

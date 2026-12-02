@@ -193,21 +193,60 @@ window.blazorBootstrap = {
     confirmDialog: {
         show: (elementId) => {
             let confirmDialogEl = document.getElementById(elementId);
-            if (confirmDialogEl != null)
+            if (confirmDialogEl != null) {
+                // Open from now on for the page release (modal.releasePage); the 'show' class follows after the delay.
+                confirmDialogEl.setAttribute('data-bb-open', '');
                 setTimeout(() => confirmDialogEl.classList.add('show'), 90); // added delay for server
+            }
 
             let bodyEl = document.getElementsByTagName('body');
-            if (bodyEl.length > 0)
+            if (bodyEl.length > 0) {
+                // The page's own overflow, so a Modal or Offcanvas opened over this dialog restores it, not this lock.
+                let overflow = bodyEl[0].style['overflow'];
+                if (overflow !== 'hidden')
+                    window.blazorBootstrap.confirmDialog.pageOverflow = overflow;
                 bodyEl[0].style['overflow'] = 'hidden';
+            }
         },
+        pageOverflow: null,
         hide: (elementId) => {
             let confirmDialogEl = document.getElementById(elementId);
-            if (confirmDialogEl != null)
+            if (confirmDialogEl != null) {
                 confirmDialogEl.classList.remove('show');
+                confirmDialogEl.removeAttribute('data-bb-open');
+            }
 
-            let bodyEl = document.getElementsByTagName('body');
-            if (bodyEl.length > 0)
-                bodyEl[0].style['overflow'] = 'auto';
+            // Put back the page's own overflow, unless another ConfirmDialog, Modal or Offcanvas still locks the page
+            // (that one restores it when it closes). With no saved value, the page was already locked before this dialog.
+            let modal = window.blazorBootstrap.modal;
+            modal.pruneOverlays();
+            // Include one the listeners never saw open (opened by code that stopped its 'show' event).
+            modal.trackOpenOverlays(null);
+            let isPageStillLocked = modal.isConfirmDialogOpen() || [...modal.openOverlays].some(modal.locksPage);
+            let pageOverflow = window.blazorBootstrap.confirmDialog.pageOverflow;
+            if (!isPageStillLocked && pageOverflow != null) {
+                if (pageOverflow)
+                    document.body.style.setProperty('overflow', pageOverflow);
+                else
+                    document.body.style.removeProperty('overflow');
+            }
+            // A Modal or Offcanvas opened over this dialog saved the dialog's lock as the page's own overflow, so it
+            // would leave the page locked when it closes. Give it the page's own value instead. With two or more opened
+            // over it, the last one saved the one below's lock, which must stay until that one closes too.
+            if (isPageStillLocked && pageOverflow != null && !modal.isConfirmDialogOpen()
+                && [...modal.openOverlays].filter(modal.locksPage).length === 1
+                && document.body.getAttribute('data-bs-overflow') === 'hidden') {
+                if (pageOverflow)
+                    document.body.setAttribute('data-bs-overflow', pageOverflow);
+                else
+                    document.body.removeAttribute('data-bs-overflow');
+            }
+            if (!modal.isConfirmDialogOpen())
+                window.blazorBootstrap.confirmDialog.pageOverflow = null;
+
+            // Finish releasing the page if a Modal or Offcanvas was removed while open behind this dialog
+            // (the dialog's own backdrop kept the release waiting).
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
         }
     },
     calendar: {
@@ -992,22 +1031,57 @@ window.blazorBootstrap = {
             if (carouselEl != null)
                 bootstrap?.Carousel?.getOrCreateInstance(carouselEl)?.cycle();
         },
+        // Element and .NET event listeners by carousel id. Blazor removes the elements before dispose runs on the server,
+        // so dispose cannot look them up.
+        instances: {},
         dispose: (elementId) => {
-            let carouselEl = document.getElementById(elementId);
-            if (carouselEl != null)
-                bootstrap?.Carousel?.getOrCreateInstance(carouselEl)?.dispose();
+            let state = window.blazorBootstrap.carousel.instances[elementId];
+            delete window.blazorBootstrap.carousel.instances[elementId];
+
+            let carouselEl = state?.element ?? document.getElementById(elementId);
+            if (carouselEl == null)
+                return;
+
+            // The component's .NET reference is gone, so no event may call it any more (a slide can still finish below).
+            state?.listeners.forEach(([type, handler]) => carouselEl.removeEventListener(type, handler));
+
+            let instance = bootstrap?.Carousel?.getInstance(carouselEl);
+            if (instance == null)
+                return;
+
+            // Stop autoplay; Bootstrap's dispose does not clear the autoplay timer.
+            instance.pause();
+
+            // Bootstrap finishes a slide in a queued callback that reads the instance; disposing first makes it throw.
+            // A sliding carousel marks the incoming item with 'carousel-item-next' or 'carousel-item-prev'.
+            if (carouselEl.querySelector('.carousel-item-next, .carousel-item-prev') != null) {
+                let done = false;
+                let finish = () => {
+                    if (done)
+                        return;
+                    done = true;
+                    carouselEl.removeEventListener('slid.bs.carousel', finish);
+                    instance.pause();
+                    instance.dispose();
+                };
+                carouselEl.addEventListener('slid.bs.carousel', finish);
+                setTimeout(finish, 1000); // safety net if no event arrives
+                return;
+            }
+
+            instance.dispose();
         },
         initialize: (elementId, options, dotNetHelper) => {
             let carouselEl = document.getElementById(elementId);
             if (carouselEl == null)
                 return;
 
-            carouselEl.addEventListener('slid.bs.carousel', function (e) {
-                dotNetHelper.invokeMethodAsync('bsSlid', e);
-            });
-            carouselEl.addEventListener('slide.bs.carousel', function (e) {
-                dotNetHelper.invokeMethodAsync('bslide', e);
-            });
+            let listeners = [
+                ['slid.bs.carousel', (e) => dotNetHelper.invokeMethodAsync('bsSlid', e)],
+                ['slide.bs.carousel', (e) => dotNetHelper.invokeMethodAsync('bslide', e)]
+            ];
+            listeners.forEach(([type, handler]) => carouselEl.addEventListener(type, handler));
+            window.blazorBootstrap.carousel.instances[elementId] = { element: carouselEl, listeners };
 
             bootstrap?.Carousel?.getOrCreateInstance(carouselEl, options);
         },
@@ -1698,6 +1772,8 @@ window.blazorBootstrap = {
                 dotNetHelper.invokeMethodAsync('bsHidePreventedModal');
             });
 
+            window.blazorBootstrap.modal.trackOverlays();
+
             let options = { backdrop: useStaticBackdrop ? 'static' : true, keyboard: closeOnEscape };
             bootstrap?.Modal?.getOrCreateInstance(modalEl, options);
         },
@@ -1713,8 +1789,158 @@ window.blazorBootstrap = {
         },
         dispose: (elementId) => {
             let modalEl = document.getElementById(elementId);
-            if (modalEl != null)
+            if (modalEl != null) {
                 bootstrap?.Modal?.getOrCreateInstance(modalEl)?.dispose();
+                // This can run before Blazor removes the element (on WebAssembly, and on the server when this call
+                // arrives before the render batch), so stop counting it as open now.
+                window.blazorBootstrap.modal.openOverlays.delete(modalEl);
+            }
+
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
+        },
+        // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events); the page styles
+        // from before the first of them that locks the page opened; and whether any was shown since the page was last
+        // fully released (so a backdrop may be left to remove).
+        openOverlays: new Set(),
+        latestShow: new WeakMap(),
+        pageSnapshot: null,
+        hasShownOverlays: false,
+        isTrackingOverlays: false,
+        trackOverlays: () => {
+            let modal = window.blazorBootstrap.modal;
+            if (modal.isTrackingOverlays)
+                return;
+            modal.isTrackingOverlays = true;
+
+            let onShow = (event) => {
+                if (event.defaultPrevented)
+                    return;
+                modal.pruneOverlays();
+                // Do not snapshot a page locked by an overlay opened without these listeners.
+                modal.trackOpenOverlays(event.target);
+                // Snapshot the page when the first overlay that locks it opens (an Offcanvas that allows page scrolling
+                // leaves it as it is, so the snapshot stays current while only those are open).
+                let isPageLocked = [...modal.openOverlays].some(modal.locksPage);
+                // A snapshot left from an overlay removed while nobody released the page: apply it before taking a new one.
+                if (!isPageLocked && modal.pageSnapshot != null)
+                    modal.releasePage();
+                if (!isPageLocked && modal.pageSnapshot == null && modal.locksPage(event.target))
+                    modal.pageSnapshot = modal.takePageSnapshot();
+                modal.hasShownOverlays = true;
+                modal.openOverlays.add(event.target);
+                modal.latestShow.set(event.target, event);
+
+                // A listener that runs after this one can still cancel the show; Bootstrap has decided once show() returns.
+                queueMicrotask(() => {
+                    if (!event.defaultPrevented || modal.latestShow.get(event.target) !== event)
+                        return;
+                    modal.openOverlays.delete(event.target);
+                    modal.releasePage();
+                });
+            };
+            let onHidden = (event) => {
+                modal.openOverlays.delete(event.target);
+                // Bootstrap has just restored the page to how it was when this one opened; if an earlier one was removed
+                // while open, that was still locked, so finish the release now.
+                modal.releasePage();
+            };
+            ['show.bs.modal', 'show.bs.offcanvas'].forEach((type) => document.addEventListener(type, onShow));
+            ['hidden.bs.modal', 'hidden.bs.offcanvas'].forEach((type) => document.addEventListener(type, onHidden));
+        },
+        // Track Modals and Offcanvases that are open, opening or closing although these listeners never saw them open (opened
+        // before tracking started, or by code that stopped the 'show' event), so a release does not strip them. One with no
+        // Bootstrap instance (disposed, and Blazor has yet to remove it) does not count. Bootstrap's private _isShown and
+        // _isTransitioning (Bootstrap 5.x) also catch one still fading in; if they cannot be read, its classes are used.
+        trackOpenOverlays: (exceptEl) => {
+            let modal = window.blazorBootstrap.modal;
+            document.querySelectorAll('.modal, .offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl').forEach((el) => {
+                if (el === exceptEl || el.classList.contains('modal-confirmation') || modal.openOverlays.has(el))
+                    return;
+                let instance = bootstrap?.Modal?.getInstance(el) ?? bootstrap?.Offcanvas?.getInstance(el);
+                if (instance == null)
+                    return;
+                let isOpen = instance._isShown === true || instance._isTransitioning === true
+                    || el.classList.contains('show') || el.classList.contains('showing') || el.classList.contains('hiding');
+                if (isOpen)
+                    modal.openOverlays.add(el);
+            });
+        },
+        isConfirmDialogOpen: () => document.querySelector('.modal-confirmation[data-bb-open]') != null,
+        // An Offcanvas that allows page scrolling (scroll option) does not lock the page. Bootstrap has no public getter
+        // for the option, so this reads its private _config (Bootstrap 5.x); if that changes, every Offcanvas counts as
+        // a lock again, which keeps the page locked until it closes rather than unlocking it too early.
+        locksPage: (el) => bootstrap?.Offcanvas?.getInstance(el)?._config?.scroll !== true,
+        pruneOverlays: () => {
+            let overlays = window.blazorBootstrap.modal.openOverlays;
+            overlays.forEach((el) => {
+                if (!el.isConnected)
+                    overlays.delete(el);
+            });
+        },
+        takePageSnapshot: () => {
+            let fixed = [...document.querySelectorAll('.fixed-top, .fixed-bottom, .is-fixed')].map((el) => [el, 'padding-right', el.style.getPropertyValue('padding-right')]);
+            let sticky = [...document.querySelectorAll('.sticky-top')].map((el) => [el, 'margin-right', el.style.getPropertyValue('margin-right')]);
+            let overflow = document.body.style.getPropertyValue('overflow');
+            if (window.blazorBootstrap.modal.isConfirmDialogOpen() && window.blazorBootstrap.confirmDialog.pageOverflow != null)
+                overflow = window.blazorBootstrap.confirmDialog.pageOverflow;
+            return {
+                styles: [
+                    [document.body, 'overflow', overflow],
+                    [document.body, 'padding-right', document.body.style.getPropertyValue('padding-right')],
+                    ...fixed,
+                    ...sticky
+                ]
+            };
+        },
+        // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
+        // state behind: 'modal-open', a backdrop and the scroll lock. Once nothing that locks the page is open or opening
+        // any more, put the page back as it was before the first overlay that locks it opened, and remove the backdrops
+        // left behind.
+        releasePage: () => {
+            let modal = window.blazorBootstrap.modal;
+            modal.pruneOverlays();
+            if (!modal.hasShownOverlays)
+                return;
+            modal.trackOpenOverlays(null);
+            if ([...modal.openOverlays].some(modal.locksPage))
+                return;
+
+            // An open ConfirmDialog (not a Bootstrap modal) locks the page itself.
+            if (window.blazorBootstrap.modal.isConfirmDialogOpen())
+                return;
+
+            // Only Offcanvases that allow page scrolling may still be open. They leave the page as it was, so release it
+            // now, but keep their backdrops until they close too.
+            let openOffcanvases = [...modal.openOverlays];
+            let snapshot = modal.pageSnapshot;
+            modal.pageSnapshot = null;
+            if (openOffcanvases.length === 0)
+                modal.hasShownOverlays = false;
+
+            // An open Offcanvas's backdrop is Bootstrap's private _backdrop._element (Bootstrap 5.x); if one cannot be
+            // read, keep every Offcanvas backdrop until all of them have closed.
+            let liveBackdrops = openOffcanvases.map((el) => bootstrap?.Offcanvas?.getInstance(el)?._backdrop);
+            let removeOffcanvasBackdrops = liveBackdrops.every((backdrop) => backdrop != null);
+            let keptBackdrops = new Set(liveBackdrops.map((backdrop) => backdrop?._element).filter((el) => el != null));
+
+            document.body.classList.remove('modal-open');
+            // ConfirmDialog and Preload render their own backdrops (Blazor owns those elements).
+            document.querySelectorAll('.modal-backdrop:not(.modal-backdrop-confirmation):not(.modal-backdrop-page-loading)').forEach((el) => el.remove());
+            if (removeOffcanvasBackdrops)
+                document.querySelectorAll('.offcanvas-backdrop').forEach((el) => {
+                    if (!keptBackdrops.has(el))
+                        el.remove();
+                });
+            window.blazorBootstrap.confirmDialog.pageOverflow = null;
+            snapshot?.styles.forEach(([el, property, value]) => {
+                if (!el.isConnected)
+                    return;
+                if (value)
+                    el.style.setProperty(property, value);
+                else
+                    el.style.removeProperty(property);
+                el.removeAttribute(`data-bs-${property}`);
+            });
         }
     },
     navbar: {
@@ -1745,6 +1971,10 @@ window.blazorBootstrap = {
                 instance.dispose(); // an offcanvas also removes its backdrop
                 if (isOffcanvas && wasShown)
                     window.blazorBootstrap.navbar.resetScrollbar();
+                if (isOffcanvas) {
+                    window.blazorBootstrap.modal.openOverlays.delete(menuEl);
+                    setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
+                }
             };
 
             // Bootstrap finishes a transition in a queued callback that reads the instance; disposing first makes that callback throw.
@@ -2003,6 +2233,8 @@ window.blazorBootstrap = {
             if (offcanvasEl == null)
                 return;
 
+            window.blazorBootstrap.modal.trackOverlays();
+
             offcanvasEl.addEventListener('show.bs.offcanvas', function () {
                 dotNetHelper.invokeMethodAsync('bsShowOffcanvas');
             });
@@ -2031,8 +2263,13 @@ window.blazorBootstrap = {
         },
         dispose: (elementId) => {
             let offcanvasEl = document.getElementById(elementId);
-            if (offcanvasEl != null)
+            if (offcanvasEl != null) {
                 bootstrap?.Offcanvas?.getOrCreateInstance(offcanvasEl)?.dispose();
+                // Not open any more, even while Blazor has yet to remove the element (see modal.dispose).
+                window.blazorBootstrap.modal.openOverlays.delete(offcanvasEl);
+            }
+
+            setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
         }
     },
     popover: {
@@ -2965,28 +3202,78 @@ window.blazorBootstrap = {
         }
     },
     tooltip: {
+        // Bootstrap copies the title into 'aria-label' once, when it creates a tooltip on an element that has neither
+        // a non-empty 'aria-label' nor text. Record that derived name so it can follow later title changes; a name
+        // the author set is never recorded, so it is left alone.
+        getOrCreate: (elementRef) => {
+            const hadName = !!elementRef.getAttribute('aria-label');
+            const tooltip = bootstrap?.Tooltip?.getOrCreateInstance(elementRef);
+            const name = elementRef.getAttribute('aria-label');
+            if (!hadName && name)
+                elementRef.setAttribute('data-bb-tooltip-name', name);
+            return tooltip;
+        },
         initialize: (elementRef) => {
             if (elementRef != null)
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef);
+                window.blazorBootstrap.tooltip.getOrCreate(elementRef);
         },
         show: (elementRef) => {
             if (elementRef != null)
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.show();
+                window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.show();
+        },
+        // Keeps the stored title and a name derived from it in step with the title; a blank title removes both.
+        // A name is tracked by its value, so an author 'aria-label' added later with exactly the derived text is
+        // treated as derived; any other value is left alone.
+        syncName: (elementRef, title) => {
+            if (elementRef == null)
+                return;
+
+            const hasTitle = typeof title === 'string' && !!title.trim();
+
+            // Bootstrap's dispose writes 'data-bs-original-title' back into 'title', so it must not keep an old title.
+            if (hasTitle)
+                elementRef.setAttribute('data-bs-original-title', title);
+            else
+                elementRef.removeAttribute('data-bs-original-title');
+
+            const derivedName = elementRef.getAttribute('data-bb-tooltip-name');
+            if (derivedName === null) {
+                // Derive the name the way Bootstrap would (no name and no text), also while no tooltip exists,
+                // for example on a disabled button.
+                if (hasTitle && !elementRef.getAttribute('aria-label') && !elementRef.textContent.trim()) {
+                    elementRef.setAttribute('aria-label', title);
+                    elementRef.setAttribute('data-bb-tooltip-name', title);
+                }
+                return;
+            }
+
+            // The author (or another script) replaced the derived name: it is no longer ours to change.
+            if (elementRef.getAttribute('aria-label') !== derivedName) {
+                elementRef.removeAttribute('data-bb-tooltip-name');
+                return;
+            }
+
+            if (hasTitle) {
+                elementRef.setAttribute('aria-label', title);
+                elementRef.setAttribute('data-bb-tooltip-name', title);
+            } else {
+                elementRef.removeAttribute('aria-label');
+                elementRef.removeAttribute('data-bb-tooltip-name');
+            }
         },
         update: (elementRef, title) => {
             if (elementRef != null) {
-                // Bootstrap keeps the old 'data-bs-original-title' when the new title is empty
-                if (title)
-                    elementRef.setAttribute('data-bs-original-title', title);
-                else if (title !== undefined)
-                    elementRef.removeAttribute('data-bs-original-title');
+                window.blazorBootstrap.tooltip.getOrCreate(elementRef)?.update();
 
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.update();
+                // Sets the stored title (Bootstrap reads it when the tooltip shows) and keeps a derived name in step.
+                if (title !== undefined)
+                    window.blazorBootstrap.tooltip.syncName(elementRef, title);
             }
         },
         dispose: (elementRef) => {
+            // Dispose only an existing tooltip: creating one here would derive a name and restore an old title.
             if (elementRef != null)
-                bootstrap?.Tooltip?.getOrCreateInstance(elementRef)?.dispose();
+                bootstrap?.Tooltip?.getInstance(elementRef)?.dispose();
         }
     },
     treeview: {
@@ -3043,3 +3330,6 @@ document.addEventListener('dragstart', (event) => {
     if (event.dataTransfer && event.target instanceof Element && event.target.closest('.bb-grid-column-chooser-list'))
         event.dataTransfer.setData('text/plain', '');
 });
+
+// Track open Modals and Offcanvases from the start (see modal.releasePage).
+window.blazorBootstrap.modal.trackOverlays();

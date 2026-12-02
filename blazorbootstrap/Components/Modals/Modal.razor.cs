@@ -10,7 +10,7 @@ public partial class Modal : BlazorBootstrapComponentBase
 
     private string footerButtonCSSClass = string.Empty;
 
-    private string footerButtonText = string.Empty;
+    private string? footerButtonText;
 
     private bool isVisible;
 
@@ -133,7 +133,7 @@ public partial class Modal : BlazorBootstrapComponentBase
         {
             footerButtonColor = modalOption.FooterButtonColor;
             footerButtonCSSClass = modalOption.FooterButtonCSSClass;
-            footerButtonText = modalOption.FooterButtonText;
+            footerButtonText = modalOption.ExplicitFooterButtonText;
             FooterCssClass = "border-top-0";
         }
 
@@ -191,6 +191,20 @@ public partial class Modal : BlazorBootstrapComponentBase
     [Description("Gets or sets the body template.")]
     [Parameter]
     public RenderFragment? BodyTemplate { get; set; }
+
+    /// <summary>
+    /// Gets or sets the accessible name of the header close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Gets or sets the accessible name of the header close button.")]
+    [Parameter]
+    public string CloseButtonAriaLabel { get; set; } = "Close";
+
+    private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.ModalCloseButtonAriaLabel);
 
     /// <summary>
     /// Gets or sets the close icon color.

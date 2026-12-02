@@ -323,6 +323,24 @@
     <Demo Type="typeof(Calendar_Demo_16_Changing_Settings_At_Runtime)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Calendar</b> has an English default. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the toolbar texts: <code>TodayText</code>, <code>PreviousText</code>, <code>NextText</code>, <code>ViewText</code> and the view names.</li>
+                <li>Set <code>AllDayText</code>, <code>EmptyText</code>, <code>MoreTextFormat</code> (<code>{0}</code> is the hidden count), <code>WeekNumberText</code> and <code>CloseText</code>.</li>
+                <li>Dates and times follow the <code>Culture</code> parameter.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Calendar_Demo_18_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Calendar\Calendar_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Calendar;
     private const string pageTitle = "Blazor Calendar";

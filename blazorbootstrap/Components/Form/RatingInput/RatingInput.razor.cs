@@ -105,7 +105,7 @@ public partial class RatingInput<TValue> : BlazorBootstrapComponentBase
             (GetItemStateClass(itemValue, isHalfItem), true));
 
     private string GetItemLabel(decimal value) =>
-        string.Format(CultureInfo.CurrentCulture, ItemLabelFormat, NormalizeDecimal(value), MaxValue);
+        FormatText(nameof(ItemLabelFormat), ItemLabelFormat, t => t.RatingInputItemLabelFormat, NormalizeDecimal(value), MaxValue);
 
     private string GetItemStateClass(decimal itemValue, bool isHalfItem)
     {

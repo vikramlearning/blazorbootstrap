@@ -1,0 +1,7 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string CarouselPreviousButtonText => localizer["Previous"];
+    public override string CarouselNextButtonText => localizer["Next"];
+    public override string CarouselIndicatorAriaLabelFormat => localizer["Slide {0}"];
+}

@@ -1,0 +1,6 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string ModalCloseButtonAriaLabel => localizer["Close"];
+    public override string ModalOptionFooterButtonText => localizer["OK"];
+}

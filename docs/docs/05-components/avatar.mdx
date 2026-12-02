@@ -227,3 +227,31 @@ The overlap mirrors automatically in right-to-left layouts.
     <Avatar Name="Kwame Mensah" Status="AvatarStatus.Busy" />
 </Tooltip>
 ```
+
+### Translations
+
+Every built-in text of `Avatar` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<AvatarGroup Max="2" OverflowTextFormat="nog {0}" aria-label="Projectteam">
+    <Avatar Name="Anna de Vries" Status="AvatarStatus.Away" AwayText="Afwezig" />
+    <Avatar Name="Bram Jansen" Status="AvatarStatus.Busy" BusyText="Bezet" />
+    <Avatar Name="Chantal Bakker" Status="AvatarStatus.Offline" OfflineText="Niet verbonden" />
+</AvatarGroup>
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string AvatarOnlineText => localizer["Online"];
+    public override string AvatarAwayText => localizer["Away"];
+    public override string AvatarBusyText => localizer["Busy"];
+    public override string AvatarOfflineText => localizer["Offline"];
+    public override string AvatarGroupOverflowTextFormat => localizer["{0} more"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/avatar#translations)

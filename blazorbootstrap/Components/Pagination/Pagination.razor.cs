@@ -120,7 +120,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public IconName FirstLinkIcon { get; set; } = IconName.None;
 
-    private string firstLinkText => string.IsNullOrWhiteSpace(FirstLinkText) ? "First" : FirstLinkText;
+    private string firstLinkText => GetText(nameof(FirstLinkText), FirstLinkText, t => t.PaginationFirstLinkText);
 
     /// <summary>
     /// Gets or sets the first link text. If 'FirstLinkIcon' is specified, the icon is shown instead and 'FirstLinkText' is used as the link's accessible name (aria-label).
@@ -148,7 +148,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public IconName LastLinkIcon { get; set; } = IconName.None;
 
-    private string lastLinkText => string.IsNullOrWhiteSpace(LastLinkText) ? "Last" : LastLinkText;
+    private string lastLinkText => GetText(nameof(LastLinkText), LastLinkText, t => t.PaginationLastLinkText);
 
     /// <summary>
     /// Gets or sets the last link text. If 'LastLinkIcon' is specified, the icon is shown instead and 'LastLinkText' is used as the link's accessible name (aria-label).
@@ -165,6 +165,20 @@ public partial class Pagination : BlazorBootstrapComponentBase
     private int lastPageNumber => TotalPages == 0 ? 1 : TotalPages;
 
     /// <summary>
+    /// Gets or sets the accessible name of the pagination navigation landmark. Give each pagination on a page its own name.
+    /// <para>
+    /// Default value is 'Pagination links'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Pagination links")]
+    [Description("Gets or sets the accessible name of the pagination navigation landmark. Give each pagination on a page its own name.")]
+    [Parameter]
+    public string NavigationAriaLabel { get; set; } = "Pagination links";
+
+    private string navigationAriaLabel => GetText(nameof(NavigationAriaLabel), NavigationAriaLabel, t => t.PaginationNavigationAriaLabel);
+
+    /// <summary>
     /// Gets or sets the next link icon.
     /// </summary>
     /// <para>
@@ -176,7 +190,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public IconName NextLinkIcon { get; set; } = IconName.None;
 
-    private string nextLinkText => string.IsNullOrWhiteSpace(NextLinkText) ? "Next" : NextLinkText;
+    private string nextLinkText => GetText(nameof(NextLinkText), NextLinkText, t => t.PaginationNextLinkText);
 
     /// <summary>
     /// Gets or sets the next link text. If 'NextLinkIcon' is specified, the icon is shown instead and 'NextLinkText' is used as the link's accessible name (aria-label).
@@ -192,7 +206,19 @@ public partial class Pagination : BlazorBootstrapComponentBase
 
     private int nextPageNumber => GetNextPageNumber();
 
-    private string nextPagesLinkText => "Next pages";
+    /// <summary>
+    /// Gets or sets the accessible name of the link to the next set of pages.
+    /// <para>
+    /// Default value is 'Next pages'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Next pages")]
+    [Description("Gets or sets the accessible name of the link to the next set of pages.")]
+    [Parameter]
+    public string NextPagesLinkText { get; set; } = "Next pages";
+
+    private string nextPagesLinkText => GetText(nameof(NextPagesLinkText), NextPagesLinkText, t => t.PaginationNextPagesLinkText);
 
     /// <summary>
     /// This event fires immediately when the page number is changed.
@@ -218,7 +244,7 @@ public partial class Pagination : BlazorBootstrapComponentBase
     [Parameter]
     public IconName PreviousLinkIcon { get; set; } = IconName.None;
 
-    private string previousLinkText => string.IsNullOrWhiteSpace(PreviousLinkText) ? "Previous" : PreviousLinkText;
+    private string previousLinkText => GetText(nameof(PreviousLinkText), PreviousLinkText, t => t.PaginationPreviousLinkText);
 
     /// <summary>
     /// Gets or sets the previous link text. If 'PreviousLinkIcon' is specified, the icon is shown instead and 'PreviousLinkText' is used as the link's accessible name (aria-label).
@@ -234,7 +260,19 @@ public partial class Pagination : BlazorBootstrapComponentBase
 
     private int previousPageNumber => GetPreviousPageNumber();
 
-    private string previousPagesLinkText => "Previous pages";
+    /// <summary>
+    /// Gets or sets the accessible name of the link to the previous set of pages.
+    /// <para>
+    /// Default value is 'Previous pages'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Previous pages")]
+    [Description("Gets or sets the accessible name of the link to the previous set of pages.")]
+    [Parameter]
+    public string PreviousPagesLinkText { get; set; } = "Previous pages";
+
+    private string previousPagesLinkText => GetText(nameof(PreviousPagesLinkText), PreviousPagesLinkText, t => t.PaginationPreviousPagesLinkText);
 
     /// <summary>
     /// Gets or sets the pagination size.

@@ -48,5 +48,19 @@ public partial class DragAndDropFileInput : FileInputBase
             (BackgroundColor.ToBackgroundClass(), BackgroundColor != BackgroundColor.None),
             ("bb-drag-and-drop-file-input--dragging", dragDepth > 0));
 
+    /// <summary>
+    /// Gets or sets the visible text of the drop area.
+    /// <para>
+    /// Default value is 'Drop files here or tap to browse'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Drop files here or tap to browse")]
+    [Description("Gets or sets the visible text of the drop area.")]
+    [Parameter]
+    public string DropAreaText { get; set; } = "Drop files here or tap to browse";
+
+    private string dropAreaText => GetText(nameof(DropAreaText), DropAreaText, t => t.DragAndDropFileInputDropAreaText);
+
     #endregion
 }

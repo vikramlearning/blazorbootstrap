@@ -117,6 +117,24 @@
     <Demo Type="typeof(RichTextEditor_Demo_06_Events)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>RichTextEditor</b> has an English default. The example below sets the texts in <b>Dutch</b>; screen readers announce the Dutch names.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the texts you translate; the editor has a parameter for every toolbar name, dialog label, message and footer text.</li>
+                <li>Formats such as <code>WordCountTextFormat</code> take <code>{0}</code> for the count.</li>
+                <li>See the full list, with each English default, on the Localization page.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(RichTextEditor_Demo_08_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Form\RichTextEditor\RichTextEditor_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_RichTextEditor;
 }

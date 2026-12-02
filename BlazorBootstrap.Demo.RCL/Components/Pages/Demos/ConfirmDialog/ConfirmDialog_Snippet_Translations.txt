@@ -1,0 +1,7 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string ConfirmDialogCloseButtonAriaLabel => localizer["Close"];
+    public override string ConfirmDialogYesButtonText => localizer["Yes"];
+    public override string ConfirmDialogNoButtonText => localizer["No"];
+}

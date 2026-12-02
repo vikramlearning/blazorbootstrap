@@ -1,0 +1,6 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string NavbarTogglerAriaLabel => localizer["Toggle navigation"];
+    public override string NavbarOffcanvasCloseButtonAriaLabel => localizer["Close"];
+}

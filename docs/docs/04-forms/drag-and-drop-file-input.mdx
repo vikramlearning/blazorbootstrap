@@ -22,6 +22,7 @@ The Blazor Bootstrap `DragAndDropFileInput` component displays a file drop area.
 | AllowedFileTypes | IEnumerable&lt;string&gt; | null | Allowed file extensions. Values can use `.pdf` or `pdf` and match case-insensitively. An empty collection allows every extension. | 4.0.0 |
 | AriaLabel | string | Select files | Accessible label for the drop area and native file picker. | 4.0.0 |
 | BackgroundColor | BackgroundColor | BackgroundColor.None | Bootstrap contextual background color for the drop area. | 4.0.0 |
+| DropAreaText | string | `Drop files here or tap to browse` | Gets or sets the visible text of the drop area. | 4.2.0 |
 | HintText | string | null | Help text displayed in the drop area. | 4.0.0 |
 | InvalidFileTypeErrorMessage | string | `{FileName}: the file extension is not allowed.` | Invalid-extension message template. Supports `{FileName}` and `{AllowedFileTypes}`. | 4.0.0 |
 | MaxFileCount | int | null | Maximum number of selected files. | 4.0.0 |
@@ -29,6 +30,8 @@ The Blazor Bootstrap `DragAndDropFileInput` component displays a file drop area.
 | MaxFileSize | long | null | Maximum file size in bytes. | 4.0.0 |
 | MaxFileSizeErrorMessage | string | `{FileName}: the file exceeds the maximum allowed size.` | Maximum-size message template. Supports `{FileName}` and `{MaxFileSize}`. | 4.0.0 |
 | Multiple | bool | false | Allows multiple files to be selected. | 4.0.0 |
+| RemoveFileAriaLabelFormat | string | `Remove {0}` | Gets or sets the accessible-name format of the button that removes a selected file. `{0}` is the file name (the validation messages use `{FileName}` instead). | 4.2.0 |
+| SelectedFilesAriaLabel | string | `Selected files` | Gets or sets the accessible name of the list of selected files. | 4.2.0 |
 | SingleFileErrorMessage | string | Only one file can be selected. | Single-file selection message template; no dynamic token applies. | 4.0.0 |
 
 ## Events
@@ -97,3 +100,32 @@ Use `BackgroundColor` to match the drop area to the surrounding Bootstrap interf
 
 
 The native file input is visually hidden within the drop area but remains the selection control. It is therefore operable through touch, pointer, and keyboard activation. DragAndDropFileInput announces validation errors through an alert region, and each selected file has an accessible, keyboard-operable remove button.
+
+### Translations
+
+Every built-in text of `DragAndDropFileInput` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<DragAndDropFileInput Multiple="true" MaxFileCount="2"
+                      AriaLabel="Bestanden kiezen"
+                      DropAreaText="Zet bestanden hier neer of tik om te bladeren"
+                      SelectedFilesAriaLabel="Gekozen bestanden"
+                      RemoveFileAriaLabelFormat="{0} verwijderen"
+                      MaxFileCountErrorMessage="{FileName}: het maximumaantal bestanden is bereikt." />
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string DragAndDropFileInputDropAreaText => localizer["Drop files here or tap to browse"];
+    public override string FileInputAriaLabel => localizer["Select files"];
+    public override string FileInputSelectedFilesAriaLabel => localizer["Selected files"];
+    public override string FileInputRemoveFileAriaLabelFormat => localizer["Remove {0}"];
+    public override string FileInputMaxFileCountErrorMessage => localizer["{FileName}: the maximum number of files has been reached."];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/drag-and-drop-file-input#translations)

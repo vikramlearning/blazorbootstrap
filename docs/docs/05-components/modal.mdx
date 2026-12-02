@@ -21,6 +21,7 @@ Use the Blazor Bootstrap `Modal` component to add dialogs for lightboxes, notifi
 |:--|:--|:--|:--|:--|:--|
 | BodyCssClass | string | null | | Gets or sets the body CSS class. | 1.0.0 |
 | BodyTemplate | RenderFragment | null | | Gets or sets the body template. | 1.0.0 |
+| CloseButtonAriaLabel | string | `Close` | | Gets or sets the accessible name of the header close button. | 4.2.0 |
 | CloseIconColor | `IconColor` | `IconColor.None` | | Gets or sets the close icon color. | 1.0.0 |
 | CloseOnEscape | bool | true | | Indicates whether the modal closes when escape key is pressed. | 1.0.0 |
 | DialogCssClass | string | null | | Gets or sets the modal dialog (div.modal-dialog) CSS class. | 1.0.0 |
@@ -533,3 +534,32 @@ BlazorBootstrap's modal class exposes a few events for hooking into modal functi
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/modals#events)
+
+### Translations
+
+Every built-in text of `Modal` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Button Color="ButtonColor.Primary" @onclick="() => modal.ShowAsync()">Toon venster</Button>
+
+<Modal @ref="modal" Title="Bewerken" CloseButtonAriaLabel="Sluiten" CloseIconColor="IconColor.Danger">
+    <BodyTemplate>Druk op Tab om de sluitknop te bereiken.</BodyTemplate>
+</Modal>
+
+@code {
+    private Modal modal = default!;
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string ModalCloseButtonAriaLabel => localizer["Close"];
+    public override string ModalOptionFooterButtonText => localizer["OK"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/modals#translations)
