@@ -1803,13 +1803,8 @@ window.blazorBootstrap = {
                 if (event.defaultPrevented)
                     return;
                 modal.pruneOverlays();
-                // An overlay opened by other means without these listeners: track it, and do not snapshot a locked page.
-                // A disposed one (no Bootstrap instance) that Blazor has yet to remove does not count.
-                document.querySelectorAll('.modal.show, .offcanvas.show, .offcanvas.showing, .offcanvas.hiding').forEach((el) => {
-                    let hasInstance = bootstrap?.Modal?.getInstance(el) != null || bootstrap?.Offcanvas?.getInstance(el) != null;
-                    if (el !== event.target && hasInstance && !el.classList.contains('modal-confirmation'))
-                        modal.openOverlays.add(el);
-                });
+                // Do not snapshot a page locked by an overlay opened without these listeners.
+                modal.trackOpenOverlays(event.target);
                 // Snapshot the page when the first overlay that locks it opens (an Offcanvas that allows page scrolling
                 // leaves it as it is, so the snapshot stays current while only those are open).
                 let isPageLocked = [...modal.openOverlays].some(modal.locksPage);
@@ -1838,6 +1833,24 @@ window.blazorBootstrap = {
             };
             ['show.bs.modal', 'show.bs.offcanvas'].forEach((type) => document.addEventListener(type, onShow));
             ['hidden.bs.modal', 'hidden.bs.offcanvas'].forEach((type) => document.addEventListener(type, onHidden));
+        },
+        // Track Modals and Offcanvases that are open, opening or closing although these listeners never saw them open (opened
+        // before tracking started, or by code that stopped the 'show' event), so a release does not strip them. One with no
+        // Bootstrap instance (disposed, and Blazor has yet to remove it) does not count. Bootstrap's private _isShown and
+        // _isTransitioning (Bootstrap 5.x) also catch one still fading in; if they cannot be read, its classes are used.
+        trackOpenOverlays: (exceptEl) => {
+            let modal = window.blazorBootstrap.modal;
+            document.querySelectorAll('.modal, .offcanvas, .offcanvas-sm, .offcanvas-md, .offcanvas-lg, .offcanvas-xl, .offcanvas-xxl').forEach((el) => {
+                if (el === exceptEl || el.classList.contains('modal-confirmation') || modal.openOverlays.has(el))
+                    return;
+                let instance = bootstrap?.Modal?.getInstance(el) ?? bootstrap?.Offcanvas?.getInstance(el);
+                if (instance == null)
+                    return;
+                let isOpen = instance._isShown === true || instance._isTransitioning === true
+                    || el.classList.contains('show') || el.classList.contains('showing') || el.classList.contains('hiding');
+                if (isOpen)
+                    modal.openOverlays.add(el);
+            });
         },
         isConfirmDialogOpen: () => document.querySelector('.modal-confirmation[data-bb-open]') != null,
         // An Offcanvas that allows page scrolling (scroll option) does not lock the page. Bootstrap has no public getter
@@ -1873,7 +1886,10 @@ window.blazorBootstrap = {
         releasePage: () => {
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
-            if (!modal.hasShownOverlays || [...modal.openOverlays].some(modal.locksPage))
+            if (!modal.hasShownOverlays)
+                return;
+            modal.trackOpenOverlays(null);
+            if ([...modal.openOverlays].some(modal.locksPage))
                 return;
 
             // An open ConfirmDialog (not a Bootstrap modal) locks the page itself.
