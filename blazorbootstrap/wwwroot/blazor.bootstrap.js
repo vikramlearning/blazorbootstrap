@@ -220,6 +220,8 @@ window.blazorBootstrap = {
             // (that one restores it when it closes). With no saved value, the page was already locked before this dialog.
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
+            // Include one the listeners never saw open (opened by code that stopped its 'show' event).
+            modal.trackOpenOverlays(null);
             let isPageStillLocked = modal.isConfirmDialogOpen() || [...modal.openOverlays].some(modal.locksPage);
             let pageOverflow = window.blazorBootstrap.confirmDialog.pageOverflow;
             if (!isPageStillLocked && pageOverflow != null) {
@@ -227,6 +229,15 @@ window.blazorBootstrap = {
                     document.body.style.setProperty('overflow', pageOverflow);
                 else
                     document.body.style.removeProperty('overflow');
+            }
+            // A Modal or Offcanvas opened over this dialog saved the dialog's lock as the page's own overflow, so it
+            // would leave the page locked when it closes. Give it the page's own value instead.
+            if (isPageStillLocked && pageOverflow != null && !modal.isConfirmDialogOpen()
+                && document.body.getAttribute('data-bs-overflow') === 'hidden') {
+                if (pageOverflow)
+                    document.body.setAttribute('data-bs-overflow', pageOverflow);
+                else
+                    document.body.removeAttribute('data-bs-overflow');
             }
             if (!modal.isConfirmDialogOpen())
                 window.blazorBootstrap.confirmDialog.pageOverflow = null;
