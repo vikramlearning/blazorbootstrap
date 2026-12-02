@@ -1785,11 +1785,13 @@ window.blazorBootstrap = {
 
             setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
         },
-        // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events), and the page
-        // styles from before the first of them opened.
+        // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events); the page styles
+        // from before the first of them that locks the page opened; and whether any was shown since the page was last
+        // fully released (so a backdrop may be left to remove).
         openOverlays: new Set(),
         latestShow: new WeakMap(),
         pageSnapshot: null,
+        hasShownOverlays: false,
         isTrackingOverlays: false,
         trackOverlays: () => {
             let modal = window.blazorBootstrap.modal;
@@ -1808,11 +1810,15 @@ window.blazorBootstrap = {
                     if (el !== event.target && hasInstance && !el.classList.contains('modal-confirmation'))
                         modal.openOverlays.add(el);
                 });
+                // Snapshot the page when the first overlay that locks it opens (an Offcanvas that allows page scrolling
+                // leaves it as it is, so the snapshot stays current while only those are open).
+                let isPageLocked = [...modal.openOverlays].some(modal.locksPage);
                 // A snapshot left from an overlay removed while nobody released the page: apply it before taking a new one.
-                if (modal.openOverlays.size === 0 && modal.pageSnapshot != null)
+                if (!isPageLocked && modal.pageSnapshot != null)
                     modal.releasePage();
-                if (modal.openOverlays.size === 0 && modal.pageSnapshot == null)
+                if (!isPageLocked && modal.pageSnapshot == null && modal.locksPage(event.target))
                     modal.pageSnapshot = modal.takePageSnapshot();
+                modal.hasShownOverlays = true;
                 modal.openOverlays.add(event.target);
                 modal.latestShow.set(event.target, event);
 
@@ -1862,11 +1868,11 @@ window.blazorBootstrap = {
         },
         // A Modal or Offcanvas removed while open (for example when the user navigates away) leaves Bootstrap's page
         // state behind: 'modal-open', a backdrop and the scroll lock. Once nothing that locks the page is open or opening
-        // any more, put the page back as it was before the first one opened.
+        // any more, put the page back as it was before the first of them opened, and remove the backdrops left behind.
         releasePage: () => {
             let modal = window.blazorBootstrap.modal;
             modal.pruneOverlays();
-            if (modal.pageSnapshot == null || [...modal.openOverlays].some(modal.locksPage))
+            if (!modal.hasShownOverlays || [...modal.openOverlays].some(modal.locksPage))
                 return;
 
             // An open ConfirmDialog (not a Bootstrap modal) locks the page itself.
@@ -1874,11 +1880,12 @@ window.blazorBootstrap = {
                 return;
 
             // Only Offcanvases that allow page scrolling may still be open. They leave the page as it was, so release it
-            // now, but keep their backdrops and the snapshot (the page stays in that state) until they close too.
+            // now, but keep their backdrops until they close too.
             let openOffcanvases = [...modal.openOverlays];
             let snapshot = modal.pageSnapshot;
+            modal.pageSnapshot = null;
             if (openOffcanvases.length === 0)
-                modal.pageSnapshot = null;
+                modal.hasShownOverlays = false;
 
             // An open Offcanvas's backdrop is Bootstrap's private _backdrop._element (Bootstrap 5.x); if one cannot be
             // read, keep every Offcanvas backdrop until all of them have closed.
@@ -1895,7 +1902,7 @@ window.blazorBootstrap = {
                         el.remove();
                 });
             window.blazorBootstrap.confirmDialog.pageOverflow = null;
-            snapshot.styles.forEach(([el, property, value]) => {
+            snapshot?.styles.forEach(([el, property, value]) => {
                 if (!el.isConnected)
                     return;
                 if (value)
