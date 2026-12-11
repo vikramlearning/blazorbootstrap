@@ -9,12 +9,16 @@ namespace BlazorBootstrap.Demo.RCL.Components.Pages.Home;
 /// <param name="Date">When it was said.</param>
 /// <param name="Url">The comment, issue or discussion on GitHub.</param>
 /// <param name="Picture">The author's GitHub profile picture, a copy stored in <c>wwwroot/images/quotes</c>.</param>
-public sealed record HomeQuote(string Text, string Author, string Kind, DateOnly Date, string Url, string Picture)
+internal sealed record HomeQuote(string Text, string Author, string Kind, DateOnly Date, string Url, string Picture)
 {
+    #region Properties, Indexers
+
     /// <summary>
     /// The stored picture's URL, served by the demo RCL so the page makes no request to GitHub.
     /// </summary>
     public string PictureUrl => $"_content/BlazorBootstrap.Demo.RCL/images/quotes/{Picture}";
+
+    #endregion
 }
 
 /// <summary>
@@ -22,7 +26,7 @@ public sealed record HomeQuote(string Text, string Author, string Kind, DateOnly
 /// The first <see cref="FeaturedCount" /> are always shown; the rest open with "Show all".
 /// To remove a quote at its author's request, delete its entry here and its picture in <c>wwwroot/images/quotes</c>.
 /// </summary>
-public static class HomeQuotes
+internal static class HomeQuotes
 {
     #region Fields and Constants
 
