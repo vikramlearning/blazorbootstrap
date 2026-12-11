@@ -198,19 +198,18 @@
 
     // The picture is decorative (alt=""): the author's GitHub name is next to it.
     private static RenderFragment QuoteCard(HomeQuote quote) =>
-        @<figure class="card h-100 mb-0 bd-home-quote">
-            <div class="card-body d-flex flex-column gap-3 p-3">
-                <blockquote class="mb-0 flex-grow-1">
-                    <p class="mb-0">&ldquo;@quote.Text&rdquo;</p>
-                </blockquote>
-                <figcaption class="d-flex align-items-center gap-2">
-                    <img class="rounded-circle flex-shrink-0" src="@quote.PictureUrl" alt="" width="40" height="40" loading="lazy" />
-                    <span class="small">
-                        <span class="d-block fw-semibold">@("@" + quote.Author)</span>
-                        <a class="text-body-secondary" href="@quote.Url">@quote.Kind on GitHub · @quote.Date.ToString("MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</a>
-                    </span>
-                </figcaption>
-            </div>
+        @* The blockquote and figcaption are the figure's own children, so the caption is the quote's attribution. *@
+        @<figure class="card card-body h-100 mb-0 gap-3 p-3 bd-home-quote">
+            <blockquote class="mb-0 flex-grow-1">
+                <p class="mb-0">&ldquo;@quote.Text&rdquo;</p>
+            </blockquote>
+            <figcaption class="d-flex align-items-center gap-2">
+                <img class="rounded-circle flex-shrink-0" src="@quote.PictureUrl" alt="" width="40" height="40" loading="lazy" />
+                <span class="small">
+                    <span class="d-block fw-semibold">@("@" + quote.Author)</span>
+                    <a class="text-body-secondary" href="@quote.Url">@quote.Kind on GitHub · @quote.Date.ToString("MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</a>
+                </span>
+            </figcaption>
         </figure>;
 
     // The explicit space keeps the link's accessible name "Avatar New", not "AvatarNew".

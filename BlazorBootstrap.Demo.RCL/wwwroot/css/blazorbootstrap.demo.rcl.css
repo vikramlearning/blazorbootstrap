@@ -355,6 +355,14 @@ h1:focus-visible {
     --bs-btn-border-color: var(--bs-primary-text-emphasis);
 }
 
+/* Bootstrap's .btn shows focus with a box-shadow, which forced colors (Windows contrast themes) removes. */
+@media (forced-colors: active) {
+    .bd-home-quotes-toggle:focus-visible {
+        outline: 2px solid;
+        outline-offset: 2px;
+    }
+}
+
 /* Full catalog disclosure. */
 .bd-home-all-toggle {
     list-style: none;
