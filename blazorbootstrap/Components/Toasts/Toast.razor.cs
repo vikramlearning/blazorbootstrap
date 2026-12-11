@@ -32,10 +32,12 @@ public partial class Toast : BlazorBootstrapComponentBase
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        //await base.OnAfterRenderAsync(firstRender);
-
         if (firstRender)
             await ShowAsync();
+
+        // Before the progress-bar loop below, which runs for about Delay: until the base marks the render complete,
+        // DisposeAsyncCore skips toasts.dispose, so a toast closed early would keep its Bootstrap instance.
+        await base.OnAfterRenderAsync(firstRender);
 
         if (firstRender && AutoHide && Delay > 0)
         {
@@ -58,8 +60,6 @@ public partial class Toast : BlazorBootstrapComponentBase
                 StateHasChanged();
             }
         }
-
-        await base.OnAfterRenderAsync(firstRender);
     }
 
     protected override async Task OnInitializedAsync()
