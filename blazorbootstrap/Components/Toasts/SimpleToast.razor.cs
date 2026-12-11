@@ -28,7 +28,20 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
         if (disposing)
         {
             if (isShowRequested)
-                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id, scriptKey);
+            {
+                // A failure here (the script missing or failing, or ShowAsync called by the app while prerendering) must not
+                // escape disposal, where it would end a Server circuit.
+                try
+                {
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id, scriptKey);
+                }
+                catch (JSException)
+                {
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }
 
             objRef?.Dispose();
         }
