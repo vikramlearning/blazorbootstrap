@@ -1944,7 +1944,8 @@ window.blazorBootstrap = {
         // ones on the element and on its ancestors (the Tooltip component puts its tooltip on a wrapper span), Tooltip and
         // Popover alike. One not shown has just had its focus trigger set and its show queued: clear the trigger and
         // leave, which cancels the queued show while a pointer still over it keeps its hover tooltip. One already shown
-        // is hidden unless the pointer is over it. These are Bootstrap's private members (no public API); if a later
+        // is hidden when only the returned focus holds it open (not hovered, not opened by a click or from code). These
+        // are Bootstrap's private members (no public API); if a later
         // Bootstrap renames them, the tooltip just shows as Bootstrap's own focus return does.
         quietFocusTips: (focusedEl) => {
             for (let el = focusedEl; el != null && el !== document.body && el !== document.documentElement; el = el.parentElement ?? el.getRootNode?.()?.host) {
@@ -1952,7 +1953,9 @@ window.blazorBootstrap = {
                     if (tip?._activeTrigger == null || typeof tip._leave !== 'function')
                         continue;
                     if (tip._isShown?.()) {
-                        if (!tip._activeTrigger.hover)
+                        // Only one held open by focus alone: a click-opened or code-opened tip stays as it is.
+                        let trigger = tip._activeTrigger;
+                        if (trigger.focus && !trigger.hover && !trigger.click)
                             tip.hide();
                     }
                     else {
