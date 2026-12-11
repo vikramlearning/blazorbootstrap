@@ -1887,16 +1887,20 @@ window.blazorBootstrap = {
                 if (document.activeElement !== returnEl)
                     continue;
 
-                // After a pointer close, the returned focus should not open a focus-triggered tooltip on the opener the
-                // way a keyboard user's focus does. The focusin has just set the tooltip's focus trigger and queued its
-                // show, so clear that trigger and leave: this cancels the queued show, and a pointer still over the
-                // opener keeps its hover tooltip. These are Bootstrap's private members (no public API); if a later
-                // Bootstrap renames them, the tooltip just shows as Bootstrap's own focus return does.
-                let tooltip = bootstrap?.Tooltip?.getInstance(returnEl);
-                if (window.blazorBootstrap.modal.isPointerInput && tooltip?._activeTrigger != null && typeof tooltip._leave === 'function'
-                    && !tooltip._isShown?.()) {
-                    tooltip._activeTrigger.focus = false;
-                    tooltip._leave();
+                // After a pointer close, the returned focus should not open a focus-triggered tooltip or popover the way a
+                // keyboard user's focus does. The focusin bubbles, so this covers one on the opener and one on an ancestor
+                // (the Tooltip component puts its tooltip on a wrapper span). The focusin has just set each one's focus
+                // trigger and queued its show, so clear that trigger and leave: this cancels the queued show, and a pointer
+                // still over the opener keeps its hover tooltip. These are Bootstrap's private members (no public API); if a
+                // later Bootstrap renames them, the tooltip just shows as Bootstrap's own focus return does.
+                if (window.blazorBootstrap.modal.isPointerInput) {
+                    for (let el = returnEl; el != null && el !== document.body; el = el.parentElement) {
+                        let tip = bootstrap?.Tooltip?.getInstance(el) ?? bootstrap?.Popover?.getInstance(el);
+                        if (tip?._activeTrigger != null && typeof tip._leave === 'function' && !tip._isShown?.()) {
+                            tip._activeTrigger.focus = false;
+                            tip._leave();
+                        }
+                    }
                 }
                 return;
             }
