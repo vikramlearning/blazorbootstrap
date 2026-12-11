@@ -59,6 +59,8 @@ public partial class AgentTicket : ComponentBase, IDisposable
 
     private string? replyError;
 
+    private HelpDeskAttachmentInput? replyFiles;
+
     private int replyErrors;
 
     private string replyHtml = string.Empty;
@@ -305,7 +307,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
             return;
         }
 
-        if (!State.AddReply(ticket, replyHtml, isInternalNote))
+        if (!State.AddReply(ticket, replyHtml, isInternalNote, replyFiles?.Files))
         {
             SetReplyError(isInternalNote ? "The note couldn't be added. Shorten it and try again." : "The reply couldn't be sent. Shorten it and try again.");
 
@@ -320,6 +322,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
         replyText = string.Empty;
         replyError = null;
         replyErrors = 0;
+        replyFiles?.Clear();
         editorVersion++;
     }
 

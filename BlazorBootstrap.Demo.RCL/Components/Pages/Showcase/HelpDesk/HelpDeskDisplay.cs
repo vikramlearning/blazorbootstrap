@@ -28,6 +28,21 @@ public static class HelpDeskDisplay
     /// <summary>Returns the route of an article.</summary>
     public static string ArticleUrl(int articleId) => FormattableString.Invariant($"{HelpDeskLayout.Base}/kb/{articleId}");
 
+    /// <summary>Returns the icon of an attached file, from its name: an image, a video, a Word document, a PDF, or any other file.</summary>
+    public static IconName FileIcon(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() switch
+    {
+        ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" => IconName.FileEarmarkImage,
+        ".mp4" or ".mov" or ".webm" => IconName.FileEarmarkPlay,
+        ".doc" or ".docx" => IconName.FileEarmarkWord,
+        ".pdf" => IconName.FileEarmarkPdf,
+        _ => IconName.FileEarmark,
+    };
+
+    /// <summary>Formats a file size like "820 KB" or "2.4 MB".</summary>
+    public static string FileSize(long bytes) => bytes < 1024 * 1024
+        ? FormattableString.Invariant($"{Math.Max(1, bytes / 1024)} KB")
+        : (bytes / 1024d / 1024d).ToString("0.0", CultureInfo.InvariantCulture) + " MB";
+
     /// <summary>Formats a date and time like "Nov 24, 2026, 9:15 AM".</summary>
     public static string Stamp(DateTime time) => time.ToString("MMM d, yyyy, h:mm tt", CultureInfo.InvariantCulture);
 

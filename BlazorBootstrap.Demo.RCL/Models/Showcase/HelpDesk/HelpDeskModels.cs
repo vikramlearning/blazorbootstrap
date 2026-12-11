@@ -128,11 +128,19 @@ public sealed record HelpDeskRatingComment(DateTime At, int? TicketId, string Cu
 
 /// <summary>
 /// A message in a ticket's thread. Customer messages and ticket descriptions are plain text; agent replies are rich
-/// text from the editor and are always rendered through <c>ShowcaseHtml.FromEditorHtml</c>. Flags that are off are left out of
-/// the tab's snapshot, to keep it small.
+/// text from the editor and are always rendered through <c>ShowcaseHtml.FromEditorHtml</c>. Flags that are off, and a message
+/// without attachments, are left out of the tab's snapshot, to keep it small (a snapshot saved before attachments existed
+/// restores with none).
 /// </summary>
 public sealed record HelpDeskMessage(string Author, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool IsAgent,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool IsInternalNote, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool IsRichText, string Body, DateTime PostedAt);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool IsInternalNote, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool IsRichText, string Body, DateTime PostedAt,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<HelpDeskAttachment>? Attachments = null);
+
+/// <summary>
+/// A file attached to a message (issue 1432). Only its name, size, and type are kept; its content is never read, stored, or
+/// sent, because the help desk lives in the browser tab.
+/// </summary>
+public sealed record HelpDeskAttachment(string Name, long SizeBytes, string ContentType);
 
 /// <summary>One entry in a ticket's activity log.</summary>
 public sealed record HelpDeskActivity(DateTime At, string Actor, string Text);

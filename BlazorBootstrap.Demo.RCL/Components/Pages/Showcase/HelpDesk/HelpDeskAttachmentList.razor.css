@@ -1,0 +1,29 @@
+.hd-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hd-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    max-width: 100%;
+    padding: .25rem .625rem;
+    border: 1px solid var(--hd-border);
+    border-radius: .5rem;
+    background: var(--hd-surface);
+    font-size: .875rem;
+}
+
+.hd-attachment-name {
+    overflow-wrap: anywhere;
+}
+
+.hd-attachment-size {
+    flex: none;
+    color: var(--bs-secondary-color);
+}

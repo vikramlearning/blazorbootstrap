@@ -146,6 +146,9 @@
                                 <div class="form-text" id="hd-request-description-help">What happened, what you expected, and any steps to see it again. Up to 4,000 characters.</div>
                                 <ValidationMessage For="() => form.Description" />
                             </div>
+                            <div class="col-12">
+                                <HelpDeskAttachmentInput @ref="attachmentInput" Id="hd-request-files" />
+                            </div>
                         </div>
 
                         @* Always rendered, so a screen reader announces the error when it appears. *@

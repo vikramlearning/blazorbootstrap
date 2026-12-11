@@ -1,0 +1,21 @@
+@* The files attached to a message, by name and size (issue 1432). Nothing renders for a message without files. *@
+@if (Attachments is { Count: > 0 } files)
+{
+    <ul class="hd-attachments" aria-label="@Plural(files.Count)">
+        @foreach (var (file, index) in files.Select((file, index) => (file, index)))
+        {
+            <li class="hd-attachment" @key="index">
+                <Icon Name="@HelpDeskDisplay.FileIcon(file.Name)" class="hd-attachment-icon" aria-hidden="true" />
+                <span class="hd-attachment-name">@file.Name</span>
+                <span class="hd-attachment-size">@HelpDeskDisplay.FileSize(file.SizeBytes)</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>Gets or sets the message's files.</summary>
+    [Parameter] public IReadOnlyList<HelpDeskAttachment>? Attachments { get; set; }
+
+    private static string Plural(int count) => count == 1 ? "1 attached file" : $"{count} attached files";
+}

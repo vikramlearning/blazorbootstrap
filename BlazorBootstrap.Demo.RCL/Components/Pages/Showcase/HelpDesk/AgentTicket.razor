@@ -78,6 +78,7 @@ else
                                             {
                                                 <div class="hd-message-body hd-plain">@message.Body</div>
                                             }
+                                            <HelpDeskAttachmentList Attachments="message.Attachments" />
                                         </article>
                                     </li>
                                 }
@@ -135,6 +136,7 @@ else
                                                     AriaLabel="@(isInternalNote ? "Internal note" : "Reply")"
                                                     Placeholder="Write your reply…"
                                                     ShowFooter="false" />
+                                    <HelpDeskAttachmentInput @ref="replyFiles" Id="hd-reply-files" Class="mt-3" />
                                     @* Always rendered, so a screen reader announces the error when it appears. *@
                                     <p class="text-danger small mt-2 mb-0" role="alert">@replyError</p>
                                     <div class="d-flex flex-wrap align-items-center gap-2 mt-3">

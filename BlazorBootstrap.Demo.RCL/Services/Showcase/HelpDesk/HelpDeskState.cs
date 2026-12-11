@@ -59,6 +59,21 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
     /// <summary>The longest customer message.</summary>
     public const int MaxCustomerMessageLength = 4000;
 
+    /// <summary>The most files one message takes (issue 1432).</summary>
+    public const int MaxAttachments = 5;
+
+    /// <summary>The largest file a message takes, in bytes (25 MB). Only the size is kept; the file is never read.</summary>
+    public const long MaxAttachmentBytes = 25L * 1024 * 1024;
+
+    /// <summary>The longest attached file name.</summary>
+    public const int MaxAttachmentNameLength = 120;
+
+    /// <summary>The longest file type (MIME type) kept for an attachment; a longer one is cut.</summary>
+    public const int MaxAttachmentTypeLength = 100;
+
+    /// <summary>The file types a message takes: images, videos, Word documents, and PDFs (issue 1432).</summary>
+    public static readonly IReadOnlyList<string> AttachmentFileTypes = new[] { ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".mov", ".webm", ".doc", ".docx", ".pdf" };
+
     /// <summary>The longest ticket subject.</summary>
     public const int MaxSubjectLength = 120;
 
@@ -198,14 +213,18 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
     /// <summary>Returns the hours to resolution for a priority, from its SLA policy.</summary>
     public int TargetHours(HelpDeskPriority priority) => Policy(priority).ResolveHours;
 
-    /// <summary>Posts a reply or an internal note as the signed-in agent. A public reply puts a new or open ticket on Pending and flags it for the customer.</summary>
-    public bool AddReply(HelpDeskTicket ticket, string html, bool isInternalNote)
+    /// <summary>
+    /// Posts a reply or an internal note as the signed-in agent, with up to <see cref="MaxAttachments" /> files (names and sizes
+    /// only). A public reply puts a new or open ticket on Pending and flags it for the customer.
+    /// </summary>
+    public bool AddReply(HelpDeskTicket ticket, string html, bool isInternalNote, IReadOnlyList<HelpDeskAttachment>? attachments = null)
     {
-        if (!IsAgent || string.IsNullOrWhiteSpace(html) || html.Length > MaxEditorHtmlLength || ticket.Messages.Count >= MaxMessagesPerTicket)
+        if (!IsAgent || string.IsNullOrWhiteSpace(html) || html.Length > MaxEditorHtmlLength || ticket.Messages.Count >= MaxMessagesPerTicket
+            || !ValidAttachments(attachments))
             return false;
 
         var before = TicketFacts(ticket);
-        ticket.Messages.Add(new HelpDeskMessage(AgentName, IsAgent: true, isInternalNote, IsRichText: true, html, NextTime(ticket)));
+        ticket.Messages.Add(new HelpDeskMessage(AgentName, IsAgent: true, isInternalNote, IsRichText: true, html, NextTime(ticket), CopyAttachments(attachments)));
 
         if (ticket.Assignee is null)
         {
@@ -345,16 +364,18 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
 
     /// <summary>
     /// Opens a ticket on a customer's behalf (the agent's "New ticket", for a call or an email). A ticket from the email of a
-    /// customer account belongs to that account, so it shows in their requests.
+    /// customer account belongs to that account, so it shows in their requests. The description can carry up to
+    /// <see cref="MaxAttachments" /> files (names and sizes only).
     /// </summary>
-    public HelpDeskTicket? Create(string customerName, string email, string? company, string categoryId, HelpDeskPriority priority, string subject, string description)
+    public HelpDeskTicket? Create(string customerName, string email, string? company, string categoryId, HelpDeskPriority priority, string subject, string description,
+        IReadOnlyList<HelpDeskAttachment>? attachments = null)
     {
-        if (!IsAgent || !ValidNewTicket(customerName, email, company, subject, description) || !Enum.IsDefined(priority))
+        if (!IsAgent || !ValidNewTicket(customerName, email, company, subject, description) || !Enum.IsDefined(priority) || !ValidAttachments(attachments))
             return null;
 
         var account = Identity.Accounts.FirstOrDefault(candidate => candidate.RoleId == HelpDeskSeedData.CustomerRole
             && string.Equals(candidate.Email, email.Trim(), StringComparison.OrdinalIgnoreCase));
-        var ticket = NewTicket(customerName, email, company, categoryId, priority, subject, description, account?.Id, $"Opened by {AgentName} for the customer");
+        var ticket = NewTicket(customerName, email, company, categoryId, priority, subject, description, account?.Id, attachments, $"Opened by {AgentName} for the customer");
         Record("Created", TicketTarget(ticket.Id), TicketLink(ticket.Id), $"For {ticket.CustomerName}, {FindCategory(ticket.CategoryId).Name}, {ticket.Priority} priority");
         Changed?.Invoke();
 
@@ -624,17 +645,18 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
     }
 
     /// <summary>
-    /// Adds the signed-in customer's reply to one of their requests (plain text). A reply to a pending or resolved request
-    /// reopens it, so it is back in the agent queue.
+    /// Adds the signed-in customer's reply to one of their requests (plain text, with up to <see cref="MaxAttachments" /> files
+    /// by name and size). A reply to a pending or resolved request reopens it, so it is back in the agent queue.
     /// </summary>
-    public bool ReplyAsCustomer(int ticketId, string text)
+    public bool ReplyAsCustomer(int ticketId, string text, IReadOnlyList<HelpDeskAttachment>? attachments = null)
     {
         if (OwnTicket(ticketId) is not { } ticket || string.IsNullOrWhiteSpace(text) || text.Trim().Length > MaxCustomerMessageLength
-            || ticket.Messages.Count >= MaxMessagesPerTicket)
+            || ticket.Messages.Count >= MaxMessagesPerTicket || !ValidAttachments(attachments))
             return false;
 
         var before = TicketFacts(ticket);
-        ticket.Messages.Add(new HelpDeskMessage(ticket.CustomerName, IsAgent: false, IsInternalNote: false, IsRichText: false, text.Trim(), NextTime(ticket)));
+        ticket.Messages.Add(new HelpDeskMessage(ticket.CustomerName, IsAgent: false, IsInternalNote: false, IsRichText: false, text.Trim(), NextTime(ticket),
+            CopyAttachments(attachments)));
 
         if (ticket.Status is HelpDeskStatus.Pending or HelpDeskStatus.Resolved)
         {
@@ -1310,15 +1332,17 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
 
     /// <summary>
     /// Submits a request as the signed-in customer: the ticket uses their account's name and email, starts as New, and appears
-    /// in the agent queue and in their requests.
+    /// in the agent queue and in their requests. The description can carry up to <see cref="MaxAttachments" /> files (names and
+    /// sizes only).
     /// </summary>
-    public HelpDeskTicket? SubmitRequest(string? company, string categoryId, HelpDeskPriority priority, string subject, string description)
+    public HelpDeskTicket? SubmitRequest(string? company, string categoryId, HelpDeskPriority priority, string subject, string description,
+        IReadOnlyList<HelpDeskAttachment>? attachments = null)
     {
         if (Identity.Current is not { RoleId: HelpDeskSeedData.CustomerRole } account || !Enum.IsDefined(priority)
-            || !ValidNewTicket(account.Name, account.Email, company, subject, description))
+            || !ValidNewTicket(account.Name, account.Email, company, subject, description) || !ValidAttachments(attachments))
             return null;
 
-        var ticket = NewTicket(account.Name, account.Email, company, categoryId, priority, subject, description, account.Id);
+        var ticket = NewTicket(account.Name, account.Email, company, categoryId, priority, subject, description, account.Id, attachments);
         Record("Submitted", TicketTarget(ticket.Id), TicketLink(ticket.Id), $"{FindCategory(ticket.CategoryId).Name}, {ticket.Priority} priority");
         Changed?.Invoke();
 
@@ -1503,6 +1527,21 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
     private static bool IsSiteLink(string? url) => ShowcaseLinks.IsSiteLink(url, SiteBase, allowSiteBase: false);
 
     private static bool IsText(string? value, int maxLength) => !string.IsNullOrWhiteSpace(value) && value.Length <= maxLength;
+
+    /// <summary>
+    /// Whether a message's files are within the limits: at most <see cref="MaxAttachments" />, each with a name of an allowed
+    /// type (<see cref="AttachmentFileTypes" />), a size up to <see cref="MaxAttachmentBytes" />, and a short file type. No files is valid.
+    /// </summary>
+    private static bool ValidAttachments(IReadOnlyList<HelpDeskAttachment>? attachments) =>
+        attachments is null
+        || (attachments.Count <= MaxAttachments
+            && attachments.All(file => file is not null && IsText(file.Name, MaxAttachmentNameLength)
+                && AttachmentFileTypes.Contains(Path.GetExtension(file.Name), StringComparer.OrdinalIgnoreCase)
+                && file.SizeBytes is >= 0 and <= MaxAttachmentBytes && file.ContentType is { Length: <= MaxAttachmentTypeLength }));
+
+    /// <summary>A copy of a message's files to keep, or <see langword="null" /> for none (left out of the snapshot).</summary>
+    private static List<HelpDeskAttachment>? CopyAttachments(IReadOnlyList<HelpDeskAttachment>? attachments) =>
+        attachments is { Count: > 0 } ? attachments.ToList() : null;
 
     /// <summary>The agent desk's edit page of an article (the same link as <c>HelpDeskDisplay.ArticleEditUrl</c>).</summary>
     private static string ArticleLink(int articleId) => FormattableString.Invariant($"{AgentBase}/kb/{articleId}");
@@ -1792,7 +1831,7 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
     }
 
     private HelpDeskTicket NewTicket(string customerName, string email, string? company, string categoryId, HelpDeskPriority priority, string subject, string description, string? accountId,
-        string? openedBy = null)
+        IReadOnlyList<HelpDeskAttachment>? attachments, string? openedBy = null)
     {
         var now = Clock.Now;
         var ticket = new HelpDeskTicket
@@ -1808,7 +1847,7 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
             Status = HelpDeskStatus.New,
             CreatedAt = now,
         };
-        ticket.Messages.Add(new HelpDeskMessage(ticket.CustomerName, IsAgent: false, IsInternalNote: false, IsRichText: false, description.Trim(), now));
+        ticket.Messages.Add(new HelpDeskMessage(ticket.CustomerName, IsAgent: false, IsInternalNote: false, IsRichText: false, description.Trim(), now, CopyAttachments(attachments)));
         ticket.Activity.Add(openedBy is null
             ? new HelpDeskActivity(now, ticket.CustomerName, "Submitted the request")
             : new HelpDeskActivity(now, AgentName, openedBy));
@@ -1853,7 +1892,8 @@ public sealed partial class HelpDeskState : IShowcaseEnterpriseState
         && (ticket.SatisfactionComment is null || (ticket.Satisfaction is not null && IsText(ticket.SatisfactionComment, 500)))
         && ticket.Messages is { Count: >= 1 and <= MaxMessagesPerTicket }
         && ticket.Messages.All(message => message is not null && IsText(message.Author, ShowcaseIdentity.MaxNameLength) && IsPlausibleDate(message.PostedAt)
-            && IsText(message.Body, message.IsRichText ? MaxEditorHtmlLength : MaxCustomerMessageLength) && (!message.IsInternalNote || message.IsAgent))
+            && IsText(message.Body, message.IsRichText ? MaxEditorHtmlLength : MaxCustomerMessageLength) && (!message.IsInternalNote || message.IsAgent)
+            && ValidAttachments(message.Attachments))
         && ticket.Activity is { Count: <= MaxActivityPerTicket }
         && ticket.Activity.All(entry => entry is not null && IsPlausibleDate(entry.At) && IsText(entry.Actor, ShowcaseIdentity.MaxNameLength) && IsText(entry.Text, 200));
 

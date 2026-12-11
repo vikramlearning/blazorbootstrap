@@ -1,0 +1,19 @@
+@* Attach files to a message (issue 1432), with the library's DragAndDropFileInput: drop or browse, up to five images,
+   videos, Word documents, or PDFs of 25 MB each, each with a remove button. Only each file's name, size, and type are
+   kept; no file is opened, read, or uploaded, because the help desk lives in the browser tab. Clear() empties it after
+   the message is sent (a new key rebuilds the input, which keeps its own list). *@
+<div class="@Class">
+    <label class="form-label fw-semibold" for="@Id">@Label <span class="fw-normal text-body-secondary">(optional)</span></label>
+    <DragAndDropFileInput @key="version"
+                          Id="@Id"
+                          Multiple="true"
+                          AllowedFileTypes="HelpDeskState.AttachmentFileTypes"
+                          MaxFileCount="HelpDeskState.MaxAttachments"
+                          MaxFileSize="HelpDeskState.MaxAttachmentBytes"
+                          AriaLabel="@Label"
+                          InvalidFileTypeErrorMessage="{FileName} wasn't attached: use an image, a video, a Word document, or a PDF."
+                          MaxFileCountErrorMessage="{FileName} wasn't attached: a message takes up to {MaxFileCount} files."
+                          MaxFileSizeErrorMessage="@SizeErrorMessage"
+                          HintText="@HintText"
+                          FilesChanged="OnFilesChanged" />
+</div>

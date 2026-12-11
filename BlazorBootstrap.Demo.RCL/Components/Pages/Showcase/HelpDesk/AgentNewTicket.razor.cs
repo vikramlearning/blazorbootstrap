@@ -21,6 +21,8 @@ public partial class AgentNewTicket : ComponentBase
         new() { Text = "New ticket", IsCurrentPage = true },
     };
 
+    private HelpDeskAttachmentInput? attachmentInput;
+
     private string? createError;
 
     private int createErrors;
@@ -43,7 +45,7 @@ public partial class AgentNewTicket : ComponentBase
 
     private void Create()
     {
-        if (State.Create(form.CustomerName, form.Email, form.Company, form.CategoryId, form.Priority, form.Subject, form.Description) is not { } ticket)
+        if (State.Create(form.CustomerName, form.Email, form.Company, form.CategoryId, form.Priority, form.Subject, form.Description, attachmentInput?.Files) is not { } ticket)
         {
             createErrors++;
             const string message = "The ticket couldn't be created. Check the email address (no spaces) and try again.";

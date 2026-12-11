@@ -44,6 +44,8 @@ public partial class RequestDetail : ComponentBase, IDisposable
 
     private string? replyError;
 
+    private HelpDeskAttachmentInput? replyFiles;
+
     private string replyText = string.Empty;
 
     private Button? solveButton;
@@ -216,13 +218,14 @@ public partial class RequestDetail : ComponentBase, IDisposable
 
         var reopens = ticket.Status is HelpDeskStatus.Pending or HelpDeskStatus.Resolved;
 
-        if (!State.ReplyAsCustomer(Id, text))
+        if (!State.ReplyAsCustomer(Id, text, replyFiles?.Files))
         {
             replyError = "The reply couldn't be sent. This conversation may be full; submit a new request to keep going.";
             return;
         }
 
         replyText = string.Empty;
+        replyFiles?.Clear();
         editingRating = false;
         SetStatus(reopens
             ? "Your reply reopened the request. It's back in the support team's queue."
