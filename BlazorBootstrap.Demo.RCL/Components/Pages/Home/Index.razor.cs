@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace BlazorBootstrap.Demo.RCL.Components.Pages.Home;
 
 /// <summary>
-/// The demo site home page: hero, Showcase section, and the component catalog.
+/// The demo site home page: hero, Showcase section, developer quotes, and the component catalog.
 /// </summary>
 public partial class Index : BlazorBootstrapComponentBase
 {
@@ -24,6 +24,9 @@ public partial class Index : BlazorBootstrapComponentBase
     private const string NuGetDownloadsBadgeUrl = "https://img.shields.io/nuget/dt/Blazor.Bootstrap.json";
 
     private const string NuGetPackageUrl = "https://www.nuget.org/packages/Blazor.Bootstrap/";
+
+    // Where a quoted developer asks for their quote to be removed (work item 26121101, D-005).
+    private const string RemoveQuoteUrl = "https://github.com/vikramlearning/blazorbootstrap/issues/new?title=Remove%20my%20quote%20from%20the%20home%20page";
 
     private static readonly TimeSpan LiveStatsTimeout = TimeSpan.FromSeconds(5);
 
