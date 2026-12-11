@@ -33,14 +33,14 @@ The picker requires Blazor interactivity, the standard Blazor Bootstrap assets, 
 To persist CSS classes, bind a string. Choosing a built-in icon returns both Bootstrap Icons classes, for example `bi bi-person-circle`.
 
 ```cshtml
-<IconPicker @bind-Value="selectedCss" PickerLabel="Profile icon" AllowClear="true" />
+<IconPicker @bind-Value="selectedCss" AriaLabel="Profile icon" AllowClear="true" />
 
 @code {
     private string? selectedCss = "bi bi-person-circle";
 }
 ```
 
-Clearing sets an `IconName` value to `IconName.None`. For `IconName?` and `string`, clearing sets the value to `null`. Empty or whitespace-only strings display the empty selection prompt. A saved icon outside the catalog stays selected and is shown in the preview. Re-selecting equivalent CSS classes leaves the saved string intact, including its whitespace and class order.
+Clearing sets an `IconName` value to `IconName.None`. For `IconName?` and `string`, clearing sets the value to `null`. Use a `string?` property or field when `AllowClear` is enabled for a CSS value. Empty or whitespace-only strings display the empty selection prompt. A saved icon outside the catalog stays selected and is shown in the preview. Re-selecting equivalent CSS classes leaves the saved string intact, including its whitespace and class order.
 
 ## Built-in catalog
 
@@ -65,7 +65,7 @@ The tool reads categories and tags from the local YAML front matter, sorts entri
 Pass any `IEnumerable<IconPickerItem>` to `Items`. Use either constructor in the same collection. `text` is the display and accessible name. `category` and `keywords` are optional. When `text` is omitted, the picker derives a label from the icon name or classes.
 
 ```cshtml
-<IconPicker @bind-Value="selectedCss" Items="icons" PickerLabel="Status icon" />
+<IconPicker @bind-Value="selectedCss" Items="icons" AriaLabel="Status icon" />
 
 @code {
     private string? selectedCss;
@@ -107,6 +107,8 @@ Use an `EditForm` with `DataAnnotationsValidator` and bind a model property. Use
 }
 ```
 
+When you bind a property with `@bind-Value`, Blazor supplies `ValueExpression` automatically. If you supply `Value` and `ValueChanged` manually, also set `ValueExpression` to a lambda such as `@(() => model.Icon)` so `EditForm` can identify the field and apply its validation state.
+
 ## Parameters and events
 
 | Name | Type | Default | Description |
@@ -126,14 +128,14 @@ Use an `EditForm` with `DataAnnotationsValidator` and bind a model property. Use
 
 | Parameter | Default |
 |:--|:--|
-| `PickerLabel` | Icon picker |
+| `AriaLabel` | Icon picker |
 | `Placeholder` | Select an icon |
 | `SearchPlaceholder` | Search icons |
 | `CategoryLabel` | Category |
 | `CategoryTextSelector` | `null` |
 | `AllCategoriesText` | All categories |
 | `UncategorizedText` | Uncategorized |
-| `NoResultsText` | No icons found |
+| `EmptyText` | No icons found |
 | `CustomIconText` | Custom icon |
 | `ClearButtonText` | Clear selection |
 | `PreviousPageLabel` | Previous page |

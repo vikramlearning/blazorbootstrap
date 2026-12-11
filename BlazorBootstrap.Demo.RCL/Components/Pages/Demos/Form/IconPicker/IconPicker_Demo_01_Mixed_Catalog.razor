@@ -3,16 +3,16 @@
     <div class="row g-3">
         <div class="col-md-4">
             <label class="form-label" for="default-icon">Bootstrap icon</label>
-            <IconPicker Id="default-icon" PickerLabel="Bootstrap icon" @bind-Value="model.DefaultIcon" AllowClear="true" />
+            <IconPicker Id="default-icon" AriaLabel="Bootstrap icon" @bind-Value="model.DefaultIcon" AllowClear="true" />
         </div>
         <div class="col-md-4">
             <label class="form-label" for="status-icon">Status icon</label>
-            <IconPicker Id="status-icon" PickerLabel="Status icon" @bind-Value="model.StatusIcon" Items="icons"
+            <IconPicker Id="status-icon" AriaLabel="Status icon" @bind-Value="model.StatusIcon" Items="icons"
                         CategoryTextSelector="GetCategoryText" AllowClear="true" />
         </div>
         <div class="col-md-4">
             <label class="form-label" for="required-icon">Required icon</label>
-            <IconPicker Id="required-icon" PickerLabel="Required icon" @bind-Value="model.RequiredIcon" Items="uncategorizedIcons"
+            <IconPicker Id="required-icon" AriaLabel="Required icon" @bind-Value="model.RequiredIcon" Items="uncategorizedIcons"
                         AllowClear="true" aria-describedby="required-icon-error" />
             <div id="required-icon-error"><ValidationMessage For="() => model.RequiredIcon" /></div>
         </div>

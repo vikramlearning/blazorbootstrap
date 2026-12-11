@@ -8,7 +8,7 @@
         <Dropdown Id="@($"{Id}-dropdown")"
                   OnShown="OnDropdownShown" OnHidden="OnDropdownHidden" @ref="dropdown">
             @RenderTrigger()
-            <div id="@MenuId" class="dropdown-menu bb-icon-picker-menu p-3" role="group" aria-label="@PickerLabel">
+            <div id="@MenuId" class="dropdown-menu bb-icon-picker-menu p-3" role="group" aria-label="@AriaLabel">
                 @if (isOpen)
                 {
                     <input type="search" class="form-control form-control-sm mb-2"
@@ -29,7 +29,7 @@
 
                     @if (visibleGroups.Length == 0)
                     {
-                        <div class="small text-body-secondary" role="status">@NoResultsText</div>
+                        <div class="small text-body-secondary" role="status">@EmptyText</div>
                     }
                     else
                     {
@@ -100,7 +100,7 @@
         {
             <Icon CustomIconName="@selectedCss" Class="me-1" aria-hidden="true" />
         }
-        <span class="visually-hidden">@PickerLabel</span>
+        <span class="visually-hidden">@AriaLabel</span>
         <span id="@SelectionId" aria-hidden="true">@SelectionText</span>
     </button>;
 }
