@@ -16,6 +16,12 @@ public partial class Toast : BlazorBootstrapComponentBase
     private DotNetObjectReference<Toast> objRef = default!;
 
     /// <summary>
+    /// Identifies this component's toast element to the script, which keeps it from ShowAsync until dispose. Unlike
+    /// <c>Id</c>, it is never shared with another toast, so dispose and hide reach this component's own element.
+    /// </summary>
+    private readonly string scriptKey = IdUtility.GetNextId();
+
+    /// <summary>
     /// Stops the auto-hide progress-bar loop when the toast is disposed. Only cancelled, never disposed: it has no timer
     /// or linked tokens to release, and the loop may still read its token after disposal (the toast can be disposed
     /// while its first ShowAsync call is in flight).
@@ -38,7 +44,7 @@ public partial class Toast : BlazorBootstrapComponentBase
             progressCancellation.Cancel();
 
             if (isShowRequested)
-                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
+                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id, scriptKey);
 
             objRef?.Dispose();
         }
@@ -111,7 +117,7 @@ public partial class Toast : BlazorBootstrapComponentBase
     /// <summary>
     /// Hides an element’s toast.
     /// </summary>
-    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id);
+    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id, scriptKey);
 
     /// <summary>
     /// Reveals an element’s toast.
@@ -119,7 +125,7 @@ public partial class Toast : BlazorBootstrapComponentBase
     public async Task ShowAsync()
     {
         isShowRequested = true;
-        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef, scriptKey);
     }
 
     private string GetIconClass() =>

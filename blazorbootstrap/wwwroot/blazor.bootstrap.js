@@ -3374,14 +3374,16 @@ window.blazorBootstrap = {
         }
     },
     toasts: {
-        show: (elementId, autohide, delay, dotNetHelper) => {
+        // `key` (optional) is unique to the component, so a toast that shares its id with another (an id set by the app)
+        // still reaches its own element in hide and dispose; without it, the id is the key.
+        show: (elementId, autohide, delay, dotNetHelper, key) => {
             let toastEl = document.getElementById(elementId);
             if (toastEl == null)
                 return;
 
             let options = { animation: true, autohide: autohide, delay: delay };
             // Kept so dispose finds it after Blazor has removed it from the page (removed in dispose).
-            window.blazorBootstrap.toasts.elements.set(elementId, toastEl);
+            window.blazorBootstrap.toasts.elements.set(key ?? elementId, toastEl);
             // ShowAsync can run again for the same toast; add its listeners once.
             if (toastEl.bbHasToastListeners) {
                 bootstrap?.Toast?.getOrCreateInstance(toastEl, options)?.show();
@@ -3401,7 +3403,7 @@ window.blazorBootstrap = {
             });
             toastEl.addEventListener('shown.bs.toast', function () {
                 window.blazorBootstrap.toasts.disposeIfPending(toastEl);
-                if (document.getElementById(toastEl.id) == null) // removed by Blazor (disposed) while it was showing
+                if (!toastEl.isConnected) // removed by Blazor (disposed) while it was showing
                     return;
                 dotNetHelper.invokeMethodAsync('bsShownToast');
             });
@@ -3421,8 +3423,7 @@ window.blazorBootstrap = {
                     if (event.defaultPrevented)
                         toastEl.bbIsHiding = false;
                 });
-                let _this = this;
-                if (_this == null || document.getElementById(_this.id) == null) // when a user is redirected to a different page, the HTML element becomes unavailable.
+                if (!toastEl.isConnected) // removed by Blazor (disposed), for example when the user navigated away
                     return;
                 dotNetHelper.invokeMethodAsync('bsHideToast');
             });
@@ -3430,16 +3431,15 @@ window.blazorBootstrap = {
                 toastEl.bbIsHiding = false;
                 toastEl.bbHidingInstance = null;
                 window.blazorBootstrap.toasts.disposeIfPending(toastEl);
-                let _this = this;
-                if (_this == null || document.getElementById(_this.id) == null) // when a user is redirected to a different page, the HTML element becomes unavailable.
+                if (!toastEl.isConnected) // removed by Blazor (disposed), for example when the user navigated away
                     return;
                 dotNetHelper.invokeMethodAsync('bsHiddenToast');
             });
 
             bootstrap?.Toast?.getOrCreateInstance(toastEl, options)?.show();
         },
-        hide: (elementId) => {
-            let toastEl = document.getElementById(elementId);
+        hide: (elementId, key) => {
+            let toastEl = (key != null ? window.blazorBootstrap.toasts.elements.get(key) : null) ?? document.getElementById(elementId);
             if (toastEl != null)
                 bootstrap?.Toast?.getOrCreateInstance(toastEl)?.hide();
         },
@@ -3448,10 +3448,11 @@ window.blazorBootstrap = {
         isHiding: (toastEl) => toastEl.bbIsHiding === true && toastEl.bbHidingInstance != null
             && bootstrap?.Toast?.getInstance(toastEl) === toastEl.bbHidingInstance,
         elements: new Map(),
-        dispose: (elementId) => {
+        dispose: (elementId, key) => {
             let elements = window.blazorBootstrap.toasts.elements;
-            let toastEl = document.getElementById(elementId) ?? elements.get(elementId);
-            elements.delete(elementId);
+            // With a key, only the element shown under it (none if it was never shown); the id may name another toast.
+            let toastEl = key != null ? elements.get(key) : (document.getElementById(elementId) ?? elements.get(elementId));
+            elements.delete(key ?? elementId);
             if (toastEl == null)
                 return;
             let instance = bootstrap?.Toast?.getInstance(toastEl);

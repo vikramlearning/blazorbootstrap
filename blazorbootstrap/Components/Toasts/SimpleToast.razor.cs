@@ -12,6 +12,12 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
 
     private DotNetObjectReference<SimpleToast>? objRef;
 
+    /// <summary>
+    /// Identifies this component's toast element to the script, which keeps it from ShowAsync until dispose. Unlike
+    /// <c>Id</c>, it is never shared with another toast, so dispose and hide reach this component's own element.
+    /// </summary>
+    private readonly string scriptKey = IdUtility.GetNextId();
+
     #endregion
 
     #region Methods
@@ -22,7 +28,7 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
         if (disposing)
         {
             if (isShowRequested)
-                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
+                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id, scriptKey);
 
             objRef?.Dispose();
         }
@@ -60,7 +66,7 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     /// <summary>
     /// Hides an element’s toast.
     /// </summary>
-    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id);
+    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id, scriptKey);
 
     /// <summary>
     /// Reveals an element’s toast.
@@ -68,7 +74,7 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     public async Task ShowAsync()
     {
         isShowRequested = true;
-        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef, scriptKey);
     }
 
     #endregion
