@@ -1681,7 +1681,7 @@ public static class BootstrapIconUtility
                    IconName.SdCardFill => "sd-card-fill",
                    IconName.Search => "search",
                    IconName.SearchHeart => "search-heart",
-                   IconName.SearchHeartFill => "search-heart-fills",
+                   IconName.SearchHeartFill => "search-heart-fill",
                    IconName.SegmentedNav => "segmented-nav",
                    IconName.Send => "send",
                    IconName.SendArrowDown => "send-arrow-down",

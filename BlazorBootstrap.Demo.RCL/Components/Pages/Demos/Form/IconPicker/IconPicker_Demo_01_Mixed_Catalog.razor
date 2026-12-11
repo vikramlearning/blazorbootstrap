@@ -1,0 +1,56 @@
+<EditForm Model="model" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label" for="default-icon">Bootstrap icon</label>
+            <IconPicker Id="default-icon" PickerLabel="Bootstrap icon" @bind-Value="model.DefaultIcon" AllowClear="true" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="status-icon">Status icon</label>
+            <IconPicker Id="status-icon" PickerLabel="Status icon" @bind-Value="model.StatusIcon" Items="icons"
+                        CategoryTextSelector="GetCategoryText" AllowClear="true" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="required-icon">Required icon</label>
+            <IconPicker Id="required-icon" PickerLabel="Required icon" @bind-Value="model.RequiredIcon" Items="uncategorizedIcons"
+                        AllowClear="true" aria-describedby="required-icon-error" />
+            <div id="required-icon-error"><ValidationMessage For="() => model.RequiredIcon" /></div>
+        </div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit">Save</button>
+    @if (savedValues is not null)
+    {
+        <p class="mt-2 mb-0" role="status">@savedValues</p>
+    }
+</EditForm>
+
+@code {
+    private readonly IconPickerItem[] icons =
+    [
+        new(IconName.CheckCircle, text: "Ready", category: "Status", keywords: "available"),
+        new(IconName.ExclamationTriangle, text: "Warning", category: "Status", keywords: "attention"),
+        new("bi bi-battery-full", text: "Battery", category: "Energy", keywords: "charge, capacity")
+    ];
+
+    private readonly IconPickerItem[] uncategorizedIcons =
+    [
+        new(IconName.PersonCircle),
+        new("bi bi-star-fill", keywords: "favorite")
+    ];
+
+    private readonly Preferences model = new();
+    private string? savedValues;
+
+    private static string? GetCategoryText(string category) => category == "Energy" ? "Power" : null;
+
+    private void Save() => savedValues = $"Saved {model.DefaultIcon}, {model.StatusIcon}, {model.RequiredIcon}.";
+
+    private sealed class Preferences
+    {
+        public IconName DefaultIcon { get; set; }
+        public string? StatusIcon { get; set; } = "bi-check-circle  bi";
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Select the required icon.")]
+        public IconName? RequiredIcon { get; set; }
+    }
+}
