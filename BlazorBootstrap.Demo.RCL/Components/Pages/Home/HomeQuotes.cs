@@ -12,11 +12,6 @@ namespace BlazorBootstrap.Demo.RCL.Components.Pages.Home;
 public sealed record HomeQuote(string Text, string Author, string Kind, DateOnly Date, string Url, string Picture)
 {
     /// <summary>
-    /// The author's GitHub profile page.
-    /// </summary>
-    public string ProfileUrl => $"https://github.com/{Author}";
-
-    /// <summary>
     /// The stored picture's URL, served by the demo RCL so the page makes no request to GitHub.
     /// </summary>
     public string PictureUrl => $"_content/BlazorBootstrap.Demo.RCL/images/quotes/{Picture}";
