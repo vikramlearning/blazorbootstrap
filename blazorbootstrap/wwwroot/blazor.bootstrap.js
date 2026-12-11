@@ -196,6 +196,8 @@ window.blazorBootstrap = {
             if (confirmDialogEl != null) {
                 // Open from now on for the page release (modal.releasePage); the 'show' class follows after the delay.
                 confirmDialogEl.setAttribute('data-bb-open', '');
+                // When it opened, on the same clock as event time stamps, for modal.topOpenOverlay.
+                confirmDialogEl.bbOpenedAt = performance.now();
                 setTimeout(() => confirmDialogEl.classList.add('show'), 90); // added delay for server
             }
 
@@ -1846,11 +1848,29 @@ window.blazorBootstrap = {
             document.addEventListener('keydown', () => {
                 modal.isPointerInput = false;
             }, true);
-            // A click with no pointer behind it: from the keyboard, from code, or a screen reader's virtual cursor.
+            // A click with no pointer behind it: from the keyboard, from code, or a screen reader's virtual cursor. A mouse
+            // click on a <label>, or el.click() from a mouse handler, also sends a click with detail 0 right after the
+            // press, so one within a second of a press still counts as pointer.
             document.addEventListener('click', (event) => {
-                if (event.detail === 0)
+                let pointerDown = modal.lastPointerDown;
+                if (event.detail === 0 && (pointerDown == null || Date.now() - pointerDown.time >= 1000))
                     modal.isPointerInput = false;
             }, true);
+        },
+        // The parent element, stepping from a shadow root to its host, so the next three helpers cross shadow DOM
+        // boundaries (contains and closest do not).
+        composedParent: (el) => el.parentElement ?? el.getRootNode?.()?.host ?? null,
+        composedContains: (containerEl, el) => {
+            for (let node = el; node != null; node = window.blazorBootstrap.modal.composedParent(node))
+                if (node === containerEl)
+                    return true;
+            return false;
+        },
+        composedClosest: (el, selector) => {
+            for (let node = el; node != null; node = window.blazorBootstrap.modal.composedParent(node))
+                if (node.matches?.(selector))
+                    return node;
+            return null;
         },
         // The focused element, inside open shadow roots too (document.activeElement stops at the shadow host).
         deepActiveElement: () => {
@@ -1865,9 +1885,9 @@ window.blazorBootstrap = {
             if (pointerDown == null || Date.now() - pointerDown.time >= 5000)
                 return null;
             let target = pointerDown.target?.deref();
-            if (target == null || !target.isConnected || typeof target.closest !== 'function')
+            if (target == null || !target.isConnected || typeof target.matches !== 'function')
                 return null;
-            return target.closest('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])');
+            return window.blazorBootstrap.modal.composedClosest(target, 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])');
         },
         // Where to return focus when the overlay closes, best first: the element that had focus when it began to open,
         // unless that is the page itself or inside the overlay. Safari, and Firefox on macOS, do not focus a clicked
@@ -1880,28 +1900,40 @@ window.blazorBootstrap = {
             let isPage = (el) => el == null || el === document.body || el === document.documentElement;
             let returnEl = modal.deepActiveElement();
             let pressedEl = modal.recentPressedControl();
-            if (pressedEl != null && (isPage(returnEl) || (returnEl !== pressedEl && returnEl.getAttribute('tabindex') === '-1' && returnEl.contains(pressedEl))))
+            if (pressedEl != null && (isPage(returnEl) || (returnEl !== pressedEl && returnEl.getAttribute('tabindex') === '-1' && modal.composedContains(returnEl, pressedEl))))
                 returnEl = pressedEl;
 
-            if (isPage(returnEl) || overlayEl.contains(returnEl)) {
+            if (isPage(returnEl) || modal.composedContains(overlayEl, returnEl)) {
                 overlayEl.bbFocusReturnEls = null;
                 return;
             }
 
             let returnEls = [returnEl];
-            let ownerEl = returnEl.closest('.modal, .offcanvas');
+            let ownerEl = modal.composedClosest(returnEl, '.modal, .offcanvas');
             if (ownerEl != null && ownerEl !== overlayEl && Array.isArray(ownerEl.bbFocusReturnEls))
-                returnEls.push(...ownerEl.bbFocusReturnEls.filter(el => !overlayEl.contains(el)));
+                returnEls.push(...ownerEl.bbFocusReturnEls.filter(el => !modal.composedContains(overlayEl, el)));
             overlayEl.bbFocusReturnEls = returnEls;
         },
-        // The most recently shown Modal or page-locking Offcanvas that is still open, other than `exceptEl`. The page
-        // loading overlay and a scrollable Offcanvas (which does not hold focus) do not count.
+        // The most recently opened Modal, Offcanvas that holds focus, or ConfirmDialog that is still open, other than
+        // `exceptEl`. The page loading overlay and an Offcanvas that is closing do not count.
         topOpenOverlay: (exceptEl) => {
             let modal = window.blazorBootstrap.modal;
             let openEls = [...modal.openOverlays].filter(el => el !== exceptEl && el.isConnected && el.classList.contains('show')
-                && !el.classList.contains('modal-page-loading') && modal.locksPage(el));
-            let shownAt = (el) => modal.latestShow.get(el)?.timeStamp ?? 0;
+                && !el.classList.contains('hiding') && !el.classList.contains('modal-page-loading') && modal.holdsFocus(el));
+            let shownAt = (el) => modal.latestShow.get(el)?.timeStamp ?? el.bbOpenedAt ?? 0;
+            // A ConfirmDialog is not a Bootstrap Modal, so it is not in openOverlays.
+            document.querySelectorAll('.modal-confirmation[data-bb-open]').forEach((el) => {
+                if (el !== exceptEl && el.isConnected)
+                    openEls.push(el);
+            });
             return openEls.sort((a, b) => shownAt(a) - shownAt(b)).pop() ?? null;
+        },
+        // Whether an open overlay keeps focus inside it. Bootstrap's Offcanvas traps focus unless it allows page scrolling
+        // without a backdrop (it reads its private _config, Bootstrap 5.x; if that cannot be read, it counts as holding
+        // focus). A Modal always does.
+        holdsFocus: (el) => {
+            let config = bootstrap?.Offcanvas?.getInstance(el)?._config;
+            return config == null || config.scroll !== true || !!config.backdrop;
         },
         // Return focus to the first remembered element that can take it, but only when focus was left inside the hidden
         // overlay or on the page, so focus that the app moved elsewhere stays there. An element that was removed, hidden
@@ -1913,18 +1945,18 @@ window.blazorBootstrap = {
             if (!Array.isArray(returnEls))
                 return;
 
-            let focusedEl = document.activeElement;
+            let focusedEl = modal.deepActiveElement();
             let isFocusLost = focusedEl == null || focusedEl === document.body || focusedEl === document.documentElement
-                || overlayEl.contains(focusedEl);
+                || modal.composedContains(overlayEl, focusedEl);
             if (!isFocusLost)
                 return;
 
-            // While another modal or page-locking offcanvas is still open (stacked overlays, which Bootstrap does not
-            // support for modals), keep focus in it rather than behind it: only a remembered element inside it, else the
-            // overlay itself.
+            // While another modal, offcanvas that holds focus or ConfirmDialog is still open (stacked overlays, which
+            // Bootstrap does not support for modals), keep focus in it rather than behind it: only a remembered element
+            // inside it, else the overlay itself.
             let openOverlayEl = modal.topOpenOverlay(overlayEl);
             if (openOverlayEl != null)
-                returnEls = [...returnEls.filter(el => openOverlayEl.contains(el)), openOverlayEl];
+                returnEls = [...returnEls.filter(el => modal.composedContains(openOverlayEl, el)), openOverlayEl];
 
             for (let returnEl of returnEls) {
                 if (!returnEl.isConnected || returnEl.disabled || returnEl.getClientRects().length === 0)
@@ -1948,7 +1980,7 @@ window.blazorBootstrap = {
         // are Bootstrap's private members (no public API); if a later
         // Bootstrap renames them, the tooltip just shows as Bootstrap's own focus return does.
         quietFocusTips: (focusedEl) => {
-            for (let el = focusedEl; el != null && el !== document.body && el !== document.documentElement; el = el.parentElement ?? el.getRootNode?.()?.host) {
+            for (let el = focusedEl; el != null && el !== document.body && el !== document.documentElement; el = window.blazorBootstrap.modal.composedParent(el)) {
                 for (let tip of [bootstrap?.Tooltip?.getInstance(el), bootstrap?.Popover?.getInstance(el)]) {
                     if (tip?._activeTrigger == null || typeof tip._leave !== 'function')
                         continue;
@@ -3340,6 +3372,8 @@ window.blazorBootstrap = {
                 return;
 
             let options = { animation: true, autohide: autohide, delay: delay };
+            // Kept so dispose finds it after Blazor has removed it from the page (removed in dispose).
+            window.blazorBootstrap.toasts.elements.set(elementId, toastEl);
             // ShowAsync can run again for the same toast; add its listeners once.
             if (toastEl.bbHasToastListeners) {
                 bootstrap?.Toast?.getOrCreateInstance(toastEl, options)?.show();
@@ -3347,8 +3381,13 @@ window.blazorBootstrap = {
             }
             toastEl.bbHasToastListeners = true;
 
-            toastEl.addEventListener('show.bs.toast', function () {
-                toastEl.bbIsHiding = false;
+            toastEl.addEventListener('show.bs.toast', function (event) {
+                // A show during the hide transition would be undone by the hide's queued completion, and Blazor may
+                // remove the toast once it has hidden; let the hide finish.
+                if (toastEl.bbIsHiding) {
+                    event.preventDefault();
+                    return;
+                }
                 dotNetHelper.invokeMethodAsync('bsShowToast');
             });
             toastEl.addEventListener('shown.bs.toast', function () {
@@ -3393,8 +3432,11 @@ window.blazorBootstrap = {
             if (toastEl != null)
                 bootstrap?.Toast?.getOrCreateInstance(toastEl)?.hide();
         },
+        elements: new Map(),
         dispose: (elementId) => {
-            let toastEl = document.getElementById(elementId);
+            let elements = window.blazorBootstrap.toasts.elements;
+            let toastEl = document.getElementById(elementId) ?? elements.get(elementId);
+            elements.delete(elementId);
             if (toastEl == null)
                 return;
             // Disposing during the hide transition leaves its queued completion to run on a disposed instance; dispose
