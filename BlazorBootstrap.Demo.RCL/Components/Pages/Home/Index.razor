@@ -207,7 +207,8 @@
                 <img class="rounded-circle flex-shrink-0" src="@quote.PictureUrl" alt="" width="40" height="40" loading="lazy" />
                 <span class="small">
                     <span class="d-block fw-semibold">@("@" + quote.Author)</span>
-                    <a class="text-body-secondary" href="@quote.Url">@quote.Kind on GitHub · @quote.Date.ToString("MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</a>
+                    @* The hidden author keeps links with the same kind and month apart in a screen reader's links list; the visible text comes first, so the name still starts with the label. *@
+                    <a class="text-body-secondary" href="@quote.Url">@quote.Kind on GitHub · @quote.Date.ToString("MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)<span class="visually-hidden">, quote by @("@" + quote.Author)</span></a>
                 </span>
             </figcaption>
         </figure>;
