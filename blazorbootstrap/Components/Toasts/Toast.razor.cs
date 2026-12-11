@@ -6,7 +6,21 @@ public partial class Toast : BlazorBootstrapComponentBase
 
     private string? customIconName;
 
+    /// <summary>
+    /// Set once the toast has been shown through JS interop (only ever in interactive rendering), so disposal releases
+    /// its script state, also when it is removed while that first call is in flight. Never set while prerendering,
+    /// when JS interop throws.
+    /// </summary>
+    private bool isShowRequested;
+
     private DotNetObjectReference<Toast> objRef = default!;
+
+    /// <summary>
+    /// Stops the auto-hide progress-bar loop when the toast is disposed. Only cancelled, never disposed: it has no timer
+    /// or linked tokens to release, and the loop may still read its token after disposal (the toast can be disposed
+    /// while its first ShowAsync call is in flight).
+    /// </summary>
+    private readonly CancellationTokenSource progressCancellation = new();
 
     private ProgressBar toastProgressBar = default!;
 
@@ -21,7 +35,9 @@ public partial class Toast : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
-            if (IsRenderComplete)
+            progressCancellation.Cancel();
+
+            if (isShowRequested)
                 await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
 
             objRef?.Dispose();
@@ -35,22 +51,31 @@ public partial class Toast : BlazorBootstrapComponentBase
         if (firstRender)
             await ShowAsync();
 
-        // Before the progress-bar loop below, which runs for about Delay: until the base marks the render complete,
-        // DisposeAsyncCore skips toasts.dispose, so a toast closed early would keep its Bootstrap instance.
+        // Before the progress-bar loop below, which runs for about Delay.
         await base.OnAfterRenderAsync(firstRender);
 
-        if (firstRender && AutoHide && Delay > 0)
+        if (firstRender && AutoHide && Delay > 0 && !progressCancellation.IsCancellationRequested)
         {
-            var decrementWidth = (double)10000 / Delay;
+            // A Delay under 100 ms empties the bar on the first tick.
+            var decrementWidth = Math.Min((double)10000 / Delay, 100);
+            var cancellationToken = progressCancellation.Token;
             using var periodicTimer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
 
-            while (await periodicTimer.WaitForNextTickAsync())
+            while (true)
             {
+                try
+                {
+                    if (!await periodicTimer.WaitForNextTickAsync(cancellationToken))
+                        break;
+                }
+                catch (OperationCanceledException)
+                {
+                    // The toast was disposed.
+                    break;
+                }
+
                 if (toastProgressBarWidth == 0)
                     break;
-
-                if (decrementWidth is < 0 or > 100)
-                    continue;
 
                 if (toastProgressBarWidth - decrementWidth < 0)
                     toastProgressBarWidth = 0;
@@ -91,7 +116,11 @@ public partial class Toast : BlazorBootstrapComponentBase
     /// <summary>
     /// Reveals an element’s toast.
     /// </summary>
-    public async Task ShowAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+    public async Task ShowAsync()
+    {
+        isShowRequested = true;
+        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+    }
 
     private string GetIconClass() =>
         ToastMessage.Type switch

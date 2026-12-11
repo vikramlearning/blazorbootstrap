@@ -4,6 +4,12 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
 {
     #region Fields and Constants
 
+    /// <summary>
+    /// Set once the toast has been shown through JS interop (only ever in interactive rendering), so disposal after
+    /// prerendering, when JS interop throws, does not call it.
+    /// </summary>
+    private bool isShowRequested;
+
     private DotNetObjectReference<SimpleToast>? objRef;
 
     #endregion
@@ -15,7 +21,8 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
-            await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
+            if (isShowRequested)
+                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
 
             objRef?.Dispose();
         }
@@ -58,7 +65,11 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     /// <summary>
     /// Reveals an element’s toast.
     /// </summary>
-    public async Task ShowAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+    public async Task ShowAsync()
+    {
+        isShowRequested = true;
+        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+    }
 
     #endregion
 

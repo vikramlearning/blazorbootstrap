@@ -1849,11 +1849,18 @@ window.blazorBootstrap = {
                 modal.isPointerInput = false;
             }, true);
             // A click with no pointer behind it: from the keyboard, from code, or a screen reader's virtual cursor. A mouse
-            // click on a <label>, or el.click() from a mouse handler, also sends a click with detail 0 right after the
-            // press, so one within a second of a press still counts as pointer.
+            // click on a <label> also sends its control a click with detail 0 right after the press, so one within a
+            // second of a press on the same element, inside it, around it or on one of its labels still counts as pointer.
             document.addEventListener('click', (event) => {
+                if (event.detail !== 0)
+                    return;
                 let pointerDown = modal.lastPointerDown;
-                if (event.detail === 0 && (pointerDown == null || Date.now() - pointerDown.time >= 1000))
+                let pressedEl = pointerDown != null && Date.now() - pointerDown.time < 1000 ? pointerDown.target?.deref() : null;
+                let clickedEl = event.composedPath?.()[0] ?? event.target;
+                let isFromPress = pressedEl != null && clickedEl != null
+                    && (modal.composedContains(pressedEl, clickedEl) || modal.composedContains(clickedEl, pressedEl)
+                        || [...(clickedEl.labels ?? [])].some(labelEl => modal.composedContains(labelEl, pressedEl)));
+                if (!isFromPress)
                     modal.isPointerInput = false;
             }, true);
         },
@@ -1921,9 +1928,10 @@ window.blazorBootstrap = {
             let openEls = [...modal.openOverlays].filter(el => el !== exceptEl && el.isConnected && el.classList.contains('show')
                 && !el.classList.contains('hiding') && !el.classList.contains('modal-page-loading') && modal.holdsFocus(el));
             let shownAt = (el) => modal.latestShow.get(el)?.timeStamp ?? el.bbOpenedAt ?? 0;
-            // A ConfirmDialog is not a Bootstrap Modal, so it is not in openOverlays.
+            // A ConfirmDialog is not a Bootstrap Modal, so it is not in openOverlays. One already hidden by its render
+            // (display: none) while its script hide is still on the way does not count.
             document.querySelectorAll('.modal-confirmation[data-bb-open]').forEach((el) => {
-                if (el !== exceptEl && el.isConnected)
+                if (el !== exceptEl && el.isConnected && el.getClientRects().length > 0)
                     openEls.push(el);
             });
             return openEls.sort((a, b) => shownAt(a) - shownAt(b)).pop() ?? null;
@@ -3384,13 +3392,17 @@ window.blazorBootstrap = {
             toastEl.addEventListener('show.bs.toast', function (event) {
                 // A show during the hide transition would be undone by the hide's queued completion, and Blazor may
                 // remove the toast once it has hidden; let the hide finish.
-                if (toastEl.bbIsHiding) {
+                if (window.blazorBootstrap.toasts.isHiding(toastEl)) {
                     event.preventDefault();
                     return;
                 }
+                toastEl.bbIsHiding = false;
                 dotNetHelper.invokeMethodAsync('bsShowToast');
             });
             toastEl.addEventListener('shown.bs.toast', function () {
+                window.blazorBootstrap.toasts.disposeIfPending(toastEl);
+                if (document.getElementById(toastEl.id) == null) // removed by Blazor (disposed) while it was showing
+                    return;
                 dotNetHelper.invokeMethodAsync('bsShownToast');
             });
             toastEl.addEventListener('hide.bs.toast', function (event) {
@@ -3398,11 +3410,12 @@ window.blazorBootstrap = {
                 // hide (autohide, the Toasts stack limit or code) queues a second completion. Once the first completes,
                 // Blazor removes and disposes the toast, and the second then throws on the disposed instance. Let one hide
                 // run at a time.
-                if (toastEl.bbIsHiding) {
+                if (window.blazorBootstrap.toasts.isHiding(toastEl)) {
                     event.preventDefault();
                     return;
                 }
                 toastEl.bbIsHiding = true;
+                toastEl.bbHidingInstance = bootstrap?.Toast?.getInstance(toastEl) ?? null;
                 // A listener after this one may cancel the hide; then no 'hidden' follows.
                 queueMicrotask(() => {
                     if (event.defaultPrevented)
@@ -3415,10 +3428,8 @@ window.blazorBootstrap = {
             });
             toastEl.addEventListener('hidden.bs.toast', function () {
                 toastEl.bbIsHiding = false;
-                if (toastEl.bbDisposeWhenHidden) {
-                    toastEl.bbDisposeWhenHidden = false;
-                    bootstrap?.Toast?.getInstance(toastEl)?.dispose();
-                }
+                toastEl.bbHidingInstance = null;
+                window.blazorBootstrap.toasts.disposeIfPending(toastEl);
                 let _this = this;
                 if (_this == null || document.getElementById(_this.id) == null) // when a user is redirected to a different page, the HTML element becomes unavailable.
                     return;
@@ -3432,6 +3443,10 @@ window.blazorBootstrap = {
             if (toastEl != null)
                 bootstrap?.Toast?.getOrCreateInstance(toastEl)?.hide();
         },
+        // Whether the toast's hide transition is still running. Only the instance that began the hide counts: if other
+        // code disposed it meanwhile, its 'hidden' never comes, and a new instance must be able to show and hide.
+        isHiding: (toastEl) => toastEl.bbIsHiding === true && toastEl.bbHidingInstance != null
+            && bootstrap?.Toast?.getInstance(toastEl) === toastEl.bbHidingInstance,
         elements: new Map(),
         dispose: (elementId) => {
             let elements = window.blazorBootstrap.toasts.elements;
@@ -3439,13 +3454,24 @@ window.blazorBootstrap = {
             elements.delete(elementId);
             if (toastEl == null)
                 return;
-            // Disposing during the hide transition leaves its queued completion to run on a disposed instance; dispose
-            // once it has hidden instead.
-            if (toastEl.bbIsHiding) {
-                toastEl.bbDisposeWhenHidden = true;
+            let instance = bootstrap?.Toast?.getInstance(toastEl);
+            if (instance == null)
+                return;
+            // Disposing during the show or hide transition (Bootstrap marks both with 'showing') leaves its queued
+            // completion to run on a disposed instance and throw; dispose once it has shown or hidden instead.
+            if (toastEl.classList.contains('showing')) {
+                toastEl.bbDisposePending = true;
                 return;
             }
-            bootstrap?.Toast?.getOrCreateInstance(toastEl)?.dispose();
+            instance.dispose();
+        },
+        // Called from the 'shown' and 'hidden' listeners. Bootstrap's show completion still schedules the autohide after
+        // 'shown', so dispose on the next task.
+        disposeIfPending: (toastEl) => {
+            if (!toastEl.bbDisposePending)
+                return;
+            toastEl.bbDisposePending = false;
+            setTimeout(() => bootstrap?.Toast?.getInstance(toastEl)?.dispose(), 0);
         }
     },
     tooltip: {
