@@ -1756,7 +1756,11 @@ window.blazorBootstrap = {
             if (modalEl == null)
                 return;
 
-            modalEl.addEventListener('show.bs.modal', function () {
+            modalEl.addEventListener('show.bs.modal', function (event) {
+                // Bootstrap returns focus only to a data-bs-toggle trigger, so remember what had focus when the modal
+                // opened (usually the button that opened it) and return focus to it once the modal is hidden.
+                if (event.target === modalEl)
+                    window.blazorBootstrap.modal.rememberFocusReturn(modalEl);
                 dotNetHelper.invokeMethodAsync('bsShowModal');
             });
             modalEl.addEventListener('shown.bs.modal', function () {
@@ -1765,7 +1769,9 @@ window.blazorBootstrap = {
             modalEl.addEventListener('hide.bs.modal', function () {
                 dotNetHelper.invokeMethodAsync('bsHideModal');
             });
-            modalEl.addEventListener('hidden.bs.modal', function () {
+            modalEl.addEventListener('hidden.bs.modal', function (event) {
+                if (event.target === modalEl)
+                    window.blazorBootstrap.modal.returnFocus(modalEl);
                 dotNetHelper.invokeMethodAsync('bsHiddenModal');
             });
             modalEl.addEventListener('hidePrevented.bs.modal', function () {
@@ -1797,6 +1803,27 @@ window.blazorBootstrap = {
             }
 
             setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
+        },
+        // The element that had focus when the modal began to open, unless it is the page itself or inside the modal.
+        rememberFocusReturn: (modalEl) => {
+            let focusedEl = document.activeElement;
+            let isFocusReturnTarget = focusedEl != null && focusedEl !== document.body && focusedEl !== document.documentElement
+                && !modalEl.contains(focusedEl);
+            modalEl.bbFocusReturnEl = isFocusReturnTarget ? focusedEl : null;
+        },
+        // Return focus to the remembered element, but only when focus was left inside the hidden modal or on the page,
+        // so focus that the app moved elsewhere stays there. Skip an element that was removed, hidden or disabled meanwhile.
+        returnFocus: (modalEl) => {
+            let returnEl = modalEl.bbFocusReturnEl;
+            modalEl.bbFocusReturnEl = null;
+            if (returnEl == null || !returnEl.isConnected || returnEl.disabled || returnEl.getClientRects().length === 0)
+                return;
+
+            let focusedEl = document.activeElement;
+            let isFocusLost = focusedEl == null || focusedEl === document.body || focusedEl === document.documentElement
+                || modalEl.contains(focusedEl);
+            if (isFocusLost)
+                returnEl.focus();
         },
         // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events); the page styles
         // from before the first of them that locks the page opened; and whether any was shown since the page was last
