@@ -11,8 +11,20 @@
 <DocsLink Href="@DemoRouteConstants.Docs_URL_Grid" />
 
 <Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
-    <div class="mb-3">In the example below, you will see translations related to pagination and filters in <b>Dutch</b>.</div>
+    <div class="mb-3">
+        In the example below, you will see translations related to pagination and filters in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the Grid's texts, such as <code>ItemsPerPageText</code>, <code>PaginationItemsTextFormat</code> (<code>{0}</code>, <code>{1}</code> and <code>{2}</code> are the first item, last item and item count), <code>EnumFilterSelectText</code> and, with a detail view, <code>DetailViewToggleAriaLabel</code>.</li>
+                <li>Set <code>FiltersTranslationProvider</code> to return the filter operator names; operators it leaves out use the app-wide set.</li>
+                <li>To translate every Grid at once, override the Grid members below in your app-wide text set; a value set on the Grid and a <code>FiltersTranslationProvider</code> still win. The filter operator names have their own members, such as <code>GridFilterOperatorEqualsText</code>. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
     <Demo Type="typeof(Grid_Demo_01_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Grid\_11_translations\Grid_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
 </Section>
 
 @code {

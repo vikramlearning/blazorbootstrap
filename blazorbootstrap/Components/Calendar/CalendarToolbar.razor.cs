@@ -82,6 +82,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string AgendaText { get; set; } = "Agenda";
 
+    private string agendaText => GetText(nameof(AgendaText), AgendaText, t => t.CalendarAgendaText);
+
     protected override string? ClassNames =>
         BuildClassNames(Class, ("bb-calendar-toolbar d-flex flex-wrap align-items-center gap-2 mb-2", true));
 
@@ -120,6 +122,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string DayText { get; set; } = "Day";
 
+    private string dayText => GetText(nameof(DayText), DayText, t => t.CalendarDayText);
+
     /// <summary>
     /// Gets or sets the first day of the week the jump-to-date picker uses. When <see langword="null" />, the culture's first day is used.
     /// <para>
@@ -144,6 +148,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string MonthText { get; set; } = "Month";
 
+    private string monthText => GetText(nameof(MonthText), MonthText, t => t.CalendarMonthText);
+
     /// <summary>
     /// Gets or sets the accessible name of the next button.
     /// <para>
@@ -155,6 +161,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of the next button.")]
     [Parameter]
     public string NextText { get; set; } = "Next";
+
+    private string nextText => GetText(nameof(NextText), NextText, t => t.CalendarNextText);
 
     /// <summary>
     /// This event fires when the user chooses a date in the jump-to-date picker.
@@ -208,6 +216,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string PreviousText { get; set; } = "Previous";
 
+    private string previousText => GetText(nameof(PreviousText), PreviousText, t => t.CalendarPreviousText);
+
     /// <summary>
     /// Gets or sets the title of the visible period.
     /// <para>
@@ -244,6 +254,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string TodayText { get; set; } = "Today";
 
+    private string todayText => GetText(nameof(TodayText), TodayText, t => t.CalendarTodayText);
+
     /// <summary>
     /// Gets or sets the view shown as selected.
     /// <para>
@@ -259,11 +271,11 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     private IEnumerable<(CalendarView View, string Text)> ViewItems =>
         new[]
         {
-            (CalendarView.Month, MonthText),
-            (CalendarView.Week, WeekText),
-            (CalendarView.WorkWeek, WorkWeekText),
-            (CalendarView.Day, DayText),
-            (CalendarView.Agenda, AgendaText)
+            (CalendarView.Month, monthText),
+            (CalendarView.Week, weekText),
+            (CalendarView.WorkWeek, workWeekText),
+            (CalendarView.Day, dayText),
+            (CalendarView.Agenda, agendaText)
         };
 
     /// <summary>
@@ -278,6 +290,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string ViewText { get; set; } = "View";
 
+    private string viewText => GetText(nameof(ViewText), ViewText, t => t.CalendarViewText);
+
     /// <summary>
     /// Gets or sets the text of the Week view button.
     /// <para>
@@ -290,6 +304,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Parameter]
     public string WeekText { get; set; } = "Week";
 
+    private string weekText => GetText(nameof(WeekText), WeekText, t => t.CalendarWeekText);
+
     /// <summary>
     /// Gets or sets the text of the Work week view button.
     /// <para>
@@ -301,6 +317,8 @@ public partial class CalendarToolbar : BlazorBootstrapComponentBase
     [Description("Gets or sets the text of the Work week view button.")]
     [Parameter]
     public string WorkWeekText { get; set; } = "Work week";
+
+    private string workWeekText => GetText(nameof(WorkWeekText), WorkWeekText, t => t.CalendarWorkWeekText);
 
     #endregion
 }

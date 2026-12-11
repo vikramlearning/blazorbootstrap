@@ -326,6 +326,20 @@ public partial class AutoComplete<TItem> : BlazorBootstrapComponentBase
             (Size.ToAutoCompleteSizeClass(), true));
 
     /// <summary>
+    /// Gets or sets the accessible name of the button that clears the input.
+    /// <para>
+    /// Default value is 'Clear'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Clear")]
+    [Description("Gets or sets the accessible name of the button that clears the input.")]
+    [Parameter]
+    public string ClearButtonAriaLabel { get; set; } = "Clear";
+
+    private string clearButtonAriaLabel => GetText(nameof(ClearButtonAriaLabel), ClearButtonAriaLabel, t => t.AutoCompleteClearButtonAriaLabel);
+
+    /// <summary>
     /// Gets or sets the data provider.
     /// <para>
     /// Default value is <see langword="null"/>.
@@ -377,6 +391,8 @@ public partial class AutoComplete<TItem> : BlazorBootstrapComponentBase
     [Parameter]
     public string EmptyText { get; set; } = "No records found.";
 
+    private string emptyText => GetText(nameof(EmptyText), EmptyText, t => t.AutoCompleteEmptyText);
+
     private string fieldCssClasses => EditContext?.FieldCssClass(fieldIdentifier) ?? "";
 
     /// <summary>
@@ -390,6 +406,8 @@ public partial class AutoComplete<TItem> : BlazorBootstrapComponentBase
     [Description("Gets or sets the message displayed while autocomplete results are loading.")]
     [Parameter]
     public string LoadingText { get; set; } = "Loading...";
+
+    private string loadingText => GetText(nameof(LoadingText), LoadingText, t => t.AutoCompleteLoadingText);
 
     /// <summary>
     /// This event fires immediately when the autocomplete selection changes by the user.

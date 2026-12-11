@@ -247,6 +247,8 @@ public partial class Navbar : BlazorBootstrapComponentBase
     [Parameter]
     public string OffcanvasCloseButtonAriaLabel { get; set; } = "Close";
 
+    private string offcanvasCloseButtonAriaLabel => GetText(nameof(OffcanvasCloseButtonAriaLabel), OffcanvasCloseButtonAriaLabel, t => t.NavbarOffcanvasCloseButtonAriaLabel);
+
     /// <summary>
     /// Gets or sets the side the offcanvas panel opens from when <see cref="CollapseMode" /> is <see cref="NavbarCollapseMode.Offcanvas" />.
     /// <para>
@@ -311,6 +313,8 @@ public partial class Navbar : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible label of the toggler button.")]
     [Parameter]
     public string TogglerAriaLabel { get; set; } = "Toggle navigation";
+
+    private string togglerAriaLabel => GetText(nameof(TogglerAriaLabel), TogglerAriaLabel, t => t.NavbarTogglerAriaLabel);
 
     /// <summary>
     /// Gets or sets where the toggler is placed relative to the brand.

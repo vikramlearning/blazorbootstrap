@@ -212,6 +212,23 @@
     <Demo Type="typeof(MindMap_Demo_12_Large_Tree)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>MindMap</b> has an English default. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the search texts: <code>SearchLabel</code>, <code>SearchPlaceholder</code>, <code>SearchNoMatchesText</code>, <code>SearchOneMatchText</code> and <code>SearchMatchesTextFormat</code> (<code>{0}</code> is the count).</li>
+                <li>Set <code>PathLabel</code> and the zoom texts <code>ZoomInText</code>, <code>ZoomOutText</code> and <code>ZoomResetText</code>.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(MindMap_Demo_13_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\MindMap\MindMap_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_MindMap;
     private const string pageTitle = "Blazor Mind Map";

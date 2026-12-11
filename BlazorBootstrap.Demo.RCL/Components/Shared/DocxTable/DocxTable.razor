@@ -20,7 +20,7 @@
                 <tbody>
                     @foreach (var propertyInfo in typeof(TItem).GetComponentParametersOnly())
                     {
-                        <DocxPropertyRow TItem="TItem" PropertyInfo="@propertyInfo" VersionContextType="@(VersionContextType ?? typeof(TItem))" AddedVersionOverrides="@AddedVersionOverrides" />
+                        <DocxPropertyRow TItem="TItem" PropertyInfo="@propertyInfo" VersionContextType="@(VersionContextType ?? typeof(TItem))" AddedVersionOverrides="@AddedVersionOverrides" DefaultValueOverrides="@DefaultValueOverrides" />
                     }
                 </tbody>
             </table>
@@ -43,7 +43,7 @@
                 <tbody>
                     @foreach (var propertyInfo in typeof(TItem).GetModelProperties())
                     {
-                        <DocxPropertyRow TItem="TItem" PropertyInfo="@propertyInfo" VersionContextType="@VersionContextType" AddedVersionOverrides="@AddedVersionOverrides" />
+                        <DocxPropertyRow TItem="TItem" PropertyInfo="@propertyInfo" VersionContextType="@VersionContextType" AddedVersionOverrides="@AddedVersionOverrides" DefaultValueOverrides="@DefaultValueOverrides" />
                     }
                 </tbody>
             </table>
@@ -120,6 +120,10 @@
 @code {
     [Parameter]
     public IReadOnlyDictionary<string, string>? AddedVersionOverrides { get; set; }
+
+    /// <summary>Default column text by parameter name, for a default that the [DefaultValue] cannot express (such as one taken from a parent).</summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, string>? DefaultValueOverrides { get; set; }
 
     [Parameter]
     public Type? VersionContextType { get; set; }

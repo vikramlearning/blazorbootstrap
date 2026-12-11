@@ -123,6 +123,8 @@ public partial class CalendarDatePicker : BlazorBootstrapComponentBase
     [Parameter]
     public string NextText { get; set; } = "Next";
 
+    private string nextText => GetText(nameof(NextText), NextText, t => t.CalendarNextText);
+
     /// <summary>
     /// This event fires when the user chooses a date.
     /// </summary>
@@ -142,6 +144,8 @@ public partial class CalendarDatePicker : BlazorBootstrapComponentBase
     [Description("Gets or sets the accessible name of the previous month button.")]
     [Parameter]
     public string PreviousText { get; set; } = "Previous";
+
+    private string previousText => GetText(nameof(PreviousText), PreviousText, t => t.CalendarPreviousText);
 
     /// <summary>
     /// Gets or sets today's date, which the picker outlines.

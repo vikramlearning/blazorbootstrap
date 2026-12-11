@@ -1,0 +1,22 @@
+﻿<div class="row">
+    <div class="col-md-5 col-sm-12">
+        <AutoComplete @bind-Value="customerName"
+                      TItem="Customer"
+                      DataProvider="CustomersDataProvider"
+                      PropertyName="CustomerName"
+                      Placeholder="Zoek een klant..."
+                      aria-label="Klant"
+                      LoadingText="Laden..."
+                      EmptyText="Geen klanten gevonden."
+                      ClearButtonAriaLabel="Wissen" />
+    </div>
+</div>
+
+@code {
+    private string? customerName;
+
+    private readonly List<Customer> customers = new() { new(1, "Anna de Vries"), new(2, "Bram Jansen"), new(3, "Chantal Bakker") };
+
+    private Task<AutoCompleteDataProviderResult<Customer>> CustomersDataProvider(AutoCompleteDataProviderRequest<Customer> request) =>
+        Task.FromResult(request.ApplyTo(customers.OrderBy(customer => customer.CustomerName)));
+}

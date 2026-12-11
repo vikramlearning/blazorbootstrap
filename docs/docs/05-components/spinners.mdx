@@ -213,3 +213,23 @@ The loading dots are a special indicator for a lightweight loading indicator.
 ```
 
 [See demo here.](https://demos.blazorbootstrap.com/demos/spinners#visible)
+
+### Translations
+
+Every built-in text of `Spinner` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Spinner VisuallyHiddenText="Laden..." />
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string SpinnerVisuallyHiddenText => localizer["Loading..."];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/spinners#translations)

@@ -41,6 +41,7 @@ The Blazor Bootstrap Grid component shows tabular data from a data source with c
 | ColumnChooserSearchPlaceholderText | string | `Search columns` | | Gets or sets the column search box placeholder and accessible name. | 4.1.0 |
 | Data | `IEnumerable<TItem>` | null | | Gets or sets the grid data. | 1.4.3 |
 | DataProvider | `GridDataProviderDelegate<TItem>` | null | | DataProvider is for items to render. The provider should always return an instance of `GridDataProviderResult`, and `null` is not allowed. | 1.0.0 |
+| DetailViewToggleAriaLabel | string | `Row details` | | Gets or sets the accessible name of the button that shows or hides a row's detail view. | 4.2.0 |
 | DisableAllRowsSelection | `Func<IEnumerable<TItem>, bool>?` | | | Enable or disable the header checkbox selection. | 1.8.0 |
 | DisableRowSelection | `Func<TItem, bool>?` | | | Enable or disable the row level checkbox selection. | 1.8.0 |
 | EmptyDataTemplate | RenderFragment | null | ✔️ | Template to render when there are no rows to display. | 1.0.0 |
@@ -3302,6 +3303,23 @@ In the example below, you will see translations related to pagination and filter
 ```
 
 [See demo here](https://demos.blazorbootstrap.com/demos/grid/translations)
+
+To translate every Grid at once, override the Grid members of your app-wide text set; a value set on the Grid and a `FiltersTranslationProvider` still win. See [Localization](/localization).
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string GridItemsPerPageText => localizer["Items per page"];
+    public override string GridPaginationItemsTextFormat => localizer["{0} - {1} of {2} items"];
+    public override string GridEnumFilterSelectText => localizer["Select"];
+    public override string GridEmptyText => localizer["No records to display"];
+    public override string GridDetailViewToggleAriaLabel => localizer["Row details"];
+    public override string GridFilterOperatorEqualsText => localizer["Equals"];
+    public override string GridFilterOperatorContainsText => localizer["Contains"];
+}
+```
+
 
 ### Fixed header
 

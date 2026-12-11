@@ -10,6 +10,9 @@ public static class RegisterServices
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddShowcaseServices();
 
+        // The Localization page's app-wide text set (English until a visitor turns on Dutch).
+        services.AddBlazorBootstrapTexts<DemoBlazorBootstrapTexts>();
+
         return services;
     }
 }

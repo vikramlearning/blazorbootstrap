@@ -1,0 +1,7 @@
+﻿<SortableList TItem="string" Data="items" Context="item" EmptyText="Geen taken">
+    <ItemTemplate>@item</ItemTemplate>
+</SortableList>
+
+@code {
+    private readonly List<string> items = new();
+}

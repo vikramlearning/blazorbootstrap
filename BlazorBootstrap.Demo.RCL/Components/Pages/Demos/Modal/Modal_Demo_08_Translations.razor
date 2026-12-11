@@ -1,0 +1,9 @@
+﻿<Button Color="ButtonColor.Primary" @onclick="() => modal.ShowAsync()">Toon venster</Button>
+
+<Modal @ref="modal" Title="Bewerken" CloseButtonAriaLabel="Sluiten" CloseIconColor="IconColor.Danger">
+    <BodyTemplate>Druk op Tab om de sluitknop te bereiken.</BodyTemplate>
+</Modal>
+
+@code {
+    private Modal modal = default!;
+}

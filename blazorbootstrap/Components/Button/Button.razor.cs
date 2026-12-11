@@ -4,6 +4,8 @@ public partial class Button : BlazorBootstrapComponentBase
 {
     #region Fields and Constants
 
+    private bool hasTooltip;
+
     private bool isFirstRenderComplete;
 
     private bool previousActive;
@@ -24,6 +26,9 @@ public partial class Button : BlazorBootstrapComponentBase
 
     private bool setButtonAttributesAgain;
 
+    // The text passed to ShowLoading, for that loading state only; null when the LoadingText parameter applies.
+    private string? showLoadingText;
+
     #endregion
 
     #region Methods
@@ -31,7 +36,8 @@ public partial class Button : BlazorBootstrapComponentBase
     /// <inheritdoc />
     protected override async ValueTask DisposeAsyncCore(bool disposing)
     {
-        if (disposing && !string.IsNullOrWhiteSpace(TooltipTitle) && IsRenderComplete)
+        // Dispose any tooltip this button created, also when its title has since become blank.
+        if (disposing && hasTooltip && IsRenderComplete)
             try
             {
                 await JSRuntime.InvokeVoidAsync("window.blazorBootstrap.tooltip.dispose", Element);
@@ -55,7 +61,18 @@ public partial class Button : BlazorBootstrapComponentBase
             isFirstRenderComplete = true;
 
             if (!string.IsNullOrWhiteSpace(TooltipTitle))
-                await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.initialize", Element);
+            {
+                if (Disabled)
+                {
+                    // A disabled button gets no tooltip, but an icon-only button still takes its name from the title.
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.syncName", Element, TooltipTitle);
+                }
+                else
+                {
+                    hasTooltip = true;
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.initialize", Element);
+                }
+            }
         }
 
         await base.OnAfterRenderAsync(firstRender);
@@ -83,6 +100,9 @@ public partial class Button : BlazorBootstrapComponentBase
     {
         if (isFirstRenderComplete)
         {
+            // A disabled button has no tooltip, so re-enabling it must create one even when the title is unchanged.
+            var tooltipNeededAgain = previousDisabled && !Disabled && !string.IsNullOrWhiteSpace(TooltipTitle);
+
             if (previousDisabled != Disabled)
             {
                 previousDisabled = Disabled;
@@ -132,10 +152,15 @@ public partial class Button : BlazorBootstrapComponentBase
             if (Disabled)
             {
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.dispose", Element);
+
+                // A disabled button gets no tooltip update, so keep a name derived from the title in step here.
+                if (previousTooltipTitle != TooltipTitle)
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.syncName", Element, TooltipTitle);
             }
-            else if (previousTooltipTitle != TooltipTitle || previousTooltipColor != TooltipColor)
+            else if (tooltipNeededAgain || previousTooltipTitle != TooltipTitle || previousTooltipColor != TooltipColor)
             {
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.dispose", Element);
+                hasTooltip = true;
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tooltip.update", Element, TooltipTitle);
             }
 
@@ -151,6 +176,8 @@ public partial class Button : BlazorBootstrapComponentBase
     [Description("Hides the loading state and enables the button.")]
     public void HideLoading()
     {
+        // The text passed to ShowLoading applies to that loading state only.
+        showLoadingText = null;
         Loading = false;
         Disabled = false;
         StateHasChanged();
@@ -164,13 +191,17 @@ public partial class Button : BlazorBootstrapComponentBase
     [Description("Shows the loading state and disables the button.")]
     public void ShowLoading(string text = "")
     {
-        LoadingText = text;
+        showLoadingText = text ?? string.Empty;
         Loading = true;
         Disabled = true;
         StateHasChanged();
     }
 
-    protected virtual RenderFragment ProvideDefaultLoadingTemplate() => builder => { builder.AddMarkupContent(0, $"<span class=\"spinner-border spinner-border-{(Size == ButtonSize.None ? ButtonSize.Medium : Size).ToButtonSpinnerSizeClass()}\" role=\"status\" aria-hidden=\"true\"></span> {LoadingText}"); };
+    protected virtual RenderFragment ProvideDefaultLoadingTemplate() => builder =>
+    {
+        builder.AddMarkupContent(0, $"<span class=\"spinner-border spinner-border-{(Size == ButtonSize.None ? ButtonSize.Medium : Size).ToButtonSpinnerSizeClass()}\" role=\"status\" aria-hidden=\"true\"></span>");
+        builder.AddContent(1, $" {loadingText}");
+    };
 
     private void SetAttributes()
     {
@@ -399,6 +430,8 @@ public partial class Button : BlazorBootstrapComponentBase
     [Description("Gets or sets the loading text. <b>LoadingTemplate</b> takes precedence.")]
     [Parameter]
     public string LoadingText { get; set; } = "Loading...";
+
+    private string loadingText => showLoadingText ?? GetText(nameof(LoadingText), LoadingText, t => t.ButtonLoadingText);
 
     /// <summary>
     /// Gets or sets the button outline.

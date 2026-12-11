@@ -47,6 +47,22 @@
     <Demo Type="typeof(Alert_Demo_06_Switch_Alert_Type_Dynamically)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Alert</b> has an English default. The example below sets the texts in <b>Dutch</b>; screen readers announce the Dutch names.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>CloseButtonAriaLabel</code> to name the close button in your language.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Alert_Demo_07_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Alerts\Alert_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Alerts;
     private const string pageTitle = "Blazor Alert";

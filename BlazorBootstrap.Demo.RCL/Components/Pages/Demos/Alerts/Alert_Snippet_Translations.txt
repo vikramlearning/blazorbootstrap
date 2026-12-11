@@ -1,0 +1,5 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string AlertCloseButtonAriaLabel => localizer["Close"];
+}

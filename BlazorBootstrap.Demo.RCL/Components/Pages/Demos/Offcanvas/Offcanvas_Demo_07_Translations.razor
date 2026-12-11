@@ -1,0 +1,9 @@
+﻿<Button Color="ButtonColor.Primary" @onclick="() => offcanvas.ShowAsync()">Toon paneel</Button>
+
+<Offcanvas @ref="offcanvas" Title="Instellingen" CloseButtonAriaLabel="Sluiten">
+    <BodyTemplate>Inhoud van het paneel.</BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+}

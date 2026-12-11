@@ -286,3 +286,40 @@ Above `ExpandBreakpoint` the menu shows inline. Use `NavbarExpand.Never` to keep
 ```
 
 [See demo here](https://demos.blazorbootstrap.com/demos/navbar#methods)
+
+### Translations
+
+Every built-in text of `Navbar` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Navbar BackgroundColor="BackgroundColor.BodyTertiary"
+        CollapseMode="NavbarCollapseMode.Offcanvas"
+        OffcanvasTitle="Menu"
+        AriaLabel="Hoofdnavigatie"
+        TogglerAriaLabel="Navigatie openen"
+        OffcanvasCloseButtonAriaLabel="Sluiten"
+        Class="mb-3">
+    <Brand>
+        <NavbarBrand Href="@DemoRouteConstants.Demos_URL_Navbar">Vertaald</NavbarBrand>
+    </Brand>
+    <ChildContent>
+        <NavbarNav Class="justify-content-end flex-grow-1 pe-3">
+            <NavbarItem Href="@DemoRouteConstants.Demos_URL_Navbar" Match="NavLinkMatch.All">Start</NavbarItem>
+            <NavbarItem Href="@DemoRouteConstants.Demos_URL_Localization">Lokalisatie</NavbarItem>
+        </NavbarNav>
+    </ChildContent>
+</Navbar>
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string NavbarTogglerAriaLabel => localizer["Toggle navigation"];
+    public override string NavbarOffcanvasCloseButtonAriaLabel => localizer["Close"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/navbar#translations)

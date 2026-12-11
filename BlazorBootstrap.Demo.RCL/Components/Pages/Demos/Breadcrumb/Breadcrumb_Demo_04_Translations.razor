@@ -1,0 +1,10 @@
+﻿<Breadcrumb Items="items" AriaLabel="Kruimelpad" />
+
+@code {
+    private readonly List<BreadcrumbItem> items = new()
+    {
+        new BreadcrumbItem { Text = "Start", Href = "/" },
+        new BreadcrumbItem { Text = "Bestellingen", Href = "/demos/breadcrumb" },
+        new BreadcrumbItem { Text = "Bestelling 1203", IsCurrentPage = true }
+    };
+}

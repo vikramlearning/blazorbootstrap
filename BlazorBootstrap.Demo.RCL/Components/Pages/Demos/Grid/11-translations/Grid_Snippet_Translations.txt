@@ -1,0 +1,11 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string GridItemsPerPageText => localizer["Items per page"];
+    public override string GridPaginationItemsTextFormat => localizer["{0} - {1} of {2} items"];
+    public override string GridEnumFilterSelectText => localizer["Select"];
+    public override string GridEmptyText => localizer["No records to display"];
+    public override string GridDetailViewToggleAriaLabel => localizer["Row details"];
+    public override string GridFilterOperatorEqualsText => localizer["Equals"];
+    public override string GridFilterOperatorContainsText => localizer["Contains"];
+}

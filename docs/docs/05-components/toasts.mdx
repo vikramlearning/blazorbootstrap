@@ -30,6 +30,7 @@ Blazor Toasts are lightweight notifications designed to mimic the push notificat
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
 | AutoHide | bool | false | | Gets or sets the auto hide state. | 1.0.0 |
+| CloseButtonAriaLabel | string | `Close` | | Gets or sets the accessible name of each toast's close button. | 4.2.0 |
 | Delay | int | 5000 | | Gets or sets the delay in milliseconds before hiding the toast. | 1.0.0 |
 | Messages | `List<ToastMessage>` | null | ✔️ | Gets or sets the toast messages. | 1.0.0 |
 | Placement | `ToastsPlacement` | `ToastsPlacement.TopRight` | | Gets or sets the toast placement. | 1.0.0 |
@@ -340,3 +341,37 @@ Use `Notify(...)` for the common single `Toasts` host scenario. If your app regi
     }
 }
 ```
+
+### Translations
+
+Every built-in text of `Toasts` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<Button Color="ButtonColor.Primary" @onclick="ShowToasts">Toon meldingen</Button>
+
+<Toasts class="p-3" Messages="messages" AutoHide="false" Placement="ToastsPlacement.TopRight" CloseButtonAriaLabel="Sluiten" />
+
+@code {
+    private readonly List<ToastMessage> messages = new();
+
+    private void ShowToasts()
+    {
+        // with a title: rendered as Toast
+        messages.Add(new ToastMessage(ToastType.Success, "Opgeslagen", "Je wijzigingen zijn bewaard.") { HelpText = "zojuist" });
+        // without a title: rendered as SimpleToast
+        messages.Add(new ToastMessage(ToastType.Success, "Je wijzigingen zijn bewaard."));
+    }
+}
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string ToastCloseButtonAriaLabel => localizer["Close"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/toasts#translations)

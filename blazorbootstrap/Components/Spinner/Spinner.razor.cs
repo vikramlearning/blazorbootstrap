@@ -139,5 +139,7 @@ public partial class Spinner : BlazorBootstrapComponentBase
     [Parameter]
     public string VisuallyHiddenText { get; set; } = "Loading...";
 
+    private string visuallyHiddenText => GetText(nameof(VisuallyHiddenText), VisuallyHiddenText, t => t.SpinnerVisuallyHiddenText);
+
     #endregion
 }

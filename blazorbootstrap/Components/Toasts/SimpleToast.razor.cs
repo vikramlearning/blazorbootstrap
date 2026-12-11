@@ -4,7 +4,19 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
 {
     #region Fields and Constants
 
+    /// <summary>
+    /// Set once the toast has been shown through JS interop (only ever in interactive rendering), so disposal after
+    /// prerendering, when JS interop throws, does not call it.
+    /// </summary>
+    private bool isShowRequested;
+
     private DotNetObjectReference<SimpleToast>? objRef;
+
+    /// <summary>
+    /// Identifies this component's toast element to the script, which keeps it from ShowAsync until dispose. Unlike
+    /// <c>Id</c>, it is never shared with another toast, so dispose and hide reach this component's own element.
+    /// </summary>
+    private readonly string scriptKey = IdUtility.GetNextId();
 
     #endregion
 
@@ -15,7 +27,21 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
-            await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
+            if (isShowRequested)
+            {
+                // A failure here (the script missing or failing, or ShowAsync called by the app while prerendering) must not
+                // escape disposal, where it would end a Server circuit.
+                try
+                {
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id, scriptKey);
+                }
+                catch (JSException)
+                {
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }
 
             objRef?.Dispose();
         }
@@ -53,12 +79,16 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     /// <summary>
     /// Hides an element’s toast.
     /// </summary>
-    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id);
+    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id, scriptKey);
 
     /// <summary>
     /// Reveals an element’s toast.
     /// </summary>
-    public async Task ShowAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+    public async Task ShowAsync()
+    {
+        isShowRequested = true;
+        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef, scriptKey);
+    }
 
     #endregion
 
@@ -78,6 +108,20 @@ public partial class SimpleToast : BlazorBootstrapComponentBase
     /// </summary>
     [Parameter]
     public bool AutoHide { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the accessible name of the close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Gets or sets the accessible name of the close button.")]
+    [Parameter]
+    public string CloseButtonAriaLabel { get; set; } = "Close";
+
+    private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.ToastCloseButtonAriaLabel);
 
     private string CloseButtonClass => $"btn-close-{ToastMessage!.Type.ToToastTextColorClass()}";
 

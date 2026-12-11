@@ -311,6 +311,22 @@
     <Demo Type="typeof(Table_Demo_19_Row_Index)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Table</b> has an English default. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>EmptyText</code> for the row an empty table shows.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Table_Demo_20_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Table\Table_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Table;
     private const string pageTitle = "Blazor Table";

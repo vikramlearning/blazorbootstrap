@@ -47,16 +47,19 @@ public partial class CarouselItem : BlazorBootstrapComponentBase
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// The amount of time to delay between automatically cycling an item.
+    /// The amount of time to delay between automatically cycling an item. When not set, the Carousel's Interval applies.
     /// <para>
-    /// Default value is 5000 milliseconds.
+    /// Default value is the Carousel's <see cref="Carousel.Interval" /> (5000 milliseconds unless the Carousel sets it).
     /// </para>
     /// </summary>
     [AddedVersion("3.0.0")]
     [DefaultValue(5000)]
-    [Description("The amount of time to delay between automatically cycling an item.")]
+    [Description("The amount of time to delay between automatically cycling an item. When not set, the Carousel's <b>Interval</b> applies.")]
     [Parameter]
     public int Interval { get; set; } = 5000;
+
+    // An item without its own Interval uses the Carousel's, since Bootstrap lets an item's value override the Carousel's.
+    private int itemInterval => IsParameterSupplied(nameof(Interval)) ? Interval : Parent?.Interval ?? Interval;
 
     /// <summary>
     /// Gets or sets the aria-label.

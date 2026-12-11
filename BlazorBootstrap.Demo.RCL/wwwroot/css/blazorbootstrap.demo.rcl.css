@@ -313,6 +313,48 @@ h1:focus-visible {
     }
 }
 
+/* Developer quotes: a "Show all" disclosure whose summary is an outline button centered under the first three. */
+.bd-home-quote blockquote {
+    font-size: 1rem;
+}
+
+.bd-home-quotes-toggle {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    margin-inline: auto;
+    list-style: none;
+}
+
+    .bd-home-quotes-toggle::-webkit-details-marker {
+        display: none;
+    }
+
+/* Only one label is in the accessibility tree at a time, so the toggle's name follows its state. */
+.bd-home-quotes-hide,
+.bd-home-quotes-more[open] .bd-home-quotes-show {
+    display: none;
+}
+
+.bd-home-quotes-more[open] .bd-home-quotes-hide {
+    display: inline;
+}
+
+.bd-home-quotes-more[open] .bd-home-quotes-chevron {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bd-home-quotes-chevron {
+        transition: transform .15s ease-in-out;
+    }
+}
+
+[data-bs-theme=dark] .bd-home-quotes-toggle {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+    --bs-btn-border-color: var(--bs-primary-text-emphasis);
+}
+
 /* Full catalog disclosure. */
 .bd-home-all-toggle {
     list-style: none;

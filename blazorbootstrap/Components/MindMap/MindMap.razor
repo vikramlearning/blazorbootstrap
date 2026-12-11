@@ -15,8 +15,8 @@
                 <input id="@($"{Id}-search")"
                        type="search"
                        class="form-control form-control-sm bb-mind-map-search"
-                       placeholder="@SearchPlaceholder"
-                       aria-label="@SearchLabel"
+                       placeholder="@searchPlaceholder"
+                       aria-label="@searchLabel"
                        autocomplete="off"
                        value="@searchInput"
                        @oninput="OnSearchInputAsync" />
@@ -25,10 +25,10 @@
             @if (AllowZoom)
             {
                 <div class="d-flex align-items-center gap-1 ms-auto bb-mind-map-zoom">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="@ZoomOutText" title="@ZoomOutText" disabled="@(zoom <= ZoomMinimum)" @onclick="OnZoomOut">−</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="@zoomOutText" title="@zoomOutText" disabled="@(zoom <= ZoomMinimum)" @onclick="OnZoomOut">−</button>
                     <span class="small font-monospace bb-mind-map-zoom-value">@zoom%</span>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="@ZoomInText" title="@ZoomInText" disabled="@(zoom >= ZoomMaximum)" @onclick="OnZoomIn">+</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(zoom == ZoomDefault)" @onclick="OnZoomReset">@ZoomResetText</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="@zoomInText" title="@zoomInText" disabled="@(zoom >= ZoomMaximum)" @onclick="OnZoomIn">+</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(zoom == ZoomDefault)" @onclick="OnZoomReset">@zoomResetText</button>
                 </div>
             }
         </div>
@@ -50,7 +50,7 @@
 
     @if (ShowPath)
     {
-        <nav class="bb-mind-map-path mt-2" aria-label="@PathLabel">
+        <nav class="bb-mind-map-path mt-2" aria-label="@pathLabel">
             <ol class="breadcrumb small mb-0">
                 @{
                     var path = GetSelectedPath();

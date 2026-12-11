@@ -24,9 +24,10 @@
                     Class="border-0 position-absolute end-0"
                     Style="@DeleteButtonStyle"
                     Disabled="@Disabled"
+                    aria-label="@clearButtonAriaLabel"
                     @onclick="ClearInputTextAsync">
 
-                <Icon Name="IconName.XLg"></Icon>
+                <Icon Name="IconName.XLg" aria-hidden="true"></Icon>
 
             </Button>
         }
@@ -40,11 +41,11 @@
             }
             else if (searchInProgress)
             {
-                <li class="dropdown-item">@LoadingText</li>
+                <li class="dropdown-item">@loadingText</li>
             }
             else
             {
-                <li class="dropdown-item">@EmptyText</li>
+                <li class="dropdown-item">@emptyText</li>
             }
         </ul>
     </div>

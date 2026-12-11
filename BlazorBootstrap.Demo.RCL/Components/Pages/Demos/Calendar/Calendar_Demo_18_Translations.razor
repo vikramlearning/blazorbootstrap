@@ -1,0 +1,20 @@
+﻿<Calendar TItem="Appointment"
+          AriaLabel="Teamagenda"
+          TodayText="Vandaag"
+          PreviousText="Vorige"
+          NextText="Volgende"
+          ViewText="Weergave"
+          MonthText="Maand"
+          WeekText="Week"
+          WorkWeekText="Werkweek"
+          DayText="Dag"
+          AgendaText="Agenda"
+          AllDayText="Hele dag"
+          EmptyText="Geen afspraken"
+          MoreTextFormat="+{0} meer"
+          WeekNumberText="Wk"
+          CloseText="Sluiten" />
+
+@code {
+    private record Appointment(string Title, DateTime Start, DateTime End);
+}

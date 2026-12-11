@@ -1,0 +1,9 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string ThemeSwitcherLightText => localizer["Light"];
+    public override string ThemeSwitcherDarkText => localizer["Dark"];
+    public override string ThemeSwitcherAutoText => localizer["Auto"];
+    public override string ThemeSwitcherToggleText => localizer["Toggle theme"];
+    public override string ThemeSwitcherToggleAriaLabelFormat => localizer["Toggle theme ({0})"];
+}

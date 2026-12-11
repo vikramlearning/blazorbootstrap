@@ -1,0 +1,15 @@
+﻿<Button Color="ButtonColor.Primary" @onclick="ShowToasts">Toon meldingen</Button>
+
+<Toasts class="p-3" Messages="messages" AutoHide="false" Placement="ToastsPlacement.TopRight" CloseButtonAriaLabel="Sluiten" />
+
+@code {
+    private readonly List<ToastMessage> messages = new();
+
+    private void ShowToasts()
+    {
+        // with a title: rendered as Toast
+        messages.Add(new ToastMessage(ToastType.Success, "Opgeslagen", "Je wijzigingen zijn bewaard.") { HelpText = "zojuist" });
+        // without a title: rendered as SimpleToast
+        messages.Add(new ToastMessage(ToastType.Success, "Je wijzigingen zijn bewaard."));
+    }
+}

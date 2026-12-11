@@ -6,7 +6,27 @@ public partial class Toast : BlazorBootstrapComponentBase
 
     private string? customIconName;
 
+    /// <summary>
+    /// Set once the toast has been shown through JS interop (only ever in interactive rendering), so disposal releases
+    /// its script state, also when it is removed while that first call is in flight. Never set while prerendering,
+    /// when JS interop throws.
+    /// </summary>
+    private bool isShowRequested;
+
     private DotNetObjectReference<Toast> objRef = default!;
+
+    /// <summary>
+    /// Identifies this component's toast element to the script, which keeps it from ShowAsync until dispose. Unlike
+    /// <c>Id</c>, it is never shared with another toast, so dispose and hide reach this component's own element.
+    /// </summary>
+    private readonly string scriptKey = IdUtility.GetNextId();
+
+    /// <summary>
+    /// Stops the auto-hide progress-bar loop when the toast is disposed. Only cancelled, never disposed: it has no timer
+    /// or linked tokens to release, and the loop may still read its token after disposal (the toast can be disposed
+    /// while its first ShowAsync call is in flight).
+    /// </summary>
+    private readonly CancellationTokenSource progressCancellation = new();
 
     private ProgressBar toastProgressBar = default!;
 
@@ -21,8 +41,23 @@ public partial class Toast : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
-            if (IsRenderComplete)
-                await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id);
+            progressCancellation.Cancel();
+
+            if (isShowRequested)
+            {
+                // A failure here (the script missing or failing, or ShowAsync called by the app while prerendering) must not
+                // escape disposal, where it would end a Server circuit.
+                try
+                {
+                    await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.dispose", Id, scriptKey);
+                }
+                catch (JSException)
+                {
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }
 
             objRef?.Dispose();
         }
@@ -32,23 +67,34 @@ public partial class Toast : BlazorBootstrapComponentBase
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        //await base.OnAfterRenderAsync(firstRender);
-
         if (firstRender)
             await ShowAsync();
 
-        if (firstRender && AutoHide && Delay > 0)
+        // Before the progress-bar loop below, which runs for about Delay.
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender && AutoHide && Delay > 0 && !progressCancellation.IsCancellationRequested)
         {
-            var decrementWidth = (double)10000 / Delay;
+            // A Delay under 100 ms empties the bar on the first tick.
+            var decrementWidth = Math.Min((double)10000 / Delay, 100);
+            var cancellationToken = progressCancellation.Token;
             using var periodicTimer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
 
-            while (await periodicTimer.WaitForNextTickAsync())
+            while (true)
             {
+                try
+                {
+                    if (!await periodicTimer.WaitForNextTickAsync(cancellationToken))
+                        break;
+                }
+                catch (OperationCanceledException)
+                {
+                    // The toast was disposed.
+                    break;
+                }
+
                 if (toastProgressBarWidth == 0)
                     break;
-
-                if (decrementWidth is < 0 or > 100)
-                    continue;
 
                 if (toastProgressBarWidth - decrementWidth < 0)
                     toastProgressBarWidth = 0;
@@ -58,8 +104,6 @@ public partial class Toast : BlazorBootstrapComponentBase
                 StateHasChanged();
             }
         }
-
-        await base.OnAfterRenderAsync(firstRender);
     }
 
     protected override async Task OnInitializedAsync()
@@ -86,12 +130,16 @@ public partial class Toast : BlazorBootstrapComponentBase
     /// <summary>
     /// Hides an element’s toast.
     /// </summary>
-    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id);
+    public async Task HideAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.hide", Id, scriptKey);
 
     /// <summary>
     /// Reveals an element’s toast.
     /// </summary>
-    public async Task ShowAsync() => await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef);
+    public async Task ShowAsync()
+    {
+        isShowRequested = true;
+        await SafeInvokeVoidAsync("window.blazorBootstrap.toasts.show", Id, AutoHide, Delay, objRef, scriptKey);
+    }
 
     private string GetIconClass() =>
         ToastMessage.Type switch
@@ -152,6 +200,20 @@ public partial class Toast : BlazorBootstrapComponentBase
     /// </summary>
     [Parameter]
     public bool AutoHide { get; set; }
+
+    /// <summary>
+    /// Gets or sets the accessible name of the close button.
+    /// <para>
+    /// Default value is 'Close'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Close")]
+    [Description("Gets or sets the accessible name of the close button.")]
+    [Parameter]
+    public string CloseButtonAriaLabel { get; set; } = "Close";
+
+    private string closeButtonAriaLabel => GetText(nameof(CloseButtonAriaLabel), CloseButtonAriaLabel, t => t.ToastCloseButtonAriaLabel);
 
     /// <summary>
     /// Gets or sets the delay in milliseconds before hiding the toast.

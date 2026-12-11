@@ -37,6 +37,24 @@
     <Demo Type="typeof(Pagination_Demo_06_Events)" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>Pagination</b> has an English default. The example below sets the texts in <b>Dutch</b>; screen readers announce the Dutch names.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>NavigationAriaLabel</code> to name the navigation landmark; give each pagination on a page its own name.</li>
+                <li>Set <code>FirstLinkText</code>, <code>PreviousLinkText</code>, <code>NextLinkText</code> and <code>LastLinkText</code>; with icons they become the links' accessible names.</li>
+                <li>Set <code>PreviousPagesLinkText</code> and <code>NextPagesLinkText</code> to name the ellipsis links.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(Pagination_Demo_07_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Pagination\Pagination_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_Pagination;
     private const string pageTitle = "Blazor Pagination";

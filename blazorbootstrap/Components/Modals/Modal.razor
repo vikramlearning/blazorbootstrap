@@ -20,7 +20,9 @@
 
                         @if (ShowCloseButton)
                         {
-                            <Icon Color="@CloseIconColor" Name="IconName.XLg" role="button" @onclick="HideAsync"></Icon>
+                            <button type="button" class="bb-modal-close p-0 border-0 bg-transparent text-reset" aria-label="@closeButtonAriaLabel" @onclick="HideAsync">
+                                <Icon Color="@CloseIconColor" Name="IconName.XLg" aria-hidden="true"></Icon>
+                            </button>
                         }
                     </div>
                 }
@@ -53,7 +55,7 @@
                 else if (showFooterButton)
                 {
                     <div class="modal-footer @FooterCssClass">
-                        <Button Class="@footerButtonCSSClass" Color="@footerButtonColor" data-bs-dismiss="modal" aria-label="Close">@footerButtonText</Button>
+                        <Button Class="@footerButtonCSSClass" Color="@footerButtonColor" data-bs-dismiss="modal">@GetText(footerButtonText, t => t.ModalOptionFooterButtonText)</Button>
                     </div>
                 }
             }

@@ -15,7 +15,7 @@
             @if (Owner.ShowWeekNumbers && grid.Days.Length > 0)
             {
                 <div class="bb-calendar-time-gutter bb-calendar-week-number small text-body-secondary text-truncate" role="presentation">
-                    @($"{Owner.WeekNumberText} {Owner.GetWeekNumber(CalendarLayout.GetWeekStart(grid.Days[0], Owner.EffectiveFirstDayOfWeek))}")
+                    @($"{Owner.EffectiveWeekNumberText} {Owner.GetWeekNumber(CalendarLayout.GetWeekStart(grid.Days[0], Owner.EffectiveFirstDayOfWeek))}")
                 </div>
             }
             else
@@ -43,7 +43,7 @@
             <div class="bb-calendar-time-gutter bb-calendar-allday-label small text-body-secondary text-truncate"
                  style="grid-column: 1; grid-row: 1 / span @allDayRows;"
                  role="rowheader">
-                @Owner.AllDayText
+                @Owner.EffectiveAllDayText
             </div>
             @for (var column = 0; column < grid.Days.Length; column++)
             {
@@ -54,7 +54,7 @@
                      role="gridcell"
                      tabindex="-1"
                      aria-selected="@(Owner.SelectedDay == day ? "true" : "false")"
-                     aria-label="@($"{Owner.AllDayText}, {Owner.GetDayAriaLabel(day)}")"
+                     aria-label="@($"{Owner.EffectiveAllDayText}, {Owner.GetDayAriaLabel(day)}")"
                      data-bb-date="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
                      @onclick="() => Owner.HandleDayClickAsync(day)"></div>
             }

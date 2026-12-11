@@ -13,7 +13,7 @@
                         bool isActiveItem = (i == activeIndex);
                         string? itemClass = isActiveItem ? "active" : null;
                         string? ariaCurrent = isActiveItem ? "true" : null;
-                        string? label = item.Label ?? $"Slide {i + 1}";
+                        string? label = item.Label ?? FormatText(nameof(IndicatorAriaLabelFormat), IndicatorAriaLabelFormat, t => t.CarouselIndicatorAriaLabelFormat, i + 1);
 
                         <button type="button"
                                 class="@itemClass"
@@ -35,11 +35,11 @@
         {
             <button class="carousel-control-prev" type="button" @onclick="async () => await ShowPreviousItemAsync()">
                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
+                <span class="visually-hidden">@previousButtonText</span>
             </button>
             <button class="carousel-control-next" type="button" @onclick="async () => await ShowNextItemAsync()">
                 <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
+                <span class="visually-hidden">@nextButtonText</span>
             </button>
         }
     </div>

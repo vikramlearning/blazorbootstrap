@@ -9,7 +9,7 @@
       data-bs-placement="@placement"
       data-bs-custom-class="@colorClass"
       data-bs-html="@(IsHtml ? "true" : "false")"
-      title="@Title"
+      title="@(string.IsNullOrWhiteSpace(Title) ? null : Title)"
       @attributes="@AdditionalAttributes">
     @ChildContent
 </span>

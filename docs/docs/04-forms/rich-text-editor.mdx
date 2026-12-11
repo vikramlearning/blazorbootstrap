@@ -125,3 +125,202 @@ These browser-side rules provide consistent UI feedback. Continue to validate up
 The browser module removes unsafe elements, event handlers, unsupported attributes, and unsafe URL schemes before content renders or is emitted. HTTPS image URLs are required. Browser filtering is defense in depth: validate uploads and sanitize HTML again on the server before persistence or markup rendering.
 
 The demo stores a draft under `advanced-rich-text-editor-document` in `sessionStorage`; it does not use local storage.
+
+## Text parameters
+
+Every built-in text of the editor is a parameter with an English default.
+
+| Name | Type | Default | Required | Description | Added Version |
+|:--|:--|:--|:--|:--|:--|
+| AddColumnLeftText | string | `Add column to the left` | | Gets or sets the table menu item that adds a column to the left. | 4.2.0 |
+| AddColumnRightText | string | `Add column to the right` | | Gets or sets the table menu item that adds a column to the right. | 4.2.0 |
+| AddRowAboveText | string | `Add row above` | | Gets or sets the table menu item that adds a row above. | 4.2.0 |
+| AddRowBelowText | string | `Add row below` | | Gets or sets the table menu item that adds a row below. | 4.2.0 |
+| AlignCenterButtonTitle | string | `Align center` | | Gets or sets the tooltip and accessible name of the Align center toolbar button. | 4.2.0 |
+| AlignJustifyButtonTitle | string | `Align justify` | | Gets or sets the tooltip and accessible name of the Align justify toolbar button. | 4.2.0 |
+| AlignLeftButtonTitle | string | `Align left` | | Gets or sets the tooltip and accessible name of the Align left toolbar button. | 4.2.0 |
+| AlignmentGroupAriaLabel | string | `Alignment` | | Gets or sets the accessible name of the alignment toolbar group. | 4.2.0 |
+| AlignRightButtonTitle | string | `Align right` | | Gets or sets the tooltip and accessible name of the Align right toolbar button. | 4.2.0 |
+| AlternativeTextInvalidText | string | `Provide alternative text or mark this image as decorative.` | | Gets or sets the validation message of the image alternative text field. | 4.2.0 |
+| AlternativeTextLabelText | string | `Alternative text` | | Gets or sets the label of the image alternative text field. | 4.2.0 |
+| ApplyHighlightColorAriaLabel | string | `Apply highlight color` | | Gets or sets the accessible name of the apply highlight color button. | 4.2.0 |
+| ApplyHighlightColorTitle | string | `Apply selected highlight color` | | Gets or sets the tooltip of the apply highlight color button. | 4.2.0 |
+| ApplyTextColorAriaLabel | string | `Apply text color` | | Gets or sets the accessible name of the apply text color button. | 4.2.0 |
+| ApplyTextColorTitle | string | `Apply selected text color` | | Gets or sets the tooltip of the apply text color button. | 4.2.0 |
+| AutomaticColorText | string | `Automatic` | | Gets or sets the name of the automatic text color. | 4.2.0 |
+| BlockquoteButtonTitle | string | `Blockquote` | | Gets or sets the tooltip and accessible name of the Blockquote toolbar button. | 4.2.0 |
+| BlockQuoteText | string | `Block quote` | | Gets or sets the footer name of a block quote. | 4.2.0 |
+| BlocksGroupAriaLabel | string | `Blocks and view` | | Gets or sets the accessible name of the blocks and view toolbar group. | 4.2.0 |
+| BlueColorText | string | `Blue` | | Gets or sets the name of the blue color. | 4.2.0 |
+| BoldButtonTitle | string | `Bold` | | Gets or sets the tooltip and accessible name of the Bold toolbar button. | 4.2.0 |
+| CancelButtonText | string | `Cancel` | | Gets or sets the text of the dialog cancel buttons. | 4.2.0 |
+| CaptionLabelText | string | `Caption (optional)` | | Gets or sets the label of the image caption field. | 4.2.0 |
+| CaptionText | string | `Caption` | | Gets or sets the name of the caption block style. | 4.2.0 |
+| CenteredText | string | `Centered` | | Gets or sets the name of centered alignment, in the footer and the image alignment list. | 4.2.0 |
+| CharacterCountTextFormat | string | `{0} characters` | | Gets or sets the footer character count format; `{0}` is the count. Only `{0}` is supported, without a format specifier. | 4.2.0 |
+| ChooseHighlightColorText | string | `Choose highlight color` | | Gets or sets the name and tooltip of the highlight color menu button. | 4.2.0 |
+| ChooseTextColorText | string | `Choose text color` | | Gets or sets the name and tooltip of the text color menu button. | 4.2.0 |
+| ClearFormattingButtonTitle | string | `Clear formatting` | | Gets or sets the tooltip and accessible name of the Clear formatting toolbar button. | 4.2.0 |
+| CloseButtonAriaLabel | string | `Close` | | Gets or sets the accessible name of the dialog close buttons. | 4.2.0 |
+| CodeBlockButtonTitle | string | `Code block` | | Gets or sets the tooltip and accessible name of the Code block toolbar button. | 4.2.0 |
+| CodeBlockText | string | `Code block` | | Gets or sets the footer name of a code block. | 4.2.0 |
+| ColumnsLabelText | string | `Columns` | | Gets or sets the label of the table columns field. | 4.2.0 |
+| DecorativeImageText | string | `Decorative image` | | Gets or sets the label of the decorative image checkbox. | 4.2.0 |
+| DeleteColumnText | string | `Delete column` | | Gets or sets the table menu item that deletes the column. | 4.2.0 |
+| DeleteRowText | string | `Delete row` | | Gets or sets the table menu item that deletes the row. | 4.2.0 |
+| DeleteTableText | string | `Delete table` | | Gets or sets the table menu item that deletes the table. | 4.2.0 |
+| DisabledToolbarTooltipText | string | `Editing is disabled` | | Gets or sets the tooltip shown over the toolbar while the editor is disabled. | 4.2.0 |
+| EditImageDialogTitle | string | `Edit image` | | Gets or sets the title of the image dialog when editing. | 4.2.0 |
+| EditLinkDialogTitle | string | `Edit link` | | Gets or sets the title of the link dialog when editing. | 4.2.0 |
+| FigureOptionText | string | `Figure with optional caption` | | Gets or sets the name of the figure render option. | 4.2.0 |
+| FullscreenButtonTitle | string | `Fullscreen` | | Gets or sets the tooltip and accessible name of the Fullscreen toolbar button. | 4.2.0 |
+| GreenColorText | string | `Green` | | Gets or sets the name of the green color. | 4.2.0 |
+| Heading1Text | string | `Heading 1` | | Gets or sets the name of the Heading 1 block style. | 4.2.0 |
+| Heading2Text | string | `Heading 2` | | Gets or sets the name of the Heading 2 block style. | 4.2.0 |
+| Heading3Text | string | `Heading 3` | | Gets or sets the name of the Heading 3 block style. | 4.2.0 |
+| Heading4Text | string | `Heading 4` | | Gets or sets the name of the Heading 4 block style. | 4.2.0 |
+| Heading5Text | string | `Heading 5` | | Gets or sets the name of the Heading 5 block style. | 4.2.0 |
+| Heading6Text | string | `Heading 6` | | Gets or sets the name of the Heading 6 block style. | 4.2.0 |
+| HeightLabelText | string | `Height (px)` | | Gets or sets the label of the image height field. | 4.2.0 |
+| HighlightColorGroupAriaLabel | string | `Highlight color` | | Gets or sets the accessible name of the highlight color toolbar group. | 4.2.0 |
+| HistoryGroupAriaLabel | string | `History` | | Gets or sets the accessible name of the history toolbar group. | 4.2.0 |
+| ImageAlignmentLabelText | string | `Alignment` | | Gets or sets the label of the image alignment list. | 4.2.0 |
+| ImageContentMismatchText | string | `The selected file content does not match its image type.` | | Gets or sets the message shown when the file content does not match its image type. | 4.2.0 |
+| ImageContentTypeInvalidText | string | `The selected file does not have the expected image content type.` | | Gets or sets the message shown when the selected file has an unexpected content type. | 4.2.0 |
+| ImageFileLabelText | string | `Image file` | | Gets or sets the label of the image file field. | 4.2.0 |
+| ImageInsertPositionLostText | string | `Close this dialog, place the cursor where the image belongs, then open Image again.` | | Gets or sets the message shown when the insert position is lost. | 4.2.0 |
+| ImagePreviewAltText | string | `Image preview` | | Gets or sets the alternative text of the image preview. | 4.2.0 |
+| ImageSettingsAriaLabel | string | `Scrollable image settings` | | Gets or sets the accessible name of the scrollable image settings area. | 4.2.0 |
+| ImageSizeInvalidText | string | `Enter whole-number width and height values greater than zero.` | | Gets or sets the message shown for an invalid image size. | 4.2.0 |
+| ImageTitleLabelText | string | `Image title (optional)` | | Gets or sets the label of the image title field. | 4.2.0 |
+| ImageTooLargeText | string | `The selected image exceeds the maximum allowed size.` | | Gets or sets the message shown when the selected image is too large. | 4.2.0 |
+| ImageTypeNotAllowedText | string | `The selected image type is not allowed.` | | Gets or sets the message shown when the selected image type is not allowed. | 4.2.0 |
+| ImageUploadedStatusText | string | `Image uploaded. Review its accessibility options, then insert it.` | | Gets or sets the status announced after an image uploads. | 4.2.0 |
+| ImageUploadFailedText | string | `The image could not be uploaded.` | | Gets or sets the message shown when the image upload fails. | 4.2.0 |
+| ImageUploadHandlerMissingText | string | `An image upload handler is not configured.` | | Gets or sets the message shown when no image upload handler is configured. | 4.2.0 |
+| ImageUploadHelpTextFormat | string | `Selecting a file uploads it through the host application's configured handler. Allowed types: {0}. Maximum size: {1} MB.` | | Gets or sets the help text format of the image file field; `{0}` is the allowed types and `{1}` the maximum size in MB. | 4.2.0 |
+| ImageUploadProgressAriaLabel | string | `Image upload in progress` | | Gets or sets the accessible name of the image upload progress bar. | 4.2.0 |
+| ImageUploadUrlNotPermittedText | string | `The upload did not return a permitted HTTPS image URL.` | | Gets or sets the message shown when the upload returns a URL that is not permitted. | 4.2.0 |
+| ImageUrlHelpText | string | `Only HTTPS URLs are accepted. Extensionless URLs are verified by loading the image.` | | Gets or sets the help text of the image URL field. | 4.2.0 |
+| ImageUrlInvalidText | string | `Enter a valid permitted HTTPS image URL with an allowed extension.` | | Gets or sets the message shown for an invalid image URL. | 4.2.0 |
+| ImageUrlLabelText | string | `HTTPS image URL` | | Gets or sets the label of the image URL field. | 4.2.0 |
+| ImageUrlLoadFailedText | string | `The image could not be loaded from this URL.` | | Gets or sets the message shown when an image URL cannot be loaded. | 4.2.0 |
+| ImageUrlNotPermittedText | string | `This image URL is not permitted by the current security policy.` | | Gets or sets the message shown for an image URL the security policy blocks. | 4.2.0 |
+| ImageUrlTabText | string | `Image URL` | | Gets or sets the text of the image URL tab. | 4.2.0 |
+| IndentButtonTitle | string | `Indent` | | Gets or sets the tooltip and accessible name of the Indent toolbar button. | 4.2.0 |
+| InlineText | string | `Inline` | | Gets or sets the name of inline image alignment. | 4.2.0 |
+| InsertGroupAriaLabel | string | `Insert content` | | Gets or sets the accessible name of the insert content toolbar group. | 4.2.0 |
+| InsertHorizontalRuleButtonTitle | string | `Insert horizontal rule` | | Gets or sets the tooltip and accessible name of the Insert horizontal rule toolbar button. | 4.2.0 |
+| InsertImageButtonTitle | string | `Insert image` | | Gets or sets the tooltip and accessible name of the Insert image toolbar button. | 4.2.0 |
+| InsertImageDialogTitle | string | `Insert image` | | Gets or sets the title of the image dialog when inserting. | 4.2.0 |
+| InsertImageSubmitText | string | `Insert image` | | Gets or sets the submit button text of the image dialog when inserting. | 4.2.0 |
+| InsertLinkButtonTitle | string | `Insert link` | | Gets or sets the tooltip and accessible name of the Insert link toolbar button. | 4.2.0 |
+| InsertLinkDialogTitle | string | `Insert link` | | Gets or sets the title of the link dialog when inserting. | 4.2.0 |
+| InsertLinkSubmitText | string | `Insert link` | | Gets or sets the submit button text of the link dialog when inserting. | 4.2.0 |
+| InsertTableButtonTitle | string | `Insert table` | | Gets or sets the tooltip and accessible name of the Insert table toolbar button and table menu. | 4.2.0 |
+| InsertTableDialogTitle | string | `Insert table` | | Gets or sets the title of the table dialog. | 4.2.0 |
+| InsertTableSubmitText | string | `Insert table` | | Gets or sets the submit button text of the table dialog. | 4.2.0 |
+| InsertTableText | string | `Insert table` | | Gets or sets the heading of the insert section of the table menu. | 4.2.0 |
+| ItalicButtonTitle | string | `Italic` | | Gets or sets the tooltip and accessible name of the Italic toolbar button. | 4.2.0 |
+| JustifiedText | string | `Justified` | | Gets or sets the footer name of justified alignment. | 4.2.0 |
+| LeftAlignedText | string | `Left aligned` | | Gets or sets the footer name of left alignment. | 4.2.0 |
+| LeftText | string | `Left` | | Gets or sets the name of left image alignment. | 4.2.0 |
+| LinkTextInvalidText | string | `Enter the text to display for this link.` | | Gets or sets the validation message of the link text field. | 4.2.0 |
+| LinkTextLabelText | string | `Link text` | | Gets or sets the label of the link text field. | 4.2.0 |
+| LinkTextRequiredText | string | `Link text is required.` | | Gets or sets the browser validation message of an empty link text field. | 4.2.0 |
+| LinkUrlInvalidText | string | `Enter a valid URL permitted by this editor.` | | Gets or sets the validation message of the link URL field. | 4.2.0 |
+| LinkUrlLabelText | string | `URL` | | Gets or sets the label of the link URL field. | 4.2.0 |
+| LinkUrlNotAllowedText | string | `Enter a valid URL from an allowed domain.` | | Gets or sets the browser validation message of a link URL outside the allowed domains. | 4.2.0 |
+| ListItemText | string | `List item` | | Gets or sets the footer name of a list item. | 4.2.0 |
+| ListsGroupAriaLabel | string | `Lists and indentation` | | Gets or sets the accessible name of the lists and indentation toolbar group. | 4.2.0 |
+| LockAspectRatioText | string | `Lock aspect ratio` | | Gets or sets the label of the lock aspect ratio checkbox. | 4.2.0 |
+| MaxImageFileSizeInvalidText | string | `The maximum image size must be greater than zero.` | | Gets or sets the message shown when the maximum image size is not positive. | 4.2.0 |
+| NoHighlightText | string | `No highlight` | | Gets or sets the name of the no highlight choice. | 4.2.0 |
+| OpenInNewTabText | string | `Open link in a new tab` | | Gets or sets the label of the open in a new tab checkbox. | 4.2.0 |
+| OrangeColorText | string | `Orange` | | Gets or sets the name of the orange color. | 4.2.0 |
+| OrderedListButtonTitle | string | `Numbered list` | | Gets or sets the tooltip and accessible name of the Numbered list toolbar button. | 4.2.0 |
+| OutdentButtonTitle | string | `Outdent` | | Gets or sets the tooltip and accessible name of the Outdent toolbar button. | 4.2.0 |
+| ParagraphText | string | `Paragraph` | | Gets or sets the name of the paragraph block style, in the block menu and the footer. | 4.2.0 |
+| PinkColorText | string | `Pink` | | Gets or sets the name of the pink color. | 4.2.0 |
+| PreviewBeforeInsertText | string | `Preview an image before inserting it.` | | Gets or sets the message shown when inserting before previewing. | 4.2.0 |
+| PreviewButtonText | string | `Preview` | | Gets or sets the text of the image preview button. | 4.2.0 |
+| PrintButtonTitle | string | `Print` | | Gets or sets the tooltip and accessible name of the Print toolbar button. | 4.2.0 |
+| RedColorText | string | `Red` | | Gets or sets the name of the red color. | 4.2.0 |
+| RedoButtonTitle | string | `Redo` | | Gets or sets the tooltip and accessible name of the Redo toolbar button. | 4.2.0 |
+| RenderAsLabelText | string | `Render as` | | Gets or sets the label of the image render-as list. | 4.2.0 |
+| ResponsiveImageText | string | `Responsive image` | | Gets or sets the label of the responsive image checkbox. | 4.2.0 |
+| RightAlignedText | string | `Right aligned` | | Gets or sets the footer name of right alignment. | 4.2.0 |
+| RightText | string | `Right` | | Gets or sets the name of right image alignment. | 4.2.0 |
+| RowsAndColumnsText | string | `Rows and columns…` | | Gets or sets the table menu item that opens the table dialog. | 4.2.0 |
+| RowsLabelText | string | `Rows` | | Gets or sets the label of the table rows field. | 4.2.0 |
+| SaveImageSubmitText | string | `Save image` | | Gets or sets the submit button text of the image dialog when editing. | 4.2.0 |
+| SaveLinkSubmitText | string | `Save link` | | Gets or sets the submit button text of the link dialog when editing. | 4.2.0 |
+| StandaloneImageOptionText | string | `Standalone image` | | Gets or sets the name of the standalone image render option. | 4.2.0 |
+| StrikethroughButtonTitle | string | `Strikethrough` | | Gets or sets the tooltip and accessible name of the Strikethrough toolbar button. | 4.2.0 |
+| SubscriptButtonTitle | string | `Subscript` | | Gets or sets the tooltip and accessible name of the Subscript toolbar button. | 4.2.0 |
+| SuperscriptButtonTitle | string | `Superscript` | | Gets or sets the tooltip and accessible name of the Superscript toolbar button. | 4.2.0 |
+| TableActionsText | string | `Table actions` | | Gets or sets the heading of the table actions section of the table menu. | 4.2.0 |
+| TableAppearanceText | string | `Table appearance` | | Gets or sets the heading of the table appearance section of the table menu. | 4.2.0 |
+| TableBodyCellTextFormat | string | `Cell {0}` | | Gets or sets the placeholder text format of an inserted table's body cells; `{0}` is the column number. Only `{0}` is supported, without a format specifier. | 4.2.0 |
+| TableCellText | string | `Table cell` | | Gets or sets the footer name of a table cell. | 4.2.0 |
+| TableHeaderCellTextFormat | string | `Header {0}` | | Gets or sets the placeholder text format of an inserted table's header cells; `{0}` is the column number. Only `{0}` is supported, without a format specifier. | 4.2.0 |
+| TableHeaderText | string | `Table header` | | Gets or sets the footer name of a table header cell. | 4.2.0 |
+| TableSizeInvalidText | string | `Enter a whole number from 1 to 20.` | | Gets or sets the validation message of the table rows and columns fields. | 4.2.0 |
+| TableSizeTextFormat | string | `{0} × {1} table` | | Gets or sets the table menu size item format; `{0}` is the column count and `{1}` the row count. | 4.2.0 |
+| TextColorGroupAriaLabel | string | `Text color` | | Gets or sets the accessible name of the text color toolbar group. | 4.2.0 |
+| TextEmphasisGroupAriaLabel | string | `Text emphasis` | | Gets or sets the accessible name of the text emphasis toolbar group. | 4.2.0 |
+| ToggleBordersText | string | `Toggle borders` | | Gets or sets the table menu item that toggles borders. | 4.2.0 |
+| ToggleCompactSpacingText | string | `Toggle compact spacing` | | Gets or sets the table menu item that toggles compact spacing. | 4.2.0 |
+| ToggleHeaderRowText | string | `Toggle header row` | | Gets or sets the table menu item that toggles the header row. | 4.2.0 |
+| ToggleHoverRowsText | string | `Toggle hover rows` | | Gets or sets the table menu item that toggles hover rows. | 4.2.0 |
+| ToggleStripedRowsText | string | `Toggle striped rows` | | Gets or sets the table menu item that toggles striped rows. | 4.2.0 |
+| ToolbarAriaLabel | string | `Rich text formatting toolbar` | | Gets or sets the accessible name of the formatting toolbar. | 4.2.0 |
+| UnderlineButtonTitle | string | `Underline` | | Gets or sets the tooltip and accessible name of the Underline toolbar button. | 4.2.0 |
+| UndoButtonTitle | string | `Undo` | | Gets or sets the tooltip and accessible name of the Undo toolbar button. | 4.2.0 |
+| UnorderedListButtonTitle | string | `Bulleted list` | | Gets or sets the tooltip and accessible name of the Bulleted list toolbar button. | 4.2.0 |
+| UploadedImageLoadFailedText | string | `The uploaded image could not be loaded.` | | Gets or sets the message shown when the uploaded image cannot be loaded. | 4.2.0 |
+| UploadImageTabText | string | `Upload image` | | Gets or sets the text of the upload image tab. | 4.2.0 |
+| UploadingText | string | `Uploading` | | Gets or sets the text of the image upload progress bar. | 4.2.0 |
+| WidthLabelText | string | `Width (px)` | | Gets or sets the label of the image width field. | 4.2.0 |
+| WordCountTextFormat | string | `{0} words` | | Gets or sets the footer word count format; `{0}` is the count. Only `{0}` is supported, without a format specifier. | 4.2.0 |
+| YellowColorText | string | `Yellow` | | Gets or sets the name of the yellow color. | 4.2.0 |
+
+### Translations
+
+Every built-in text of `RichTextEditor` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<RichTextEditor AriaLabel="Teksteditor"
+                ToolbarAriaLabel="Opmaakwerkbalk"
+                BoldButtonTitle="Vet"
+                ItalicButtonTitle="Cursief"
+                UnderlineButtonTitle="Onderstrepen"
+                InsertLinkButtonTitle="Link invoegen"
+                ParagraphText="Alinea"
+                Heading1Text="Kop 1"
+                Heading2Text="Kop 2"
+                LeftAlignedText="Links uitgelijnd"
+                CharacterCountTextFormat="{0} tekens"
+                WordCountTextFormat="{0} woorden"
+                InsertLinkDialogTitle="Link invoegen"
+                EditLinkDialogTitle="Link bewerken"
+                LinkTextLabelText="Linktekst"
+                InsertLinkSubmitText="Invoegen"
+                SaveLinkSubmitText="Opslaan"
+                CancelButtonText="Annuleren"
+                CloseButtonAriaLabel="Sluiten" />
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string RichTextEditorBoldButtonTitle => localizer["Bold"];
+    public override string RichTextEditorInsertLinkDialogTitle => localizer["Insert link"];
+    public override string RichTextEditorWordCountTextFormat => localizer["{0} words"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/rich-text-editor#translations)

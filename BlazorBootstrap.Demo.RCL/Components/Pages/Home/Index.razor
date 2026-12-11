@@ -98,6 +98,36 @@
 </section>
 }
 
+<section class="container-xxl bd-gutter bd-home bd-home-section" id="what-developers-say" aria-labelledby="home-quotes-heading">
+    <div class="bd-home-section-head">
+        <div>
+            <h2 class="fw-semibold lh-sm mb-2" id="home-quotes-heading">What developers say</h2>
+            <p class="text-body-secondary mb-0">Words from developers in our GitHub issues and discussions, quoted as they wrote them, each linked to where it was said.</p>
+        </div>
+    </div>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var quote in HomeQuotes.Featured)
+        {
+            <div class="col">@QuoteCard(quote)</div>
+        }
+    </div>
+    @* A native disclosure, like the component catalog's: it exposes its expanded state, keeps focus on the toggle, works before the page is interactive, and keeps every quote in the prerendered HTML. *@
+    <details class="bd-home-quotes-more mt-3">
+        <summary class="btn btn-outline-primary bd-home-quotes-toggle">
+            <span class="bd-home-quotes-show">Show all @HomeQuotes.All.Count quotes</span>
+            <span class="bd-home-quotes-hide">Show fewer quotes</span>
+            <Icon Name="IconName.ChevronDown" class="bd-home-quotes-chevron ms-2" aria-hidden="true" />
+        </summary>
+        <div class="row row-cols-1 row-cols-md-3 g-3 mt-0">
+            @foreach (var quote in HomeQuotes.More)
+            {
+                <div class="col">@QuoteCard(quote)</div>
+            }
+        </div>
+    </details>
+    <p class="small text-body-secondary mt-3 mb-0">Is your quote here and you want it removed? <a href="@RemoveQuoteUrl">Open a GitHub issue</a>.</p>
+</section>
+
 <section class="container-xxl bd-gutter bd-home bd-home-section" id="components" aria-labelledby="components-heading">
     <div class="bd-home-section-head">
         <div>
@@ -165,6 +195,23 @@
                 </div>
             </div>
         </div>;
+
+    // The picture is decorative (alt=""): the author's GitHub name is next to it.
+    private static RenderFragment QuoteCard(HomeQuote quote) =>
+        @* The blockquote and figcaption are the figure's own children, so the caption is the quote's attribution. *@
+        @<figure class="card card-body h-100 mb-0 gap-3 p-3 bd-home-quote">
+            <blockquote class="mb-0 flex-grow-1">
+                <p class="mb-0">&ldquo;@quote.Text&rdquo;</p>
+            </blockquote>
+            <figcaption class="d-flex align-items-center gap-2">
+                <img class="rounded-circle flex-shrink-0" src="@quote.PictureUrl" alt="" width="40" height="40" loading="lazy" />
+                <span class="small">
+                    <span class="d-block fw-semibold">@("@" + quote.Author)</span>
+                    @* The hidden author keeps links with the same kind and month apart in a screen reader's links list; the visible text comes first, so the name still starts with the label. *@
+                    <a class="text-body-secondary" href="@quote.Url">@quote.Kind on GitHub · @quote.Date.ToString("MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)<span class="visually-hidden">, quote by @("@" + quote.Author)</span></a>
+                </span>
+            </figcaption>
+        </figure>;
 
     // The explicit space keeps the link's accessible name "Avatar New", not "AvatarNew".
     private RenderFragment BadgeFor(HomeCatalogItem item) => item.Badge switch

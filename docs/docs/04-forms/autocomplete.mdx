@@ -18,6 +18,7 @@ The Blazor Bootstrap `AutoComplete` component is a text box that suggests matche
 ## Parameters
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
+| ClearButtonAriaLabel | string | `Clear` | | Gets or sets the accessible name of the button that clears the input. | 4.2.0 |
 | DataProvider | `AutoCompleteDataProviderDelegate<TItem>` | null | ✔️ | Gets or sets the data provider. | 1.0.0 |
 | Disabled | bool | false | | Gets or sets the disabled state. | 1.0.0 |
 | EmptyText | string | `No records found.` | | Gets or sets the empty text. | 1.10.2 |
@@ -542,3 +543,50 @@ Do not use both the **Disabled** parameter and **Enable()** & **Disable()** meth
 ```
 
 [See demo here](https://demos.blazorbootstrap.com/autocomplete#disable)
+
+### Translations
+
+Every built-in text of `AutoComplete` has an English default. Set it on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<div class="row">
+    <div class="col-md-5 col-sm-12">
+        <AutoComplete @bind-Value="customerName"
+                      TItem="Customer"
+                      DataProvider="CustomersDataProvider"
+                      PropertyName="CustomerName"
+                      Placeholder="Zoek een klant..."
+                      aria-label="Klant"
+                      LoadingText="Laden..."
+                      EmptyText="Geen klanten gevonden."
+                      ClearButtonAriaLabel="Wissen" />
+    </div>
+</div>
+
+@code {
+    private string? customerName;
+
+    private readonly List<Customer> customers = new() { new(1, "Anna de Vries"), new(2, "Bram Jansen"), new(3, "Chantal Bakker") };
+
+    private Task<AutoCompleteDataProviderResult<Customer>> CustomersDataProvider(AutoCompleteDataProviderRequest<Customer> request) =>
+        Task.FromResult(request.ApplyTo(customers.OrderBy(customer => customer.CustomerName)));
+}
+```
+
+```cs showLineNumbers
+public record Customer(int CustomerId, string CustomerName);
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string AutoCompleteLoadingText => localizer["Loading..."];
+    public override string AutoCompleteClearButtonAriaLabel => localizer["Clear"];
+    public override string AutoCompleteEmptyText => localizer["No records found."];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/autocomplete#translations)
