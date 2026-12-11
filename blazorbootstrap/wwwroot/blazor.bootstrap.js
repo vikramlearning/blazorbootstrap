@@ -1759,8 +1759,14 @@ window.blazorBootstrap = {
             modalEl.addEventListener('show.bs.modal', function (event) {
                 // Bootstrap returns focus only to a data-bs-toggle trigger, so remember what had focus when the modal
                 // opened (usually the button that opened it) and return focus to it once the modal is hidden.
-                if (event.target === modalEl)
+                if (event.target === modalEl) {
                     window.blazorBootstrap.modal.rememberFocusReturn(modalEl);
+                    // A listener that runs after this one (on the document, say) may cancel the show; then forget it.
+                    queueMicrotask(() => {
+                        if (event.defaultPrevented)
+                            modalEl.bbFocusReturnEls = null;
+                    });
+                }
                 dotNetHelper.invokeMethodAsync('bsShowModal');
             });
             modalEl.addEventListener('shown.bs.modal', function () {
@@ -1779,6 +1785,7 @@ window.blazorBootstrap = {
             });
 
             window.blazorBootstrap.modal.trackOverlays();
+            window.blazorBootstrap.modal.trackInput();
 
             let options = { backdrop: useStaticBackdrop ? 'static' : true, keyboard: closeOnEscape };
             bootstrap?.Modal?.getOrCreateInstance(modalEl, options);
@@ -1796,6 +1803,7 @@ window.blazorBootstrap = {
         dispose: (elementId) => {
             let modalEl = document.getElementById(elementId);
             if (modalEl != null) {
+                modalEl.bbFocusReturnEls = null;
                 bootstrap?.Modal?.getOrCreateInstance(modalEl)?.dispose();
                 // This can run before Blazor removes the element (on WebAssembly, and on the server when this call
                 // arrives before the render batch), so stop counting it as open now.
@@ -1804,26 +1812,94 @@ window.blazorBootstrap = {
 
             setTimeout(() => window.blazorBootstrap.modal.releasePage(), 0);
         },
-        // The element that had focus when the modal began to open, unless it is the page itself or inside the modal.
-        rememberFocusReturn: (modalEl) => {
-            let focusedEl = document.activeElement;
-            let isFocusReturnTarget = focusedEl != null && focusedEl !== document.body && focusedEl !== document.documentElement
-                && !modalEl.contains(focusedEl);
-            modalEl.bbFocusReturnEl = isFocusReturnTarget ? focusedEl : null;
+        // The latest pointer press (its target and time) and whether the latest input was a pointer or a key, for
+        // rememberFocusReturn and returnFocus.
+        lastPointerDown: null,
+        isPointerInput: false,
+        isTrackingInput: false,
+        trackInput: () => {
+            let modal = window.blazorBootstrap.modal;
+            if (modal.isTrackingInput)
+                return;
+            modal.isTrackingInput = true;
+
+            document.addEventListener('pointerdown', (event) => {
+                modal.lastPointerDown = { target: event.target, time: Date.now() };
+                modal.isPointerInput = true;
+            }, true);
+            document.addEventListener('keydown', () => {
+                modal.isPointerInput = false;
+            }, true);
         },
-        // Return focus to the remembered element, but only when focus was left inside the hidden modal or on the page,
-        // so focus that the app moved elsewhere stays there. Skip an element that was removed, hidden or disabled meanwhile.
+        // Where to return focus when the modal closes, best first: the element that had focus when the modal began to
+        // open, unless it is the page itself or inside the modal. Safari, and Firefox on macOS, do not focus a clicked
+        // button, so with focus on the page the control just pressed counts instead. When that element is inside another
+        // modal (a modal opened from a modal), that modal's own return targets follow, so focus still lands somewhere
+        // sensible after the other modal has closed first.
+        rememberFocusReturn: (modalEl) => {
+            let modal = window.blazorBootstrap.modal;
+            let isPage = (el) => el == null || el === document.body || el === document.documentElement;
+            let returnEl = document.activeElement;
+            if (isPage(returnEl)) {
+                let pointerDown = modal.lastPointerDown;
+                returnEl = pointerDown != null && Date.now() - pointerDown.time < 5000 && pointerDown.target?.isConnected
+                    ? pointerDown.target.closest?.('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')
+                    : null;
+            }
+
+            if (isPage(returnEl) || modalEl.contains(returnEl)) {
+                modalEl.bbFocusReturnEls = null;
+                return;
+            }
+
+            let returnEls = [returnEl];
+            let ownerModalEl = returnEl.closest('.modal');
+            if (ownerModalEl != null && ownerModalEl !== modalEl && Array.isArray(ownerModalEl.bbFocusReturnEls))
+                returnEls.push(...ownerModalEl.bbFocusReturnEls.filter(el => !modalEl.contains(el)));
+            modalEl.bbFocusReturnEls = returnEls;
+        },
+        // Return focus to the first remembered element that can take it, but only when focus was left inside the hidden
+        // modal or on the page, so focus that the app moved elsewhere stays there. An element that was removed, hidden
+        // (inside a closed modal, for one) or disabled meanwhile is skipped.
         returnFocus: (modalEl) => {
-            let returnEl = modalEl.bbFocusReturnEl;
-            modalEl.bbFocusReturnEl = null;
-            if (returnEl == null || !returnEl.isConnected || returnEl.disabled || returnEl.getClientRects().length === 0)
+            let returnEls = modalEl.bbFocusReturnEls;
+            modalEl.bbFocusReturnEls = null;
+            if (!Array.isArray(returnEls))
                 return;
 
             let focusedEl = document.activeElement;
             let isFocusLost = focusedEl == null || focusedEl === document.body || focusedEl === document.documentElement
                 || modalEl.contains(focusedEl);
-            if (isFocusLost)
+            if (!isFocusLost)
+                return;
+
+            // While another modal is still open (stacked modals, which Bootstrap does not support), keep focus in it
+            // rather than behind it: only a remembered element inside it, else the modal itself.
+            let openModalEl = [...document.querySelectorAll('.modal.show')].filter(el => el !== modalEl).pop();
+            if (openModalEl != null)
+                returnEls = [...returnEls.filter(el => openModalEl.contains(el)), openModalEl];
+
+            for (let returnEl of returnEls) {
+                if (!returnEl.isConnected || returnEl.disabled || returnEl.getClientRects().length === 0)
+                    continue;
+
                 returnEl.focus();
+                if (document.activeElement !== returnEl)
+                    continue;
+
+                // After a pointer close, the returned focus should not open a focus-triggered tooltip on the opener the
+                // way a keyboard user's focus does. The focusin has just set the tooltip's focus trigger and queued its
+                // show, so clear that trigger and leave: this cancels the queued show, and a pointer still over the
+                // opener keeps its hover tooltip. These are Bootstrap's private members (no public API); if a later
+                // Bootstrap renames them, the tooltip just shows as Bootstrap's own focus return does.
+                let tooltip = bootstrap?.Tooltip?.getInstance(returnEl);
+                if (window.blazorBootstrap.modal.isPointerInput && tooltip?._activeTrigger != null && typeof tooltip._leave === 'function'
+                    && !tooltip._isShown?.()) {
+                    tooltip._activeTrigger.focus = false;
+                    tooltip._leave();
+                }
+                return;
+            }
         },
         // Modals and Offcanvases that are open or opening (from Bootstrap's 'show' to 'hidden' events); the page styles
         // from before the first of them that locks the page opened; and whether any was shown since the page was last
