@@ -3457,14 +3457,18 @@ window.blazorBootstrap = {
             let instance = bootstrap?.Toast?.getInstance(toastEl);
             if (instance == null)
                 return;
-            // Disposing during the show or hide transition (Bootstrap marks both with 'showing') leaves its queued
-            // completion to run on a disposed instance and throw; dispose once it has shown or hidden instead.
-            if (toastEl.classList.contains('showing')) {
+            // Disposing during the show or hide transition leaves its queued completion to run on a disposed instance and
+            // throw; dispose once it has shown or hidden instead.
+            if (window.blazorBootstrap.toasts.isTransitioning(toastEl, instance)) {
                 toastEl.bbDisposePending = true;
                 return;
             }
             instance.dispose();
         },
+        // Bootstrap marks both its show and hide transitions with 'showing', and both run while the toast has 'show'.
+        // A 'showing' left behind by an instance that other code disposed mid-transition has no 'show' (Bootstrap's
+        // dispose removes it), and no 'shown' or 'hidden' will follow, so it does not count.
+        isTransitioning: (toastEl, instance) => toastEl.classList.contains('showing') && instance?.isShown?.() === true,
         // Called from the 'shown' and 'hidden' listeners. Bootstrap's show completion still schedules the autohide after
         // 'shown', so dispose on the next task.
         disposeIfPending: (toastEl) => {
