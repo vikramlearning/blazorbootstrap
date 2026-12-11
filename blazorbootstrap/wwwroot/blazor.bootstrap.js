@@ -3470,12 +3470,21 @@ window.blazorBootstrap = {
         // dispose removes it), and no 'shown' or 'hidden' will follow, so it does not count.
         isTransitioning: (toastEl, instance) => toastEl.classList.contains('showing') && instance?.isShown?.() === true,
         // Called from the 'shown' and 'hidden' listeners. Bootstrap's show completion still schedules the autohide after
-        // 'shown', so dispose on the next task.
+        // 'shown', so dispose on the next task. If a new show or hide has started meanwhile, wait for that one too.
         disposeIfPending: (toastEl) => {
             if (!toastEl.bbDisposePending)
                 return;
             toastEl.bbDisposePending = false;
-            setTimeout(() => bootstrap?.Toast?.getInstance(toastEl)?.dispose(), 0);
+            setTimeout(() => {
+                let instance = bootstrap?.Toast?.getInstance(toastEl);
+                if (instance == null)
+                    return;
+                if (window.blazorBootstrap.toasts.isTransitioning(toastEl, instance)) {
+                    toastEl.bbDisposePending = true;
+                    return;
+                }
+                instance.dispose();
+            }, 0);
         }
     },
     tooltip: {
