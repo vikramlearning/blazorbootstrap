@@ -66,6 +66,7 @@
                                         @* The customer's own text: Razor encodes it, and pre-line keeps its line breaks. *@
                                         <div class="hd-message-body hd-plain">@message.Body</div>
                                     }
+                                    <HelpDeskAttachmentList Attachments="message.Attachments" />
                                 </article>
                             </li>
                         }
@@ -131,6 +132,7 @@
                             <textarea class="form-control" id="hd-reply-text" rows="5" maxlength="@HelpDeskState.MaxCustomerMessageLength"
                                       aria-describedby="hd-reply-help" @bind="replyText" @bind:event="oninput"></textarea>
                             <div class="form-text" id="hd-reply-help">Up to 4,000 characters. It stays in this browser tab; nothing is emailed.</div>
+                            <HelpDeskAttachmentInput @ref="replyFiles" Id="hd-reply-files" Class="mt-3" />
                             @* Always rendered, so a screen reader announces the error when it appears. *@
                             <p class="text-danger small mt-2 mb-0" role="alert">@replyError</p>
                             <div class="mt-3">

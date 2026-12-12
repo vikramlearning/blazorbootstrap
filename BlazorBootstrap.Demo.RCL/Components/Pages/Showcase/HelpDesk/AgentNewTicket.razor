@@ -76,6 +76,9 @@
                             <TextAreaInput Id="hd-description" @bind-Value="form.Description" Rows="5" MaxLength="2000" />
                             <ValidationMessage For="() => form.Description" />
                         </div>
+                        <div class="col-12">
+                            <HelpDeskAttachmentInput @ref="attachmentInput" Id="hd-files" />
+                        </div>
                     </div>
 
                     @* Always rendered, so a screen reader announces the error when it appears. *@

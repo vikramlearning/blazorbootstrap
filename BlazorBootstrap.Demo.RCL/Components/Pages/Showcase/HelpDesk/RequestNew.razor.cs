@@ -8,7 +8,8 @@ namespace BlazorBootstrap.Demo.RCL.Components.Pages.Showcase.HelpDesk;
 
 /// <summary>
 /// Submit a request, as the signed-in customer: category, how urgent it is (customers choose Low, Normal, or High; only
-/// agents set Urgent), subject, description, and an optional company. The name and email come from the account. As the
+/// agents set Urgent), subject, description, an optional company, and up to five attached files (names and sizes only,
+/// <see cref="HelpDeskAttachmentInput" />). The name and email come from the account. As the
 /// subject is typed, matching articles from the chosen category are suggested. A submitted request opens on its own page
 /// with a "received" status (<see cref="HelpDeskState.SubmitRequest" />). A visitor is asked to sign in or register first,
 /// with this page as the return address; an agent is pointed to the agent desk's New ticket.
@@ -42,6 +43,8 @@ public partial class RequestNew : ComponentBase, IDisposable
         new() { Text = "Help center", Href = HelpDeskLayout.Base },
         new() { Text = "Submit a request", IsCurrentPage = true },
     };
+
+    private HelpDeskAttachmentInput? attachmentInput;
 
     private EditContext editContext = default!;
 
@@ -141,7 +144,7 @@ public partial class RequestNew : ComponentBase, IDisposable
             return;
         }
 
-        var ticket = State.SubmitRequest(form.Company, form.CategoryId, form.Priority, form.Subject, form.Description);
+        var ticket = State.SubmitRequest(form.Company, form.CategoryId, form.Priority, form.Subject, form.Description, attachmentInput?.Files);
 
         if (ticket is null)
         {

@@ -6,6 +6,9 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
 
     private string chosenTheme = "system";
 
+    /// <summary>The first render's call that registers this switcher with the script; dispose waits for it.</summary>
+    private Task? initializeTask;
+
     private DotNetObjectReference<ThemeSwitcher>? objRef;
 
     #endregion
@@ -17,9 +20,22 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
-            // Remove this switcher from the script before its reference goes away, so the script no longer calls it.
-            if (IsRenderComplete)
+            // A switcher removed while its first-render call is still loading the script waits for that call, so the reference
+            // isn't disposed while the call still has to send it (that threw ObjectDisposedException and ended a Server circuit).
+            // Then remove it from the script before its reference goes away, so the script no longer calls it.
+            if (initializeTask is { } pending)
+            {
+                try
+                {
+                    await pending;
+                }
+                catch (JSException)
+                {
+                    // The call already failed, and OnAfterRenderAsync reported it.
+                }
+
                 await ThemeSwitcherJsInterop.DisposeThemeSwitcherAsync(Id!);
+            }
 
             objRef?.Dispose();
         }
@@ -30,7 +46,10 @@ public partial class ThemeSwitcher : BlazorBootstrapComponentBase
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-            await ThemeSwitcherJsInterop.InitializeAsync(objRef, Id!);
+        {
+            initializeTask = ThemeSwitcherJsInterop.InitializeAsync(objRef, Id!);
+            await initializeTask;
+        }
 
         await base.OnAfterRenderAsync(firstRender);
     }

@@ -29,7 +29,7 @@ You can also create an account ("Create an account" on the sign-in page, or `?mo
 
 The seed holds about 250 tickets (31 unresolved), 40 audit entries, and three escalation rules that have already escalated 11 open tickets to Tier 2.
 
-All data is fictitious and there is no backend; no email is sent. Each browser tab keeps its own data in `sessionStorage` (it survives a reload; other tabs start fresh), and "Reset demo data" in the account menu restores the seed. The sign-in page lists the demo accounts with one-click buttons; credentials are checked only against the tab's accounts. The clock starts at November 24, 2026, 10:30 and moves on with real time, so SLA timers count down while you watch.
+All data is fictitious and there is no backend; no email is sent. Files attached to a request, a reply, or a note are kept by name and size only: they are never opened, stored, or uploaded. Each browser tab keeps its own data in `sessionStorage` (it survives a reload; other tabs start fresh), and "Reset demo data" in the account menu restores the seed. The sign-in page lists the demo accounts with one-click buttons; credentials are checked only against the tab's accounts. The clock starts at November 24, 2026, 10:30 and moves on with real time, so SLA timers count down while you watch.
 
 ## What to try
 
@@ -51,9 +51,9 @@ All data is fictitious and there is no backend; no email is sent. Each browser t
 | Help center | `/showcase/help-desk` | Article search with a live result count, topic tiles per category, popular articles, and a "Still need help?" panel for your role. |
 | Knowledge base | `/showcase/help-desk/kb` | Published articles with search and a category filter (`?category=` preselects one). |
 | Article | `/showcase/help-desk/kb/{Id:int}` | The article, a "Was this article helpful?" vote, related articles, and an edit link for agents. |
-| Submit a request | `/showcase/help-desk/requests/new` | Category, company, urgency (Low, Normal, or High; only agents set Urgent) with its resolution target, subject with article suggestions, and description. Signed out, it asks you to sign in. |
+| Submit a request | `/showcase/help-desk/requests/new` | Category, company, urgency (Low, Normal, or High; only agents set Urgent) with its resolution target, subject with article suggestions, description, and up to five attached files (images, videos, Word documents, or PDFs, 25 MB each). Signed out, it asks you to sign in. |
 | My requests | `/showcase/help-desk/requests` | Your requests, most recently updated first, filtered by open or solved, with "New reply" badges. Customers only. |
-| Request | `/showcase/help-desk/requests/{Id:int}` | The conversation without internal notes, a reply box, "Mark as solved" (with a confirm dialog), and a rating once solved. |
+| Request | `/showcase/help-desk/requests/{Id:int}` | The conversation without internal notes, with each message's attached files, a reply box that takes files, "Mark as solved" (with a confirm dialog), and a rating once solved. |
 | Your account | `/showcase/help-desk/account` | Name, email, and password; new requests use them. |
 | Sign in | `/showcase/help-desk/sign-in` | Demo accounts, sign-in form, and the register form. |
 | Not found | `/showcase/help-desk/{*path}` | The site's not-found panel, also shown for an unknown article or request. |
@@ -63,8 +63,8 @@ All data is fictitious and there is no backend; no email is sent. Each browser t
 | Page | Route | What it does |
 |:--|:--|:--|
 | Ticket queue | `/showcase/help-desk/agent` | KPI cards (unresolved, overdue, at risk, unassigned, escalated), filters (search, status, priority, team, assigned to me, escalated), and a Grid with a saved view, column chooser, CSV export, page sizes of 10, 25, or 50, row selection with bulk actions, and a Tier column that flags escalated tickets. Sorted by urgency: overdue, at risk, then by due time. |
-| Ticket | `/showcase/help-desk/agent/tickets/{Id:int}` | Tabs for Conversation (reply or internal note, saved replies, status, priority, category, assignee, customer, rating), Details (due time, support tier and the rules that escalated it, and the activity log), and Related articles. An escalated ticket shows an "Escalated to Tier N" badge. |
-| New ticket | `/showcase/help-desk/agent/tickets/new` | Logs a request for a customer, with a validated form and error summary; a matching customer email puts it in that account's requests. |
+| Ticket | `/showcase/help-desk/agent/tickets/{Id:int}` | Tabs for Conversation (reply or internal note with attached files, saved replies, status, priority, category, assignee, customer, rating), Details (due time, support tier and the rules that escalated it, and the activity log), and Related articles. An escalated ticket shows an "Escalated to Tier N" badge. |
+| New ticket | `/showcase/help-desk/agent/tickets/new` | Logs a request for a customer, with attached files, a validated form, and an error summary; a matching customer email puts it in that account's requests. |
 | Saved replies | `/showcase/help-desk/agent/saved-replies` | Add, edit, and delete reusable replies in a modal with a rich-text editor. |
 | Knowledge base articles | `/showcase/help-desk/agent/kb` | A Grid of all articles, drafts included, with views and helpful votes, a saved view, and CSV export; publish, unpublish, edit, or delete. |
 | New article / Edit article | `/showcase/help-desk/agent/kb/new`, `/showcase/help-desk/agent/kb/{Id:int}` | Title, category, summary, and body with a live preview; save a draft or publish. |
@@ -107,6 +107,7 @@ The rules run whenever the agent desk opens a page, when a tab's data is restore
 - [Breadcrumb](/components/breadcrumb): article, request, ticket, new ticket, and article editor pages.
 - [Toasts](/components/toasts): assigned, reply sent, note added, resolved, reopened, ticket created, article deleted, and article feedback.
 - [Card](/components/card): KPI cards on the queue and reports, article cards, and admin panels.
+- [Drag and drop file input](/forms/drag-and-drop-file-input): attached files on the request form, replies, internal notes, and new tickets, with the allowed types, a five-file limit, a 25 MB limit, and a remove button per file.
 - [Switch](/forms/switch): "Assigned to me" and "Escalated" in the queue and the internal note toggle.
 - [Text input](/forms/text-input), [Text area input](/forms/textarea-input), and [Input group](/components/input-group): search boxes and the new ticket form.
 - [Button group](/components/button-group) (`RadioButtonGroup`): the knowledge base category filter and the new ticket priority.

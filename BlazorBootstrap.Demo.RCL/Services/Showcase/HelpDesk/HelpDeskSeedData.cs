@@ -351,6 +351,18 @@ public static class HelpDeskSeedData
         foreach (var seed in seeds.Where(seed => seed.Satisfaction is not null))
             rating[seed.Id] = (seed.Satisfaction!.Value, seed.Comment);
 
+        // Files attached to a few requests, by name and size only (issue 1432); 1059 is the demo customer's own.
+        var attachments = new Dictionary<int, HelpDeskAttachment[]>
+        {
+            [1041] = new[] { new HelpDeskAttachment("bank-statement-november.pdf", 421_888, "application/pdf") },
+            [1043] = new[]
+            {
+                new HelpDeskAttachment("report-on-screen.png", 214_016, "image/png"),
+                new HelpDeskAttachment("export-steps.mp4", 6_029_312, "video/mp4"),
+            },
+            [1059] = new[] { new HelpDeskAttachment("purchase-order-requirements.docx", 38_912, "application/vnd.openxmlformats-officedocument.wordprocessingml.document") },
+        };
+
         for (var index = 0; index < seeds.Count; index++)
         {
             var row = seeds[index];
@@ -379,7 +391,8 @@ public static class HelpDeskSeedData
             if (ticket.ResolvedAt is { } resolvedAt)
                 ticket.Activity.Add(new HelpDeskActivity(resolvedAt, row.Assignee ?? AgentName, "Resolved the ticket"));
 
-            ticket.Messages.Add(new HelpDeskMessage(row.Customer, IsAgent: false, IsInternalNote: false, IsRichText: false, row.Question, created));
+            ticket.Messages.Add(new HelpDeskMessage(row.Customer, IsAgent: false, IsInternalNote: false, IsRichText: false, row.Question, created,
+                attachments.TryGetValue(row.Id, out var files) ? files : null));
 
             if (row.Status != HelpDeskStatus.New && row.Assignee is { } agent)
             {
