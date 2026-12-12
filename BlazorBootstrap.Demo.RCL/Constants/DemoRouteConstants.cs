@@ -54,6 +54,7 @@ public static class DemoRouteConstants
     public const string Demos_URL_DragAndDropFileInput = Demos_URL_Forms_Prefix + "/drag-and-drop-file-input";
     public const string Demos_URL_EnumInput = Demos_URL_Forms_Prefix + "/enum-input";
     public const string Demos_URL_FileInput = Demos_URL_Forms_Prefix + "/file-input";
+    public const string Demos_URL_IconPicker = Demos_URL_Forms_Prefix + "/icon-picker";
     public const string Demos_URL_InputGroup = Demos_URL_Forms_Prefix + "/input-group";
     public const string Demos_URL_NumberInput = Demos_URL_Forms_Prefix + "/number-input";
     public const string Demos_URL_OTPInput = Demos_URL_Forms_Prefix + "/otp-input";

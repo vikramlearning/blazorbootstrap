@@ -1276,6 +1276,90 @@ window.blazorBootstrap = {
             }
         }
     },
+    iconPicker: {
+        itemSelector: '[data-bb-icon-picker-item]',
+        initializedMenus: new WeakSet(),
+        listeningForKeys: false,
+        update: (root, focusSearch) => {
+            const trigger = root?.querySelector('[data-bs-toggle="dropdown"]');
+            const menu = trigger?.nextElementSibling;
+            if (!menu?.classList.contains('show'))
+                return;
+
+            const picker = window.blazorBootstrap.iconPicker;
+            if (!picker.listeningForKeys) {
+                // Bootstrap handles dropdown arrow keys on document capture. Handle the grid keys before they reach it.
+                window.addEventListener('keydown', picker.handleKeyDown, true);
+                picker.listeningForKeys = true;
+            }
+
+            if (!picker.initializedMenus.has(menu)) {
+                picker.initializedMenus.add(menu);
+                menu.addEventListener('focusin', event => {
+                    const item = event.target.closest(picker.itemSelector);
+                    if (!item)
+                        return;
+
+                    const previous = menu.querySelector(`${picker.itemSelector}[tabindex="0"]`);
+                    if (previous)
+                        previous.tabIndex = -1;
+
+                    item.tabIndex = 0;
+                });
+            }
+
+            bootstrap.Dropdown.getInstance(trigger)?.update();
+            if (focusSearch)
+                menu.querySelector('input[type="search"]')?.focus();
+        },
+        handleKeyDown: event => {
+            const menu = event.target.closest?.('.bb-icon-picker-menu.show');
+            if (!menu || event.isComposing)
+                return;
+
+            const picker = window.blazorBootstrap.iconPicker;
+            if (event.key === 'Enter' && event.target.matches('input[type="search"]')) {
+                event.preventDefault();
+                menu.querySelector(`${picker.itemSelector}[tabindex="0"]`)?.focus();
+                return;
+            }
+
+            if (event.target.matches('select') && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+                event.stopPropagation();
+                return;
+            }
+
+            const item = event.target.closest(picker.itemSelector);
+            const navigationKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+            if (!item || !navigationKeys.includes(event.key))
+                return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            const items = [...menu.querySelectorAll(picker.itemSelector)];
+            picker.getNextItem(items, item, event.key)?.focus();
+        },
+        getNextItem: (items, item, key) => {
+            if (key === 'Home' || key === 'End')
+                return items[key === 'Home' ? 0 : items.length - 1];
+
+            const index = items.indexOf(item);
+            if (key === 'ArrowLeft' || key === 'ArrowRight') {
+                const rtl = getComputedStyle(item).direction === 'rtl';
+                const offset = (key === 'ArrowRight') !== rtl ? 1 : -1;
+                return items[index + offset];
+            }
+
+            const rows = key === 'ArrowDown' ? items.slice(index + 1) : items.slice(0, index).reverse();
+            const nextRow = rows.find(candidate => candidate.offsetTop !== item.offsetTop)?.offsetTop;
+            if (nextRow === undefined)
+                return;
+
+            const distance = candidate => Math.abs(candidate.offsetLeft - item.offsetLeft);
+            return rows.filter(candidate => candidate.offsetTop === nextRow)
+                .reduce((closest, candidate) => distance(candidate) < distance(closest) ? candidate : closest);
+        }
+    },
     googlemaps: {
         apiLoaded: false,
         addMarker: (elementId, marker, dotNetHelper) => {
