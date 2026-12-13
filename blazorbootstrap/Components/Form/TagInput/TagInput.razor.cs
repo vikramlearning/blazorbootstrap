@@ -39,15 +39,25 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private bool isLastTagSelected;
 
+    private bool isLoadingSuggestions;
+
     private bool isRefused;
 
     private bool isScriptAttached;
+
+    private bool isSuggestionListOpen;
 
     private string? message;
 
     private DotNetObjectReference<TagInput>? objRef;
 
+    private CancellationTokenSource? searchCancellationTokenSource;
+
     private string separatorsJson = "[]";
+
+    private string suggestionListId = default!;
+
+    private List<string> suggestions = new();
 
     #endregion
 
@@ -61,6 +71,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
         {
             duplicateHighlightCancellationTokenSource?.Cancel();
             duplicateHighlightCancellationTokenSource?.Dispose();
+            searchCancellationTokenSource?.Cancel();
+            searchCancellationTokenSource?.Dispose();
 
             if (IsRenderComplete && isScriptAttached)
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tagInput.dispose", Element);
@@ -107,8 +119,12 @@ public partial class TagInput : BlazorBootstrapComponentBase
         if (MaxLength is < 1)
             throw new InvalidOperationException($"The {nameof(MaxLength)} parameter value must be greater than or equal to 1.");
 
+        if (DebounceInterval < 0)
+            throw new InvalidOperationException($"The {nameof(DebounceInterval)} parameter value must be greater than or equal to 0.");
+
         countId = $"{Id}-count";
         feedbackId = $"{Id}-feedback";
+        suggestionListId = $"{Id}-suggestions";
         separatorsJson = System.Text.Json.JsonSerializer.Serialize(GetSeparators());
 
         base.OnParametersSet();
@@ -138,6 +154,21 @@ public partial class TagInput : BlazorBootstrapComponentBase
     }
 
     /// <summary>
+    /// Closes the suggestion list and cancels a pending search, for Escape or an emptied text box. Called by the component's script.
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [Description("Closes the suggestion list and cancels a pending search, for Escape or an emptied text box. Called by the component's script.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [JSInvokable]
+    public async Task bbTagInputCloseSuggestions()
+    {
+        if (!CloseSuggestions())
+            return;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
     /// Adds the committed text as tags and returns the text to put back in the text box when the only value is refused. Called by the component's script.
     /// </summary>
     /// <param name="text">The committed text, which may hold several values.</param>
@@ -146,16 +177,111 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [Description("Adds the committed text as tags and returns the text to put back in the text box when the only value is refused. Called by the component's script.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
-    public async Task<string> bbTagInputCommit(string text)
+    public Task<string> bbTagInputCommit(string text) =>
+        RunFromScriptAsync(() => CommitPartsAsync(SplitParts(text ?? string.Empty), isSuggestion: false), string.Empty);
+
+    /// <summary>
+    /// Asks <see cref="DataProvider" /> for suggestions after a typing pause of <see cref="DebounceInterval" />. Called by the component's script.
+    /// </summary>
+    /// <param name="text">The text in the text box.</param>
+    [AddedVersion("4.2.0")]
+    [Description("Asks DataProvider for suggestions after a typing pause of DebounceInterval. Called by the component's script.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [JSInvokable]
+    public Task bbTagInputSearch(string text) =>
+        RunFromScriptAsync(async () =>
+        {
+            await SearchAsync(text ?? string.Empty);
+            return true;
+        }, false);
+
+    /// <summary>
+    /// Handles Backspace in an empty text box: highlights the last tag, or removes it when it is already highlighted. Called by the component's script.
+    /// </summary>
+    /// <returns><see langword="true" /> when the last tag is now highlighted.</returns>
+    [AddedVersion("4.2.0")]
+    [Description("Handles Backspace in an empty text box: highlights the last tag, or removes it when it is already highlighted. Called by the component's script.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [JSInvokable]
+    public Task<bool> bbTagInputSelectOrRemoveLastTag() =>
+        RunFromScriptAsync(async () =>
+        {
+            if (!CanEdit || Tags.Count == 0)
+                return false;
+
+            if (isLastTagSelected)
+            {
+                await RemoveTagAsync(Tags.Count - 1);
+                await InvokeAsync(StateHasChanged);
+
+                return false;
+            }
+
+            isLastTagSelected = true;
+            Announce(FormatText(nameof(TagSelectedTextFormat), TagSelectedTextFormat, t => t.TagInputTagSelectedTextFormat, Tags[^1]));
+            await InvokeAsync(StateHasChanged);
+
+            return true;
+        }, false);
+
+    /// <summary>
+    /// Adds the chosen suggestion as one tag and returns it when it is refused, so it can be put back in the text box. Called by the component's script.
+    /// </summary>
+    /// <param name="value">The chosen suggestion.</param>
+    /// <returns>The value to put back in the text box, or an empty string.</returns>
+    [AddedVersion("4.2.0")]
+    [Description("Adds the chosen suggestion as one tag and returns it when it is refused, so it can be put back in the text box. Called by the component's script.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [JSInvokable]
+    public Task<string> bbTagInputSelectSuggestion(string value)
     {
-        if (!CanEdit || string.IsNullOrWhiteSpace(text))
+        var trimmed = value?.Trim() ?? string.Empty;
+        var parts = trimmed.Length > 0 ? new List<(string Raw, string Value)> { (trimmed, trimmed) } : new List<(string Raw, string Value)>();
+
+        return RunFromScriptAsync(() => CommitPartsAsync(parts, isSuggestion: true), string.Empty);
+    }
+
+    #endregion
+
+    #region Private Methods
+
+    /// <summary>
+    /// Sets the live region text. Identical consecutive texts alternate a trailing no-break space so screen readers announce them again.
+    /// </summary>
+    private void Announce(params string?[] texts)
+    {
+        var text = string.Join(" ", texts.Where(t => !string.IsNullOrWhiteSpace(t)));
+
+        if (text.Length == 0)
+            return;
+
+        announcementToggle = !announcementToggle;
+        announcement = announcementToggle ? text : text + " ";
+    }
+
+    /// <summary>
+    /// Closes the suggestion list and cancels a pending search.
+    /// </summary>
+    /// <returns><see langword="true" /> when the list was open.</returns>
+    private bool CloseSuggestions()
+    {
+        searchCancellationTokenSource?.Cancel();
+
+        var wasOpen = isSuggestionListOpen;
+        isSuggestionListOpen = false;
+        isLoadingSuggestions = false;
+        suggestions = new List<string>();
+
+        return wasOpen;
+    }
+
+    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts, bool isSuggestion)
+    {
+        if (!CanEdit || parts.Count == 0)
             return string.Empty;
 
-        var parts = SplitParts(text);
-
-        if (parts.Count == 0)
-            return string.Empty;
-
+        var currentSuggestions = suggestions;
+        CloseSuggestions();
         isLastTagSelected = false;
         isRefused = false;
         message = null;
@@ -167,12 +293,12 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
         foreach (var part in parts)
         {
-            var refusal = GetRefusal(part.Value, tags, out var existingIndex);
+            var (refusal, value, existingIndex) = await GetRefusalAsync(part.Value, tags, isSuggestion, currentSuggestions);
 
             if (refusal is null)
             {
-                tags.Add(part.Value);
-                added.Add(part.Value);
+                tags.Add(value);
+                added.Add(value);
                 continue;
             }
 
@@ -211,49 +337,18 @@ public partial class TagInput : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Handles Backspace in an empty text box: highlights the last tag, or removes it when it is already highlighted. Called by the component's script.
+    /// Finds the suggestion equal to <paramref name="value" />, ignoring case: first among the listed suggestions, then by asking <see cref="DataProvider" />.
     /// </summary>
-    /// <returns><see langword="true" /> when the last tag is now highlighted.</returns>
-    [AddedVersion("4.2.0")]
-    [Description("Handles Backspace in an empty text box: highlights the last tag, or removes it when it is already highlighted. Called by the component's script.")]
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    [JSInvokable]
-    public async Task<bool> bbTagInputSelectOrRemoveLastTag()
+    private async Task<string?> FindSuggestionAsync(string value, List<string> listedSuggestions)
     {
-        if (!CanEdit || Tags.Count == 0)
-            return false;
+        var match = listedSuggestions.Find(s => string.Equals(s, value, StringComparison.OrdinalIgnoreCase));
 
-        if (isLastTagSelected)
-        {
-            await RemoveTagAsync(Tags.Count - 1);
-            await InvokeAsync(StateHasChanged);
+        if (match is not null || DataProvider is null)
+            return match;
 
-            return false;
-        }
+        var result = await DataProvider(new TagInputDataProviderRequest { Text = value, CancellationToken = CancellationToken.None });
 
-        isLastTagSelected = true;
-        Announce(FormatText(nameof(TagSelectedTextFormat), TagSelectedTextFormat, t => t.TagInputTagSelectedTextFormat, Tags[^1]));
-        await InvokeAsync(StateHasChanged);
-
-        return true;
-    }
-
-    #endregion
-
-    #region Private Methods
-
-    /// <summary>
-    /// Sets the live region text. Identical consecutive texts alternate a trailing no-break space so screen readers announce them again.
-    /// </summary>
-    private void Announce(params string?[] texts)
-    {
-        var text = string.Join(" ", texts.Where(t => !string.IsNullOrWhiteSpace(t)));
-
-        if (text.Length == 0)
-            return;
-
-        announcementToggle = !announcementToggle;
-        announcement = announcementToggle ? text : text + " ";
+        return result?.Data?.FirstOrDefault(s => string.Equals(s?.Trim(), value, StringComparison.OrdinalIgnoreCase))?.Trim();
     }
 
     private async Task FocusInputAsync()
@@ -279,30 +374,39 @@ public partial class TagInput : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Checks one value in the documented order: duplicate, tag limit, length, then <see cref="ValidateTag" />.
+    /// Checks one value in the documented order: duplicate, tag limit, length, custom value, then <see cref="ValidateTag" />.
+    /// With custom values off, a value is replaced by the suggestion it matches, ignoring case.
     /// </summary>
-    /// <returns>The refusal message, or <see langword="null" /> when the value can be added.</returns>
-    private string? GetRefusal(string value, List<string> tags, out int duplicateIndex)
+    /// <returns>The refusal message, or <see langword="null" />; the value to add; and the index of an existing duplicate, or -1.</returns>
+    private async Task<(string? Refusal, string Value, int DuplicateIndex)> GetRefusalAsync(string value, List<string> tags, bool isSuggestion, List<string> listedSuggestions)
     {
-        duplicateIndex = -1;
-
         if (!AllowDuplicates)
         {
-            duplicateIndex = tags.FindIndex(t => string.Equals(t.Trim(), value, StringComparison.OrdinalIgnoreCase));
+            var duplicateIndex = tags.FindIndex(t => string.Equals(t.Trim(), value, StringComparison.OrdinalIgnoreCase));
 
             if (duplicateIndex >= 0)
-                return FormatText(nameof(DuplicateTagTextFormat), DuplicateTagTextFormat, t => t.TagInputDuplicateTagTextFormat, value);
+                return (FormatText(nameof(DuplicateTagTextFormat), DuplicateTagTextFormat, t => t.TagInputDuplicateTagTextFormat, value), value, duplicateIndex);
         }
 
         if (MaxTags.HasValue && tags.Count >= MaxTags.Value)
-            return FormatText(nameof(MaxTagsTextFormat), MaxTagsTextFormat, t => t.TagInputMaxTagsTextFormat, MaxTags.Value);
+            return (FormatText(nameof(MaxTagsTextFormat), MaxTagsTextFormat, t => t.TagInputMaxTagsTextFormat, MaxTags.Value), value, -1);
 
         if (MaxLength.HasValue && value.Length > MaxLength.Value)
-            return FormatText(nameof(MaxLengthTextFormat), MaxLengthTextFormat, t => t.TagInputMaxLengthTextFormat, MaxLength.Value);
+            return (FormatText(nameof(MaxLengthTextFormat), MaxLengthTextFormat, t => t.TagInputMaxLengthTextFormat, MaxLength.Value), value, -1);
+
+        if (!AllowCustomValues && !isSuggestion)
+        {
+            var match = await FindSuggestionAsync(value, listedSuggestions);
+
+            if (match is null)
+                return (GetText(nameof(CustomValueNotAllowedText), CustomValueNotAllowedText, t => t.TagInputCustomValueNotAllowedText), value, -1);
+
+            value = match;
+        }
 
         var validationMessage = ValidateTag?.Invoke(value);
 
-        return string.IsNullOrWhiteSpace(validationMessage) ? null : validationMessage;
+        return (string.IsNullOrWhiteSpace(validationMessage) ? null : validationMessage, value, -1);
     }
 
     private string GetRemoveTagAriaLabel(string tag) =>
@@ -370,6 +474,76 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
         await UpdateValueAsync(tags);
         await OnTagRemoved.InvokeAsync(tag);
+    }
+
+    /// <summary>
+    /// Runs work started by the component's script. An exception from app code (<see cref="DataProvider" />, <see cref="ValidateTag" />
+    /// or an event handler) is handed to the renderer, so it surfaces like an exception in an event handler instead of being lost
+    /// in the script call.
+    /// </summary>
+    private async Task<T> RunFromScriptAsync<T>(Func<Task<T>> work, T fallback)
+    {
+        try
+        {
+            return await work();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            await DispatchExceptionAsync(exception);
+
+            return fallback;
+        }
+    }
+
+    private async Task SearchAsync(string text)
+    {
+        if (DataProvider is null || !CanEdit)
+            return;
+
+        var trimmed = text.Trim();
+
+        if (trimmed.Length == 0)
+        {
+            if (CloseSuggestions())
+                await InvokeAsync(StateHasChanged);
+
+            return;
+        }
+
+        searchCancellationTokenSource?.Cancel();
+        searchCancellationTokenSource?.Dispose();
+        searchCancellationTokenSource = new CancellationTokenSource();
+
+        var token = searchCancellationTokenSource.Token;
+
+        isSuggestionListOpen = true;
+        isLoadingSuggestions = true;
+        await InvokeAsync(StateHasChanged);
+
+        TagInputDataProviderResult? result;
+
+        try
+        {
+            result = await DataProvider(new TagInputDataProviderRequest { Text = trimmed, CancellationToken = token });
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer search, a commit, Escape or disposal cancelled this one.
+            return;
+        }
+
+        if (token.IsCancellationRequested)
+            return;
+
+        suggestions = (result?.Data ?? Enumerable.Empty<string>())
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(s => s.Trim())
+            .Where(s => !Tags.Any(t => string.Equals(t.Trim(), s, StringComparison.OrdinalIgnoreCase)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        isLoadingSuggestions = false;
+
+        await InvokeAsync(StateHasChanged);
     }
 
     /// <summary>
@@ -452,6 +626,19 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [Parameter]
     public bool AllowDuplicates { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether values that are not suggestions can be added. When <see langword="false" />, a typed value is added only
+    /// when it matches a suggestion from <see cref="DataProvider" />, ignoring case.
+    /// <para>
+    /// Default value is <see langword="true" />.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue(true)]
+    [Description("Gets or sets whether values that are not suggestions can be added. When false, a typed value is added only when it matches a suggestion from DataProvider, ignoring case.")]
+    [Parameter]
+    public bool AllowCustomValues { get; set; } = true;
+
     private bool CanEdit => !Disabled && !ReadOnly;
 
     protected override string? ClassNames =>
@@ -475,6 +662,42 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [Description("Gets or sets the color of the tags.")]
     [Parameter]
     public TagInputColor Color { get; set; } = TagInputColor.Secondary;
+
+    /// <summary>
+    /// Gets or sets the message shown when a value is not one of the suggestions and <see cref="AllowCustomValues" /> is <see langword="false" />.
+    /// <para>
+    /// Default value is 'Choose a value from the suggestions.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Choose a value from the suggestions.")]
+    [Description("Gets or sets the message shown when a value is not one of the suggestions and AllowCustomValues is false.")]
+    [Parameter]
+    public string CustomValueNotAllowedText { get; set; } = "Choose a value from the suggestions.";
+
+    /// <summary>
+    /// Gets or sets the method that returns suggestions for the typed text. Values already added as tags are left out of the list.
+    /// <para>
+    /// Default value is <see langword="null" /> (no suggestions).
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue(null)]
+    [Description("Gets or sets the method that returns suggestions for the typed text. Values already added as tags are left out of the list.")]
+    [Parameter]
+    public TagInputDataProviderDelegate? DataProvider { get; set; }
+
+    /// <summary>
+    /// Gets or sets the typing pause, in milliseconds, before <see cref="DataProvider" /> is asked for suggestions. A newer keystroke cancels the pending request.
+    /// <para>
+    /// Default value is 1000.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue(1000)]
+    [Description("Gets or sets the typing pause, in milliseconds, before DataProvider is asked for suggestions. A newer keystroke cancels the pending request.")]
+    [Parameter]
+    public int DebounceInterval { get; set; } = 1000;
 
     /// <summary>
     /// Gets or sets the disabled state.
@@ -502,12 +725,38 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     [CascadingParameter] private EditContext EditContext { get; set; } = default!;
 
+    /// <summary>
+    /// Gets or sets the text shown when <see cref="DataProvider" /> returns no suggestion.
+    /// <para>
+    /// Default value is 'No suggestions found.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No suggestions found.")]
+    [Description("Gets or sets the text shown when DataProvider returns no suggestion.")]
+    [Parameter]
+    public string EmptyText { get; set; } = "No suggestions found.";
+
     private string fieldCssClasses =>
         EditContext is not null && fieldIdentifier.FieldName is not null
             ? EditContext.FieldCssClass(fieldIdentifier)
             : "";
 
+    private bool HasDataProvider => DataProvider is not null;
+
     private bool IsTagLimitReached => MaxTags.HasValue && Tags.Count >= MaxTags.Value;
+
+    /// <summary>
+    /// Gets or sets the text shown while <see cref="DataProvider" /> loads suggestions.
+    /// <para>
+    /// Default value is 'Loading...'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Loading...")]
+    [Description("Gets or sets the text shown while DataProvider loads suggestions.")]
+    [Parameter]
+    public string LoadingText { get; set; } = "Loading...";
 
     /// <summary>
     /// Gets or sets the maximum length of each tag in characters, after trimming.
@@ -633,6 +882,18 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [Description("Gets or sets the size of the field.")]
     [Parameter]
     public TagInputSize Size { get; set; } = TagInputSize.Default;
+
+    /// <summary>
+    /// Gets or sets the accessible name of the suggestion list.
+    /// <para>
+    /// Default value is 'Suggestions'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Suggestions")]
+    [Description("Gets or sets the accessible name of the suggestion list.")]
+    [Parameter]
+    public string SuggestionListAriaLabel { get; set; } = "Suggestions";
 
     /// <summary>
     /// Gets or sets the format of the screen-reader announcement when tags are added. Placeholder {0} is the added tags.

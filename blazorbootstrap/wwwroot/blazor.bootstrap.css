@@ -1745,6 +1745,7 @@ main {
 
 /* The form-control wrapper lays tags and the text box out in wrapping rows. */
 .bb-tag-input {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1846,4 +1847,20 @@ main {
 .bb-tag-input-input::placeholder {
     color: var(--bs-secondary-color);
     opacity: 1;
+}
+
+/* The suggestion list opens under the field, as wide as the field. */
+.bb-tag-input-suggestions {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 15rem;
+    margin-top: .125rem;
+    overflow-y: auto;
+}
+
+.bb-tag-input-suggestion {
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }

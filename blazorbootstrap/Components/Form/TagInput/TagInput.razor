@@ -36,9 +36,42 @@
                autocomplete="off"
                placeholder="@Placeholder"
                disabled="@Disabled"
+               role="@(HasDataProvider ? "combobox" : null)"
+               aria-autocomplete="@(HasDataProvider ? "list" : null)"
+               aria-expanded="@(HasDataProvider ? (isSuggestionListOpen ? "true" : "false") : null)"
+               aria-controls="@(HasDataProvider ? suggestionListId : null)"
                aria-invalid="@(isRefused ? "true" : null)"
                aria-describedby="@GetDescribedBy()"
-               data-bb-separators="@separatorsJson" />
+               data-bb-separators="@separatorsJson"
+               data-bb-debounce="@(HasDataProvider ? DebounceInterval : null)" />
+        @if (isSuggestionListOpen)
+        {
+            var hasOptions = !isLoadingSuggestions && suggestions.Count > 0;
+            <div id="@suggestionListId"
+                 class="dropdown-menu show bb-tag-input-suggestions"
+                 role="@(hasOptions ? "listbox" : null)"
+                 aria-label="@(hasOptions ? GetText(nameof(SuggestionListAriaLabel), SuggestionListAriaLabel, t => t.TagInputSuggestionListAriaLabel) : null)">
+                @if (isLoadingSuggestions)
+                {
+                    <div class="dropdown-item-text">@GetText(nameof(LoadingText), LoadingText, t => t.TagInputLoadingText)</div>
+                }
+                else if (suggestions.Count == 0)
+                {
+                    <div class="dropdown-item-text">@GetText(nameof(EmptyText), EmptyText, t => t.TagInputEmptyText)</div>
+                }
+                else
+                {
+                    @for (var i = 0; i < suggestions.Count; i++)
+                    {
+                        <div id="@($"{Id}-option-{i}")"
+                             class="dropdown-item bb-tag-input-suggestion"
+                             role="option"
+                             aria-selected="false"
+                             data-bb-value="@suggestions[i]">@suggestions[i]</div>
+                    }
+                }
+            </div>
+        }
     }
 </div>
 @if (message is not null)

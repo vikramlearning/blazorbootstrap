@@ -163,6 +163,41 @@
     <Demo Type="typeof(TagInput_Demo_09_Backspace_Removal)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Suggestions" PageUrl="@pageUrl" Link="suggestions">
+    <div class="mb-3">
+        Show suggestions from your own data as users type. Values already added as tags are left out of the list.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>DataProvider</code> to a method that takes a <code>TagInputDataProviderRequest</code> and returns a <code>TagInputDataProviderResult</code> with the suggested strings in <code>Data</code>.</li>
+                <li>Read the typed text from <code>request.Text</code>, and pass <code>request.CancellationToken</code> to your service call: a newer keystroke cancels the pending request.</li>
+                <li>Optionally set <code>DebounceInterval</code> to the typing pause in milliseconds before a request is made (default 1000).</li>
+                <li>Use <kbd>&darr;</kbd> and <kbd>&uarr;</kbd> to move through the list, <kbd>Enter</kbd> or a click to add a suggestion, and <kbd>Esc</kbd> to close the list.</li>
+            </ol>
+        </div>
+        The second field asks after a 300 ms pause. The count below shows how many requests were made: one per pause, not one per keystroke.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_10_Suggestions)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Custom values off" PageUrl="@pageUrl" Link="custom-values-off">
+    <div class="mb-3">
+        Allow only values from the suggestions.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>DataProvider</code>.</li>
+                <li>Set <code>AllowCustomValues="false"</code>.</li>
+                <li>A typed value is added only when it matches a suggestion, ignoring case, and it takes the suggestion's spelling. Other text stays in the box with a message.</li>
+            </ol>
+        </div>
+        Type <i>blazor</i> and press <kbd>Enter</kbd>, then try <i>blazr</i>.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_11_Custom_Values_Off)" Tabs="true" />
+</Section>
+
 <Section Size="HeadingSize.H2" Name="Colors" PageUrl="@pageUrl" Link="colors">
     <div class="mb-3">
         Change the tag color with the <code>Color</code> parameter.
@@ -261,8 +296,8 @@
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_TagInput;
     private const string pageTitle = "Blazor Tag Input";
-    private const string pageDescription = "The Blazor Bootstrap TagInput component lets users enter several values as removable tags. The examples below cover separators, paste, limits, validation, refusal messages, Backspace removal, colors, sizes and forms.";
+    private const string pageDescription = "The Blazor Bootstrap TagInput component lets users enter several values as removable tags. The examples below cover separators, paste, limits, validation, refusal messages, Backspace removal, suggestions, colors, sizes and forms.";
     private const string metaTitle = "Blazor Tag Input examples";
-    private const string metaDescription = "Live Blazor Tag Input examples with source code: separators, paste with quoted values, max tags, duplicates, max length, validation, colors, sizes, disabled, read-only and EditForm.";
+    private const string metaDescription = "Live Blazor Tag Input examples with source code: separators, paste with quoted values, max tags, duplicates, max length, validation, suggestions, colors, sizes, disabled, read-only and EditForm.";
     private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_TagInput;
 }

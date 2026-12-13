@@ -3370,7 +3370,8 @@ window.blazorBootstrap = {
     },
     tagInput: {
         // Typed text stays in the browser: the script sends .NET only committed text (Enter, a separator, paste,
-        // leaving the field) and Backspace in an empty box, so a slow connection never delays or reorders typing.
+        // leaving the field), Backspace in an empty box, and a suggestion search after a typing pause, so a slow
+        // connection never delays or reorders typing.
         initialize: (wrapperEl, inputEl, dotNetHelper) => {
             if (!wrapperEl || !inputEl)
                 return;
@@ -3379,7 +3380,7 @@ window.blazorBootstrap = {
 
             const controller = new AbortController();
             const options = { signal: controller.signal };
-            const state = { controller, inputEl, dotNetHelper, hasTransientState: false, backspaceStartedWithText: false };
+            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false };
             wrapperEl._bbTagInput = state;
 
             const getSeparators = () => {
@@ -3416,9 +3417,57 @@ window.blazorBootstrap = {
                 try {
                     return await dotNetHelper.invokeMethodAsync(method, ...args);
                 } catch {
-                    // The component was disposed or the circuit disconnected.
+                    // The component was disposed or the circuit disconnected; app exceptions are raised in .NET.
                     return null;
                 }
+            };
+
+            const hasDataProvider = () => inputEl.dataset.bbDebounce !== undefined;
+            const isListOpen = () => wrapperEl.querySelector('.bb-tag-input-suggestions') !== null;
+            const getOptions = () => [...wrapperEl.querySelectorAll('.bb-tag-input-suggestion')];
+
+            // The active suggestion is kept here, not in .NET, so arrow keys never wait for the server.
+            const setActive = (index) => {
+                const items = getOptions();
+                state.activeIndex = index >= 0 && index < items.length ? index : -1;
+                items.forEach((item, k) => {
+                    const isActive = k === state.activeIndex;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                if (state.activeIndex >= 0) {
+                    inputEl.setAttribute('aria-activedescendant', items[state.activeIndex].id);
+                    items[state.activeIndex].scrollIntoView({ block: 'nearest' });
+                } else {
+                    inputEl.removeAttribute('aria-activedescendant');
+                }
+            };
+
+            const cancelSearch = () => {
+                clearTimeout(state.searchTimer);
+                state.searchTimer = 0;
+            };
+
+            const closeList = () => {
+                cancelSearch();
+                setActive(-1);
+                if (isListOpen())
+                    invoke('bbTagInputCloseSuggestions');
+            };
+
+            const scheduleSearch = (delay) => {
+                if (!hasDataProvider())
+                    return;
+                cancelSearch();
+                setActive(-1);
+                if (!inputEl.value.trim()) {
+                    closeList();
+                    return;
+                }
+                state.searchTimer = setTimeout(() => {
+                    state.searchTimer = 0;
+                    invoke('bbTagInputSearch', inputEl.value);
+                }, delay ?? (Number(inputEl.dataset.bbDebounce) || 0));
             };
 
             const clearTransientState = () => {
@@ -3430,16 +3479,29 @@ window.blazorBootstrap = {
 
             // Clears the committed text at once; the text comes back only when .NET refuses the single value
             // and the user has not typed since.
-            const commit = async (text, remainder) => {
-                if (!text.trim())
-                    return;
-                inputEl.value = remainder;
-                state.hasTransientState = true;
-                const keep = await invoke('bbTagInputCommit', text);
+            const putBack = (keep, remainder) => {
                 if (keep && remainder === '' && inputEl.value === '') {
                     inputEl.value = keep;
                     inputEl.setSelectionRange(keep.length, keep.length);
                 }
+            };
+
+            const commit = async (text, remainder) => {
+                if (!text.trim())
+                    return;
+                cancelSearch();
+                setActive(-1);
+                inputEl.value = remainder;
+                state.hasTransientState = true;
+                putBack(await invoke('bbTagInputCommit', text), remainder);
+            };
+
+            const selectSuggestion = async (value) => {
+                cancelSearch();
+                setActive(-1);
+                inputEl.value = '';
+                state.hasTransientState = true;
+                putBack(await invoke('bbTagInputSelectSuggestion', value), '');
             };
 
             const onTextChanged = () => {
@@ -3448,6 +3510,8 @@ window.blazorBootstrap = {
                 const end = findCommitEnd(value, getSeparators());
                 if (end > 0)
                     commit(value.slice(0, end), value.slice(end));
+                else
+                    scheduleSearch();
             };
 
             inputEl.addEventListener('keydown', async (e) => {
@@ -3455,7 +3519,27 @@ window.blazorBootstrap = {
                 if (e.isComposing || e.keyCode === 229)
                     return;
 
-                if (e.key === 'Enter') {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    const items = getOptions();
+                    if (items.length === 0) {
+                        if (e.key === 'ArrowDown' && hasDataProvider() && inputEl.value.trim()) {
+                            e.preventDefault();
+                            scheduleSearch(0);
+                        }
+                        return;
+                    }
+                    e.preventDefault();
+                    const step = e.key === 'ArrowDown' ? 1 : -1;
+                    const next = state.activeIndex < 0 ? (step > 0 ? 0 : items.length - 1) : (state.activeIndex + step + items.length) % items.length;
+                    setActive(next);
+                }
+                else if (e.key === 'Enter') {
+                    const active = getOptions()[state.activeIndex];
+                    if (active) {
+                        e.preventDefault();
+                        selectSuggestion(active.dataset.bbValue);
+                        return;
+                    }
                     if (!inputEl.value.trim())
                         return; // an empty box lets Enter submit the form
                     e.preventDefault();
@@ -3471,6 +3555,12 @@ window.blazorBootstrap = {
                     state.hasTransientState = state.hasTransientState || isSelected === true;
                 }
                 else if (e.key === 'Escape') {
+                    if (isListOpen() || state.searchTimer) {
+                        // Escape closes the list only, not a surrounding modal or offcanvas.
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closeList();
+                    }
                     clearTransientState();
                 }
             }, options);
@@ -3502,21 +3592,31 @@ window.blazorBootstrap = {
                 if (!document.hasFocus())
                     return;
                 clearTransientState();
-                commit(inputEl.value, '');
+                if (inputEl.value.trim())
+                    commit(inputEl.value, '');
+                else
+                    closeList();
             }, options);
 
-            // A click on the field's empty area or on a tag moves focus to the text box.
+            // A click on the field's empty area, a tag or a suggestion keeps focus in the text box.
             wrapperEl.addEventListener('mousedown', (e) => {
                 if (inputEl.disabled || e.target === inputEl || e.target.closest('button'))
                     return;
                 e.preventDefault();
                 inputEl.focus();
             }, options);
+
+            wrapperEl.addEventListener('click', (e) => {
+                const item = e.target.closest('.bb-tag-input-suggestion');
+                if (item && wrapperEl.contains(item))
+                    selectSuggestion(item.dataset.bbValue);
+            }, options);
         },
         dispose: (wrapperEl) => {
             const state = wrapperEl?._bbTagInput;
             if (!state)
                 return;
+            clearTimeout(state.searchTimer);
             state.controller.abort();
             delete wrapperEl._bbTagInput;
         },

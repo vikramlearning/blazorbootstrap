@@ -3057,6 +3057,17 @@ public class BlazorBootstrapTexts
     public virtual string TagInputRemoveTagAriaLabelFormat => "Remove tag: {0}";
 
     /// <summary>
+    /// Gets the accessible name of the TagInput suggestion list.
+    /// <para>
+    /// Default value is 'Suggestions'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Suggestions")]
+    [Description("Accessible name of the TagInput suggestion list.")]
+    public virtual string TagInputSuggestionListAriaLabel => "Suggestions";
+
+    /// <summary>
     /// Gets the format of the TagInput screen-reader announcement when tags are added. Placeholder {0} is the added tags.
     /// <para>
     /// Default value is '{0} added'.
