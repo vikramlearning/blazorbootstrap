@@ -55,6 +55,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private string separatorsJson = "[]";
 
+    /// <summary>
+    /// The form whose validation changes re-render the field, so <c>aria-invalid</c> follows the field's messages.
+    /// </summary>
+    private EditContext? subscribedEditContext;
+
     private string suggestionListId = default!;
 
     private List<string> suggestions = new();
@@ -73,6 +78,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
             duplicateHighlightCancellationTokenSource?.Dispose();
             searchCancellationTokenSource?.Cancel();
             searchCancellationTokenSource?.Dispose();
+
+            if (subscribedEditContext is not null)
+                subscribedEditContext.OnValidationStateChanged -= OnValidationStateChanged;
 
             if (IsRenderComplete && isScriptAttached)
                 await SafeInvokeVoidAsync("window.blazorBootstrap.tagInput.dispose", Element);
@@ -126,6 +134,17 @@ public partial class TagInput : BlazorBootstrapComponentBase
         feedbackId = $"{Id}-feedback";
         suggestionListId = $"{Id}-suggestions";
         separatorsJson = System.Text.Json.JsonSerializer.Serialize(GetSeparators());
+
+        if (!ReferenceEquals(EditContext, subscribedEditContext))
+        {
+            if (subscribedEditContext is not null)
+                subscribedEditContext.OnValidationStateChanged -= OnValidationStateChanged;
+
+            subscribedEditContext = EditContext;
+
+            if (subscribedEditContext is not null)
+                subscribedEditContext.OnValidationStateChanged += OnValidationStateChanged;
+        }
 
         base.OnParametersSet();
     }
@@ -458,6 +477,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
         await FocusInputAsync();
     }
 
+    /// <summary>
+    /// Re-renders after the form validates, so the field's invalid state and <c>aria-invalid</c> match its messages.
+    /// </summary>
+    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+
     private async Task RemoveTagAsync(int index)
     {
         if (!CanEdit || index < 0 || index >= Tags.Count)
@@ -743,6 +767,12 @@ public partial class TagInput : BlazorBootstrapComponentBase
             : "";
 
     private bool HasDataProvider => DataProvider is not null;
+
+    /// <summary>
+    /// Whether the form holds a validation message for the bound value.
+    /// </summary>
+    private bool HasValidationMessages =>
+        EditContext is not null && fieldIdentifier.FieldName is not null && EditContext.GetValidationMessages(fieldIdentifier).Any();
 
     private bool IsTagLimitReached => MaxTags.HasValue && Tags.Count >= MaxTags.Value;
 

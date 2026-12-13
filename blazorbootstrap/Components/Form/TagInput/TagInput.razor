@@ -40,7 +40,7 @@
                aria-autocomplete="@(HasDataProvider ? "list" : null)"
                aria-expanded="@(HasDataProvider ? (isSuggestionListOpen ? "true" : "false") : null)"
                aria-controls="@(HasDataProvider ? suggestionListId : null)"
-               aria-invalid="@(isRefused ? "true" : null)"
+               aria-invalid="@(isRefused || HasValidationMessages ? "true" : null)"
                aria-describedby="@GetDescribedBy()"
                data-bb-separators="@separatorsJson"
                data-bb-debounce="@(HasDataProvider ? DebounceInterval : null)" />
