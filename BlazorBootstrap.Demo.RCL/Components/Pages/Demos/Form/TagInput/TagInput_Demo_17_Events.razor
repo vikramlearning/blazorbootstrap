@@ -18,11 +18,11 @@
     private List<string>? tags; // starts with no list: the first tag creates one
     private readonly List<string> log = new();
 
-    private void OnTagsChanged(List<string> value)
+    private void OnTagsChanged(List<string>? value)
     {
-        var isNewList = value is not null && !ReferenceEquals(value, tags);
+        var isNewList = !ReferenceEquals(value, tags);
         tags = value; // this is mandatory
-        log.Add($"ValueChanged: {value.Count} tags ({(isNewList ? "new list" : "same list")})");
+        log.Add($"ValueChanged: {value?.Count ?? 0} tags ({(isNewList ? "new list" : "same list")})");
     }
 
     private void OnTagAdded(string tag) => log.Add($"OnTagAdded: {tag}");

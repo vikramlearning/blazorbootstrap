@@ -36,6 +36,7 @@ internal static class HomeCatalog
             new("Range Input", DemoRouteConstants.Demos_URL_RangeInput, IconName.Sliders, "A slider for a value.", HomeCatalogBadge.None),
             new("RichTextEditor", DemoRouteConstants.Demos_URL_RichTextEditor, IconName.Type, "Formatted text editing.", HomeCatalogBadge.New),
             new("Switch", DemoRouteConstants.Demos_URL_Switch, IconName.ToggleOn, "An on and off toggle.", HomeCatalogBadge.None),
+            new("Tag Input", DemoRouteConstants.Demos_URL_TagInput, IconName.Tags, "Several values as removable tags.", HomeCatalogBadge.New),
             new("Text Area Input", DemoRouteConstants.Demos_URL_TextAreaInput, IconName.InputCursorText, "Multi-line text.", HomeCatalogBadge.None),
             new("Text Input", DemoRouteConstants.Demos_URL_TextInput, IconName.InputCursorText, "Single-line text.", HomeCatalogBadge.None),
             new("Time Input", DemoRouteConstants.Demos_URL_TimeInput, IconName.ClockFill, "Typed or picked times.", HomeCatalogBadge.None)

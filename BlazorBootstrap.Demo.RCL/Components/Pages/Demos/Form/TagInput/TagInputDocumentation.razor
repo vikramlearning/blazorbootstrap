@@ -293,11 +293,28 @@
     <Demo Type="typeof(TagInput_Demo_17_Events)" Tabs="true" />
 </Section>
 
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>TagInput</b> has an English default: the remove-button names, the screen-reader announcements, the refusal messages, the tag count, and the suggestion-list texts. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the text parameters on the component, such as <code>RemoveTagAriaLabelFormat</code>, <code>TagAddedTextFormat</code>, <code>DuplicateTagTextFormat</code>, <code>LoadingText</code> and <code>EmptyText</code>.</li>
+                <li>Keep each <code>{0}</code> and <code>{1}</code> placeholder: it is where the tag, the count or the limit goes.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>. A value set on the component wins over the app-wide set.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(TagInput_Demo_18_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Form\TagInput\TagInput_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
 @code {
     private const string pageUrl = DemoRouteConstants.Demos_URL_TagInput;
     private const string pageTitle = "Blazor Tag Input";
-    private const string pageDescription = "The Blazor Bootstrap TagInput component lets users enter several values as removable tags. The examples below cover separators, paste, limits, validation, refusal messages, Backspace removal, suggestions, colors, sizes and forms.";
+    private const string pageDescription = "The Blazor Bootstrap TagInput component lets users enter several values as removable tags. The examples below cover separators, paste, limits, validation, refusal messages, Backspace removal, suggestions, colors, sizes, forms and translations.";
     private const string metaTitle = "Blazor Tag Input examples";
-    private const string metaDescription = "Live Blazor Tag Input examples with source code: separators, paste with quoted values, max tags, duplicates, max length, validation, suggestions, colors, sizes, disabled, read-only and EditForm.";
+    private const string metaDescription = "Live Blazor Tag Input examples with source code: separators, paste with quoted values, max tags, duplicates, max length, validation, suggestions, colors, sizes, disabled, read-only, EditForm and translations.";
     private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_TagInput;
 }
