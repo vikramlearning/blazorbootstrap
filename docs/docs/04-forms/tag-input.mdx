@@ -112,7 +112,7 @@ Set `Separators` to the texts that add a tag when typed. Spaces are kept inside 
 
 ### Paste
 
-Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. A very long paste is added in parts: the values past the limit for one paste stay in the text box, and Enter adds the next part.
+Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. A very long paste is added in parts: the values past the limit for one paste stay in the text box, and Enter adds the next part.
 
 ```cshtml {3} showLineNumbers
 <div class="mb-3">
