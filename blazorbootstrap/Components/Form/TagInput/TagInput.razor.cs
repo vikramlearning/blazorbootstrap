@@ -15,6 +15,12 @@ public partial class TagInput : BlazorBootstrapComponentBase
     private const int DuplicateHighlightMilliseconds = 1500;
 
     /// <summary>
+    /// The most values one commit handles. The text of the values after them goes back to the text box unprocessed,
+    /// so a single message cannot cause unbounded work, and nothing is lost.
+    /// </summary>
+    private const int MaxPartsPerCommit = 100;
+
+    /// <summary>
     /// The most <see cref="DataProvider" /> lookups one commit may make for values that are not among the listed suggestions,
     /// so a single message cannot cause unbounded calls.
     /// </summary>
@@ -64,6 +70,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
     private bool isSuggestionListOpen;
 
     /// <summary>
+    /// The text that joins values put back in the text box: the first separator and a space, or a tab when there is none.
+    /// </summary>
+    private string joinText = "\t";
+
+    /// <summary>
     /// Cancelled on disposal; its token goes to <see cref="DataProvider" /> lookups made during a commit.
     /// </summary>
     private readonly CancellationTokenSource lifetimeCancellationTokenSource = new();
@@ -82,11 +93,6 @@ public partial class TagInput : BlazorBootstrapComponentBase
     private EditContext? subscribedEditContext;
 
     private string suggestionListId = default!;
-
-    /// <summary>
-    /// <see cref="DataProvider" /> lookups the current commit has made, by value ignoring case. Commits run one at a time.
-    /// </summary>
-    private readonly Dictionary<string, string?> suggestionLookupResults = new(StringComparer.OrdinalIgnoreCase);
 
     private List<string> suggestions = new();
 
@@ -165,6 +171,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
         feedbackId = $"{Id}-feedback";
         suggestionListId = $"{Id}-suggestions";
         separatorsJson = System.Text.Json.JsonSerializer.Serialize(GetSeparators());
+        joinText = GetJoinText();
 
         if (!ReferenceEquals(EditContext, subscribedEditContext))
         {
@@ -185,20 +192,26 @@ public partial class TagInput : BlazorBootstrapComponentBase
     #region Public Methods
 
     /// <summary>
-    /// Clears the Backspace highlight and the refusal state after the user edits the text or presses Escape. Called by the component's script.
+    /// Clears the Backspace highlight, and the refusal state unless <paramref name="keepMessage" /> is set, after the user edits the text
+    /// or presses Escape. Called by the component's script.
     /// </summary>
+    /// <param name="keepMessage">Keeps the refusal message and outline, for Escape: they stay until the text changes.</param>
     [AddedVersion("4.2.0")]
-    [Description("Clears the Backspace highlight and the refusal state after the user edits the text or presses Escape. Called by the component's script.")]
+    [Description("Clears the Backspace highlight, and the refusal state unless keepMessage is set, after the user edits the text or presses Escape. Called by the component's script.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
-    public async Task bbTagInputClearTransientState()
+    public async Task bbTagInputClearTransientState(bool keepMessage)
     {
-        if (isDisposed || (!isLastTagSelected && !isRefused && message is null))
+        if (isDisposed || (!isLastTagSelected && (keepMessage || (!isRefused && message is null))))
             return;
 
         isLastTagSelected = false;
-        isRefused = false;
-        message = null;
+
+        if (!keepMessage)
+        {
+            isRefused = false;
+            message = null;
+        }
 
         await InvokeAsync(StateHasChanged);
     }
@@ -219,16 +232,24 @@ public partial class TagInput : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Adds the committed text as tags and returns the text to put back in the text box when the only value is refused. Called by the component's script.
+    /// Adds the committed text as tags and returns the text to put back in the text box. Called by the component's script.
     /// </summary>
     /// <param name="text">The committed text, which may hold several values.</param>
-    /// <returns>The text to put back in the text box, or an empty string.</returns>
+    /// <param name="isPaste">Whether the text was pasted. Refused pasted values are reported, not put back.</param>
+    /// <returns>
+    /// The text to put back in the text box: each refused value of typed text, then the values past the per-commit limit,
+    /// joined by the first separator and a space; or an empty string.
+    /// </returns>
     [AddedVersion("4.2.0")]
-    [Description("Adds the committed text as tags and returns the text to put back in the text box when the only value is refused. Called by the component's script.")]
+    [Description("Adds the committed text as tags and returns the text to put back in the text box. Called by the component's script.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
-    public Task<string> bbTagInputCommit(string text) =>
-        RunFromScriptAsync(() => CommitPartsAsync(SplitParts(text ?? string.Empty)), string.Empty);
+    public Task<string> bbTagInputCommit(string text, bool isPaste)
+    {
+        var (parts, remainder) = SplitParts(text ?? string.Empty);
+
+        return RunFromScriptAsync(() => CommitPartsAsync(parts, remainder, isPaste), string.Empty);
+    }
 
     /// <summary>
     /// Asks <see cref="DataProvider" /> for suggestions after a typing pause of <see cref="DebounceInterval" />. Called by the component's script.
@@ -238,12 +259,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [Description("Asks DataProvider for suggestions after a typing pause of DebounceInterval. Called by the component's script.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
-    public Task bbTagInputSearch(string text) =>
-        RunFromScriptAsync(async () =>
-        {
-            await SearchAsync(text ?? string.Empty);
-            return true;
-        }, false);
+    public Task bbTagInputSearch(string text) => RunFromScriptAsync(() => SearchAsync(text ?? string.Empty));
 
     /// <summary>
     /// Handles Backspace in an empty text box: highlights the last tag, or removes it when it is already highlighted. Called by the component's script.
@@ -261,7 +277,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
             if (isLastTagSelected)
             {
-                await RemoveTagAsync(Tags.Count - 1);
+                await RemoveTagAsync(Tags.Count - 1, Tags[^1]);
                 await InvokeAsync(StateHasChanged);
 
                 return false;
@@ -288,9 +304,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
         var trimmed = value?.Trim() ?? string.Empty;
         var parts = trimmed.Length > 0 ? new List<(string Raw, string Value)> { (trimmed, trimmed) } : new List<(string Raw, string Value)>();
 
-        // The value comes from the browser, so it is checked like a typed value: with custom values off it is accepted only
-        // when it is one of the suggestions the server returned.
-        return RunFromScriptAsync(() => CommitPartsAsync(parts), string.Empty);
+        // The value comes from the browser, so it takes the typed-value checks: with custom values off it is added only when it
+        // matches a listed suggestion or one DataProvider returns for it, in the suggestion's spelling.
+        return RunFromScriptAsync(() => CommitPartsAsync(parts, string.Empty, false), string.Empty);
     }
 
     #endregion
@@ -311,6 +327,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
         announcement = announcementToggle ? text : text + " ";
     }
 
+    private static string CloseQuote(string raw) => raw.Count(c => c == Quote) % 2 == 1 ? raw + Quote : raw;
+
     /// <summary>
     /// Closes the suggestion list and cancels a pending search.
     /// </summary>
@@ -327,7 +345,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
         return wasOpen;
     }
 
-    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts)
+    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts, string remainder, bool isPaste)
     {
         if (!CanEdit || parts.Count == 0)
             return string.Empty;
@@ -339,7 +357,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
             if (isDisposed || !CanEdit)
                 return string.Empty;
 
-            return await CommitPartsCoreAsync(parts);
+            return await CommitPartsCoreAsync(parts, remainder, isPaste);
         }
         finally
         {
@@ -347,55 +365,65 @@ public partial class TagInput : BlazorBootstrapComponentBase
         }
     }
 
-    private async Task<string> CommitPartsCoreAsync(List<(string Raw, string Value)> parts)
+    private async Task<string> CommitPartsCoreAsync(List<(string Raw, string Value)> parts, string remainder, bool isPaste)
     {
         var currentSuggestions = suggestions;
         CloseSuggestions();
         isLastTagSelected = false;
-        isRefused = false;
-        message = null;
 
-        suggestionLookupResults.Clear();
+        var lookups = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var tags = new List<string>(Tags);
+        var tagSet = new HashSet<string>(tags.Select(t => t.Trim()), StringComparer.OrdinalIgnoreCase);
         var added = new List<string>();
-        var refusals = new List<(string Part, string Reason, bool IsDuplicate)>();
-        var duplicateIndex = -1;
+        var refusals = new List<(string Raw, string Part, string Reason, bool IsDuplicate)>();
+        string? duplicateValue = null;
 
         foreach (var part in parts)
         {
-            var (refusal, value, existingIndex) = await GetRefusalAsync(part.Value, tags, currentSuggestions);
+            // Disposal stops the commit at once, so no app code runs after it.
+            if (isDisposed)
+                return string.Empty;
+
+            var (refusal, value, isDuplicate) = await GetRefusalAsync(part.Value, tags.Count, tagSet, currentSuggestions, lookups);
 
             if (refusal is null)
             {
                 tags.Add(value);
+                tagSet.Add(value.Trim());
                 added.Add(value);
                 continue;
             }
 
-            refusals.Add((part.Value, refusal, existingIndex >= 0));
+            refusals.Add((part.Raw, part.Value, refusal, isDuplicate));
 
-            if (duplicateIndex < 0)
-                duplicateIndex = existingIndex;
+            if (isDuplicate)
+                duplicateValue ??= part.Value;
         }
 
         if (isDisposed)
             return string.Empty;
 
-        var isSingleRefusal = parts.Count == 1 && refusals.Count == 1;
+        string? refusalMessage = null;
 
-        if (isSingleRefusal)
+        if (parts.Count == 1 && refusals.Count == 1)
         {
-            message = refusals[0].Reason;
-            isRefused = true;
+            refusalMessage = refusals[0].Reason;
         }
         else if (refusals.Count > 0)
         {
             // Each refused part is named once with its reason; a duplicate's reason already names the value.
             var notAdded = refusals.Select(r => r.IsDuplicate ? r.Reason : $"{r.Part} ({r.Reason})").Distinct();
-            message = FormatText(nameof(ValuesNotAddedTextFormat), ValuesNotAddedTextFormat, t => t.TagInputValuesNotAddedTextFormat, string.Join("; ", notAdded));
+            refusalMessage = FormatText(nameof(ValuesNotAddedTextFormat), ValuesNotAddedTextFormat, t => t.TagInputValuesNotAddedTextFormat, string.Join("; ", notAdded));
         }
 
-        Announce(added.Count > 0 ? FormatText(nameof(TagAddedTextFormat), TagAddedTextFormat, t => t.TagInputTagAddedTextFormat, string.Join(", ", added)) : null, message);
+        // A commit that refuses nothing leaves an earlier refusal in place: its text may still be on its way back to the box.
+        if (refusalMessage is not null)
+        {
+            message = refusalMessage;
+            isRefused = !isPaste;
+        }
+
+        Announce(added.Count > 0 ? FormatText(nameof(TagAddedTextFormat), TagAddedTextFormat, t => t.TagInputTagAddedTextFormat, string.Join(", ", added)) : null, refusalMessage);
 
         if (added.Count > 0)
             await UpdateValueAsync(tags);
@@ -405,10 +433,16 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
         await InvokeAsync(StateHasChanged);
 
-        if (duplicateIndex >= 0)
-            _ = HighlightDuplicateAsync(duplicateIndex);
+        if (duplicateValue is not null)
+            _ = HighlightDuplicateAsync(IndexOfTag(duplicateValue, StringComparison.OrdinalIgnoreCase));
 
-        return isSingleRefusal ? parts[0].Raw : string.Empty;
+        // Typed values that were refused go back to the box; pasted ones are only reported.
+        var keep = isPaste ? new List<string>() : refusals.Select(r => CloseQuote(r.Raw)).ToList();
+
+        if (remainder.Length > 0)
+            keep.Add(remainder);
+
+        return string.Join(joinText, keep);
     }
 
     /// <summary>
@@ -418,22 +452,22 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// One commit makes at most <see cref="MaxSuggestionLookupsPerCommit" /> lookups, each value once, with a token cancelled on disposal.
     /// A value past that limit is treated as not a suggestion.
     /// </remarks>
-    private async Task<string?> FindSuggestionAsync(string value, List<string> listedSuggestions)
+    private async Task<string?> FindSuggestionAsync(string value, List<string> listedSuggestions, Dictionary<string, string?> lookups)
     {
         var match = listedSuggestions.Find(s => string.Equals(s, value, StringComparison.OrdinalIgnoreCase));
 
         if (match is not null || DataProvider is null)
             return match;
 
-        if (suggestionLookupResults.TryGetValue(value, out var known))
+        if (lookups.TryGetValue(value, out var known))
             return known;
 
-        if (suggestionLookupResults.Count >= MaxSuggestionLookupsPerCommit)
+        if (lookups.Count >= MaxSuggestionLookupsPerCommit)
             return null;
 
         var result = await DataProvider(new TagInputDataProviderRequest { Text = value, CancellationToken = lifetimeCancellationTokenSource.Token });
         var found = result?.Data?.FirstOrDefault(s => string.Equals(s?.Trim(), value, StringComparison.OrdinalIgnoreCase))?.Trim();
-        suggestionLookupResults[value] = found;
+        lookups[value] = found;
 
         return found;
     }
@@ -461,39 +495,50 @@ public partial class TagInput : BlazorBootstrapComponentBase
     }
 
     /// <summary>
+    /// Returns the join text: the first separator in its declared order and a space, or a tab when there is none,
+    /// because a tab always splits.
+    /// </summary>
+    private string GetJoinText()
+    {
+        var first = Separators?.FirstOrDefault(s => !string.IsNullOrEmpty(s) && !s.Contains(Quote));
+
+        return first is null ? "\t" : first + " ";
+    }
+
+    /// <summary>
     /// Checks one value in the documented order: duplicate, tag limit, length, custom value, then <see cref="ValidateTag" />.
     /// With custom values off, a value is replaced by the suggestion it matches, ignoring case.
     /// </summary>
-    /// <returns>The refusal message, or <see langword="null" />; the value to add; and the index of an existing duplicate, or -1.</returns>
-    private async Task<(string? Refusal, string Value, int DuplicateIndex)> GetRefusalAsync(string value, List<string> tags, List<string> listedSuggestions)
+    /// <param name="value">The value to check.</param>
+    /// <param name="tagCount">The number of tags the commit has so far.</param>
+    /// <param name="tagSet">The commit's tags, trimmed, compared ignoring case.</param>
+    /// <param name="listedSuggestions">The suggestions listed when the commit started.</param>
+    /// <param name="lookups">The commit's <see cref="DataProvider" /> lookups so far, by value ignoring case.</param>
+    /// <returns>The refusal message, or <see langword="null" />; the value to add; and whether the value is a duplicate.</returns>
+    private async Task<(string? Refusal, string Value, bool IsDuplicate)> GetRefusalAsync(string value, int tagCount, HashSet<string> tagSet, List<string> listedSuggestions, Dictionary<string, string?> lookups)
     {
-        if (!AllowDuplicates)
-        {
-            var duplicateIndex = tags.FindIndex(t => string.Equals(t.Trim(), value, StringComparison.OrdinalIgnoreCase));
+        if (!AllowDuplicates && tagSet.Contains(value))
+            return (FormatText(nameof(DuplicateTagTextFormat), DuplicateTagTextFormat, t => t.TagInputDuplicateTagTextFormat, value), value, true);
 
-            if (duplicateIndex >= 0)
-                return (FormatText(nameof(DuplicateTagTextFormat), DuplicateTagTextFormat, t => t.TagInputDuplicateTagTextFormat, value), value, duplicateIndex);
-        }
-
-        if (MaxTags.HasValue && tags.Count >= MaxTags.Value)
-            return (FormatText(nameof(MaxTagsTextFormat), MaxTagsTextFormat, t => t.TagInputMaxTagsTextFormat, MaxTags.Value), value, -1);
+        if (MaxTags.HasValue && tagCount >= MaxTags.Value)
+            return (FormatText(nameof(MaxTagsTextFormat), MaxTagsTextFormat, t => t.TagInputMaxTagsTextFormat, MaxTags.Value), value, false);
 
         if (MaxLength.HasValue && value.Length > MaxLength.Value)
-            return (FormatText(nameof(MaxLengthTextFormat), MaxLengthTextFormat, t => t.TagInputMaxLengthTextFormat, MaxLength.Value), value, -1);
+            return (FormatText(nameof(MaxLengthTextFormat), MaxLengthTextFormat, t => t.TagInputMaxLengthTextFormat, MaxLength.Value), value, false);
 
         if (!AllowCustomValues)
         {
-            var match = await FindSuggestionAsync(value, listedSuggestions);
+            var match = await FindSuggestionAsync(value, listedSuggestions, lookups);
 
             if (match is null)
-                return (GetText(nameof(CustomValueNotAllowedText), CustomValueNotAllowedText, t => t.TagInputCustomValueNotAllowedText), value, -1);
+                return (GetText(nameof(CustomValueNotAllowedText), CustomValueNotAllowedText, t => t.TagInputCustomValueNotAllowedText), value, false);
 
             value = match;
         }
 
         var validationMessage = ValidateTag?.Invoke(value);
 
-        return (string.IsNullOrWhiteSpace(validationMessage) ? null : validationMessage, value, -1);
+        return (string.IsNullOrWhiteSpace(validationMessage) ? null : validationMessage, value, false);
     }
 
     private string GetRemoveTagAriaLabel(string tag) =>
@@ -544,9 +589,20 @@ public partial class TagInput : BlazorBootstrapComponentBase
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task OnRemoveButtonClickAsync(int index)
+    private int IndexOfTag(string tag, StringComparison comparison)
     {
-        await RemoveTagAsync(index);
+        for (var i = 0; i < Tags.Count; i++)
+        {
+            if (string.Equals(Tags[i], tag, comparison))
+                return i;
+        }
+
+        return -1;
+    }
+
+    private async Task OnRemoveButtonClickAsync(int index, string tag)
+    {
+        await RemoveTagAsync(index, tag);
         await FocusInputAsync();
     }
 
@@ -559,16 +615,25 @@ public partial class TagInput : BlazorBootstrapComponentBase
             _ = InvokeAsync(StateHasChanged);
     }
 
-    private async Task RemoveTagAsync(int index)
+    /// <summary>
+    /// Removes the tag at <paramref name="index" /> when it still holds <paramref name="tag" />; otherwise the first tag equal to it,
+    /// because the index came from a render that an earlier change may have made stale.
+    /// </summary>
+    private async Task RemoveTagAsync(int index, string tag)
     {
         await changeLock.WaitAsync();
 
         try
         {
-            if (isDisposed || !CanEdit || index < 0 || index >= Tags.Count)
+            if (isDisposed || !CanEdit)
                 return;
 
-            var tag = Tags[index];
+            if (index < 0 || index >= Tags.Count || !string.Equals(Tags[index], tag, StringComparison.Ordinal))
+                index = IndexOfTag(tag, StringComparison.Ordinal);
+
+            if (index < 0)
+                return;
+
             var tags = new List<string>(Tags);
             tags.RemoveAt(index);
 
@@ -595,6 +660,14 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// The component's own cancellations, which happen only on disposal here, end quietly. Any other
     /// <see cref="OperationCanceledException" />, such as a provider's own timeout, is an app exception and is dispatched.
     /// </remarks>
+    private Task RunFromScriptAsync(Func<Task> work) =>
+        RunFromScriptAsync(async () =>
+        {
+            await work();
+            return true;
+        }, false);
+
+    /// <inheritdoc cref="RunFromScriptAsync(Func{Task})" />
     private async Task<T> RunFromScriptAsync<T>(Func<Task<T>> work, T fallback)
     {
         if (isDisposed)
@@ -615,7 +688,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private async Task SearchAsync(string text)
     {
-        if (isDisposed || DataProvider is null || !CanEdit)
+        if (DataProvider is null || !CanEdit)
             return;
 
         var trimmed = text.Trim();
@@ -643,9 +716,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
         {
             result = await DataProvider(new TagInputDataProviderRequest { Text = trimmed, CancellationToken = token });
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        catch (Exception) when (token.IsCancellationRequested)
         {
-            // A newer search, a commit, Escape or disposal cancelled this one.
+            // A newer search, a commit, Escape or disposal cancelled this one; whatever the provider threw for it ends here.
             return;
         }
         catch when (!token.IsCancellationRequested)
@@ -660,10 +733,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
         if (token.IsCancellationRequested)
             return;
 
+        var tagSet = new HashSet<string>(Tags.Select(t => t.Trim()), StringComparer.OrdinalIgnoreCase);
         suggestions = (result?.Data ?? Enumerable.Empty<string>())
             .Where(s => !string.IsNullOrWhiteSpace(s))
             .Select(s => s.Trim())
-            .Where(s => !Tags.Any(t => string.Equals(t.Trim(), s, StringComparison.OrdinalIgnoreCase)))
+            .Where(s => !tagSet.Contains(s))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         isLoadingSuggestions = false;
@@ -674,10 +748,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <summary>
     /// Splits text on <see cref="Separators" />, line breaks and tabs. A separator inside double quotes does not split,
     /// and the quotes are removed, so <c>"Smith, John"</c> is one value. An unclosed quote keeps separators to the end of the
-    /// text and is dropped. Each value is trimmed; empty values are left out.
+    /// text and is dropped. Each value is trimmed; empty values are left out. At most <see cref="MaxPartsPerCommit" /> values
+    /// are taken; the text from the next value on is returned unsplit.
     /// </summary>
-    /// <returns>Each part's raw text, trimmed, and its value.</returns>
-    private List<(string Raw, string Value)> SplitParts(string text)
+    /// <returns>Each part's raw text, trimmed, and its value; and the text after the last part taken, trimmed, or an empty string.</returns>
+    private (List<(string Raw, string Value)> Parts, string Remainder) SplitParts(string text)
     {
         var separators = GetSeparators().Concat(lineAndTabSeparators).ToArray();
         var parts = new List<(string Raw, string Value)>();
@@ -702,21 +777,30 @@ public partial class TagInput : BlazorBootstrapComponentBase
                 continue;
             }
 
-            AddPart(text[start..i]);
+            if (!TryAddPart(i))
+                return (parts, text[start..].Trim());
+
             i += separator.Length;
             start = i;
         }
 
-        AddPart(text[start..]);
+        return TryAddPart(text.Length) ? (parts, string.Empty) : (parts, text[start..].Trim());
 
-        return parts;
-
-        void AddPart(string raw)
+        // Returns false for a value past the limit; an empty part is skipped.
+        bool TryAddPart(int end)
         {
+            var raw = text[start..end];
             var value = raw.Replace(Quote.ToString(), string.Empty).Trim();
 
-            if (value.Length > 0)
-                parts.Add((raw.Trim(), value));
+            if (value.Length == 0)
+                return true;
+
+            if (parts.Count >= MaxPartsPerCommit)
+                return false;
+
+            parts.Add((raw.Trim(), value));
+
+            return true;
         }
     }
 

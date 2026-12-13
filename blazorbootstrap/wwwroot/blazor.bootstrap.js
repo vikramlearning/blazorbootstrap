@@ -3488,7 +3488,7 @@ window.blazorBootstrap = {
                 if (!state.hasTransientState)
                     return;
                 state.hasTransientState = false;
-                invoke('bbTagInputClearTransientState');
+                invoke('bbTagInputClearTransientState', false);
             };
 
             // Sets the text box value and moves the caret to the given position when the box has focus.
@@ -3520,7 +3520,7 @@ window.blazorBootstrap = {
             // Sends text from position `at` of the box to .NET and leaves `remainder` in the box at once.
             // The field is marked as holding a refusal or report only when the last pending reply arrives, so
             // typing while a commit is in flight never clears a message before it is shown.
-            const send = async (method, text, remainder, at) => {
+            const send = async (method, args, text, remainder, at) => {
                 cancelSearch();
                 setActive(-1);
                 const caret = inputEl.selectionStart ?? inputEl.value.length;
@@ -3528,17 +3528,17 @@ window.blazorBootstrap = {
                 // The commit itself clears the previous refusal, selection and message in .NET.
                 state.hasTransientState = false;
                 state.pendingCommits++;
-                const keep = await invoke(method, text);
+                const keep = await invoke(method, ...args);
                 state.pendingCommits--;
                 putBack(keep);
                 if (state.pendingCommits === 0)
                     state.hasTransientState = true;
             };
 
-            const commit = (text, remainder, at = 0) => {
+            const commit = (text, remainder, at = 0, isPaste = false) => {
                 if (!text.trim())
                     return;
-                send('bbTagInputCommit', text, remainder, at);
+                send('bbTagInputCommit', [text, isPaste], text, remainder, at);
             };
 
             const commitAll = () => {
@@ -3546,7 +3546,7 @@ window.blazorBootstrap = {
                 commit(inputEl.value, '');
             };
 
-            const selectSuggestion = (value) => send('bbTagInputSelectSuggestion', value, '', 0);
+            const selectSuggestion = (value) => send('bbTagInputSelectSuggestion', [value], value, '', 0);
 
             const onTextChanged = () => {
                 clearTransientState();
@@ -3632,7 +3632,7 @@ window.blazorBootstrap = {
                 e.preventDefault();
                 clearTransientState();
                 state.protectedPrefix = '';
-                commit(combined, '');
+                commit(combined, '', 0, true);
             }, options);
 
             // Leaving the field (not moving between its own buttons) adds pending text. Switching windows does not.
