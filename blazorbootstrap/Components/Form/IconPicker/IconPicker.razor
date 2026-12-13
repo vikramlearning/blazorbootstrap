@@ -1,0 +1,106 @@
+@namespace BlazorBootstrap
+@inherits BlazorBootstrapComponentBase
+@typeparam TValue
+
+<div @ref="Element" class="@Class" style="@StyleNames">
+    @if (IsEditable)
+    {
+        <Dropdown Id="@($"{Id}-dropdown")"
+                  OnShown="OnDropdownShown" OnHidden="OnDropdownHidden" @ref="dropdown">
+            @RenderTrigger()
+            <div id="@MenuId" class="dropdown-menu bb-icon-picker-menu p-3" role="group" aria-label="@AriaLabel">
+                @if (isOpen)
+                {
+                    <input type="search" class="form-control form-control-sm mb-2"
+                           placeholder="@SearchPlaceholder" aria-label="@SearchPlaceholder"
+                           @bind="search" @bind:event="oninput" @bind:after="FilterItems" />
+
+                    @if (HasCategories)
+                    {
+                        <select class="form-select form-select-sm mb-2" aria-label="@CategoryLabel"
+                                @bind="categoryIndex" @bind:after="FilterItems">
+                            <option value="-1">@AllCategoriesText</option>
+                            @for (var i = 0; i < categories.Length; i++)
+                            {
+                                <option value="@i">@GetCategoryText(categories[i])</option>
+                            }
+                        </select>
+                    }
+
+                    @if (visibleGroups.Length == 0)
+                    {
+                        <div class="small text-body-secondary" role="status">@EmptyText</div>
+                    }
+                    else
+                    {
+                        var tabStop = visibleGroups.SelectMany(group => group).FirstOrDefault(IsSelected) ?? visibleGroups[0].First();
+                        <div class="bb-icon-picker-grid" @key="resultsVersion">
+                            @foreach (var group in visibleGroups)
+                            {
+                                @if (HasCategories)
+                                {
+                                    <div class="bb-icon-picker-category small fw-semibold text-body-secondary">@GetCategoryText(group.Key)</div>
+                                }
+
+                                @foreach (var item in group)
+                                {
+                                    var selected = IsSelected(item);
+                                    var isTabStop = ReferenceEquals(item, tabStop);
+                                    <button type="button" class="btn btn-outline-secondary bb-icon-picker-item @(selected ? "active" : null)"
+                                            data-bb-icon-picker-item="" tabindex="@(isTabStop ? 0 : -1)"
+                                            aria-label="@item.Text" title="@item.Text" aria-pressed="@(selected ? "true" : "false")"
+                                            @onclick="() => SelectAsync(item)">
+                                        <i class="@item.CssClasses @(Items is null ? "bb-icon-picker-default-glyph" : null)" aria-hidden="true"></i>
+                                    </button>
+                                    if (isTabStop)
+                                        tabStop = null;
+                                }
+                            }
+                        </div>
+                    }
+
+                    @if (PageCount > 1)
+                    {
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary @(pageIndex == 0 ? "disabled" : null)"
+                                    aria-disabled="@(pageIndex == 0 ? "true" : null)" aria-label="@PreviousPageLabel" title="@PreviousPageLabel"
+                                    @onclick="() => SetPage(pageIndex - 1)">
+                                <Icon Name="IconName.ChevronLeft" aria-hidden="true" />
+                            </button>
+                            <span class="small text-body-secondary" role="status">@string.Format(CultureInfo.CurrentCulture, PageLabelFormat, pageIndex + 1, PageCount)</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary @(pageIndex == PageCount - 1 ? "disabled" : null)"
+                                    aria-disabled="@(pageIndex == PageCount - 1 ? "true" : null)" aria-label="@NextPageLabel" title="@NextPageLabel"
+                                    @onclick="() => SetPage(pageIndex + 1)">
+                                <Icon Name="IconName.ChevronRight" aria-hidden="true" />
+                            </button>
+                        </div>
+                    }
+
+                    @if (AllowClear && selectedCss is not null)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" @onclick="ClearAsync">@ClearButtonText</button>
+                    }
+                }
+            </div>
+        </Dropdown>
+    }
+    else
+    {
+        @RenderTrigger()
+    }
+</div>
+
+@code {
+    private RenderFragment RenderTrigger() => @<button @attributes="AdditionalAttributes" id="@Id" type="button" class="@TriggerClass"
+            data-bs-toggle="@(IsEditable ? "dropdown" : null)" data-bs-auto-close="@(IsEditable ? "outside" : null)"
+            aria-controls="@(IsEditable ? MenuId : null)" aria-expanded="@(IsEditable ? (isOpen ? "true" : "false") : null)"
+            aria-disabled="@(ReadOnly ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"
+            aria-describedby="@DescribedBy" disabled="@Disabled">
+        @if (selectedCss is not null)
+        {
+            <Icon CustomIconName="@selectedCss" Class="me-1" aria-hidden="true" />
+        }
+        <span class="visually-hidden">@AriaLabel</span>
+        <span id="@SelectionId" aria-hidden="true">@SelectionText</span>
+    </button>;
+}

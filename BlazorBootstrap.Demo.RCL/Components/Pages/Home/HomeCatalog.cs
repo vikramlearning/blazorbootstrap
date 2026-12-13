@@ -28,6 +28,7 @@ internal static class HomeCatalog
             new("Input Group", DemoRouteConstants.Demos_URL_InputGroup, IconName.UiChecksGrid, "Text and buttons around inputs.", HomeCatalogBadge.New),
             new("Enum Input", DemoRouteConstants.Demos_URL_EnumInput, IconName.MenuButtonWideFill, "Pick a value from an enum.", HomeCatalogBadge.None),
             new("File Input", DemoRouteConstants.Demos_URL_FileInput, IconName.FileEarmarkArrowUp, "Upload files with validation.", HomeCatalogBadge.New),
+            new("Icon Picker", DemoRouteConstants.Demos_URL_IconPicker, IconName.EmojiSmile, "Find and select an icon.", HomeCatalogBadge.New),
             new("Number Input", DemoRouteConstants.Demos_URL_NumberInput, IconName.InputCursor, "Numbers with limits and steps.", HomeCatalogBadge.None),
             new("OTP Input", DemoRouteConstants.Demos_URL_OTPInput, IconName.Asterisk, "One-time code entry boxes.", HomeCatalogBadge.New),
             new("Password Input", DemoRouteConstants.Demos_URL_PasswordInput, IconName.EyeSlashFill, "Passwords you can show or hide.", HomeCatalogBadge.None),

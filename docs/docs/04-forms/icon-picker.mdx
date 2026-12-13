@@ -1,0 +1,168 @@
+---
+title: Blazor Icon Picker Component
+description: Select a Bootstrap icon or custom icon CSS classes from a searchable catalog with categories and EditForm validation.
+sidebar_label: Icon Picker
+sidebar_position: 6.5
+---
+
+import CarbonAd from '/carbon-ad.mdx'
+
+# Blazor Icon Picker
+
+`IconPicker` shows the current icon and opens a searchable grid. Use the built-in Bootstrap Icons catalog or supply a catalog with your own labels, categories, and search keywords.
+
+<CarbonAd />
+
+[Live examples and source code](https://demos.blazorbootstrap.com/demos/form/icon-picker)
+
+The picker requires Blazor interactivity, the standard Blazor Bootstrap assets, and the Bootstrap bundle. Load the Bootstrap Icons stylesheet to use the default catalog. For icons from another library, load that library's stylesheet as well.
+
+## Basic binding
+
+`TValue` is inferred from `@bind-Value`. Supported types are `IconName`, `IconName?`, and `string` (including nullable strings).
+
+```cshtml
+<label for="profile-icon" class="form-label">Profile icon</label>
+<IconPicker Id="profile-icon" @bind-Value="selectedIcon" AllowClear="true" />
+
+@code {
+    private IconName selectedIcon = IconName.PersonCircle;
+}
+```
+
+To persist CSS classes, bind a string. Choosing a built-in icon returns both Bootstrap Icons classes, for example `bi bi-person-circle`.
+
+```cshtml
+<IconPicker @bind-Value="selectedCss" AriaLabel="Profile icon" AllowClear="true" />
+
+@code {
+    private string? selectedCss = "bi bi-person-circle";
+}
+```
+
+Clearing sets an `IconName` value to `IconName.None`. For `IconName?` and `string`, clearing sets the value to `null`. Use a `string?` property or field when `AllowClear` is enabled for a CSS value. Empty or whitespace-only strings display the empty selection prompt. A saved icon outside the catalog stays selected and is shown in the preview. Re-selecting equivalent CSS classes leaves the saved string intact, including its whitespace and class order.
+
+## Built-in catalog
+
+The built-in catalog includes categories and search keywords from [Bootstrap Icons 1.13.1](https://github.com/twbs/icons/tree/v1.13.1/docs/content/icons), the version used by the demos. Search matches all terms across the icon's name, label, CSS classes, and official tags. For example, search for `office` in **Buildings** to find **Building**.
+
+When an icon has several categories, it appears once under its primary category in **All categories** and is available under every applicable category filter. Built-in enum aliases that render the same icon share one grid cell. Choosing a selected icon keeps the existing bound value, including a saved enum alias. Icons without category metadata use the **Uncategorized** group.
+
+### Regenerating the metadata
+
+Use a local checkout of [twbs/icons](https://github.com/twbs/icons) at the tag that matches the Bootstrap Icons stylesheet and `IconName` mappings. Run the .NET 11 console tool from the Blazor Bootstrap repository root and replace `./icons` with the path to that checkout.
+
+```sh
+dotnet run --project tools/BlazorBootstrap.IconPicker.CatalogGenerator -- ./icons
+```
+
+The command updates `blazorbootstrap/Components/Form/IconPicker/BootstrapIconsMetadata.tsv`. Use `--output <path>` after the checkout path to generate a separate copy for comparison.
+
+The tool reads categories and tags from the local YAML front matter, sorts entries by icon name, and folds case-only category variants into the most common upstream spelling. The TSV includes the upstream MIT notice. Review the generated file alongside any updates to `IconName` and `BootstrapIconUtility`, which determine the supported icons. Run the tool manually when updating the metadata. The library builds with the checked-in TSV embedded in its assembly.
+
+## Custom catalogs
+
+Pass any `IEnumerable<IconPickerItem>` to `Items`. Use either constructor in the same collection. `text` is the display and accessible name. `category` and `keywords` are optional. When `text` is omitted, the picker derives a label from the icon name or classes.
+
+```cshtml
+<IconPicker @bind-Value="selectedCss" Items="icons" AriaLabel="Status icon" />
+
+@code {
+    private string? selectedCss;
+
+    private readonly IconPickerItem[] icons = new IconPickerItem[]
+    {
+        new(IconName.PersonCircle, text: "Profile", category: "People", keywords: "account, avatar"),
+        new("bi bi-battery-full", text: "Battery", category: "Energy", keywords: "charge, capacity"),
+        new("fa-solid fa-wrench", text: "Wrench", category: "Tools", keywords: "repair")
+    };
+}
+```
+
+With string binding, an item defined with CSS returns those exact classes. With enum binding, CSS entries are available when their classes match exactly one built-in `IconName`. Add an enum entry directly if multiple enum values share the same classes. Search matches text, icon names, CSS classes, and keywords. Supplying a category groups the results and enables the category filter. If all custom entries omit categories, the filter stays hidden.
+
+## Form validation
+
+Use an `EditForm` with `DataAnnotationsValidator` and bind a model property. Use `IconName?` with `[Required]` to require a non-empty enum selection.
+
+```cshtml
+<EditForm Model="model" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <label for="status-icon" class="form-label">Status icon</label>
+    <IconPicker Id="status-icon" @bind-Value="model.Icon" AllowClear="true" aria-describedby="status-error" />
+    <div id="status-error"><ValidationMessage For="() => model.Icon" /></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+</EditForm>
+
+@code {
+    private readonly Preferences model = new();
+
+    private void Save() { }
+
+    private sealed class Preferences
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public IconName? Icon { get; set; }
+    }
+}
+```
+
+When you bind a property with `@bind-Value`, Blazor supplies `ValueExpression` automatically. If you supply `Value` and `ValueChanged` manually, also set `ValueExpression` to a lambda such as `@(() => model.Icon)` so `EditForm` can identify the field and apply its validation state.
+
+## Parameters and events
+
+| Name | Type | Default | Description |
+|:--|:--|:--|:--|
+| `Items` | `IEnumerable<IconPickerItem>?` | `null` | Catalog. A null value uses Bootstrap Icons. An empty collection displays an empty catalog. |
+| `Value` | `TValue` | `default` | Current selection. |
+| `ValueChanged` | `EventCallback<TValue>` | | Fires when the user changes or clears the selection. |
+| `ValueExpression` | `Expression<Func<TValue>>?` | `null` | Identifies the field for validation. `@bind-Value` supplies it automatically. |
+| `AllowClear` | `bool` | `false` | Shows the clear action while an icon is selected. |
+| `Disabled` | `bool` | `false` | Removes the trigger from keyboard navigation and prevents opening the picker. |
+| `ReadOnly` | `bool` | `false` | Keeps the preview focusable and prevents opening the picker. |
+| `Id` | `string?` | Generated | ID of the trigger. Use it with a label's `for` attribute. |
+| `Class`, `Style` | `string?` | `null` | CSS classes and inline styles for the outer container. |
+| `AdditionalAttributes` | `Dictionary<string, object>?` | `null` | Attributes applied to the trigger, such as `aria-labelledby` and `aria-describedby`. |
+
+### Localizable text
+
+| Parameter | Default |
+|:--|:--|
+| `AriaLabel` | Icon picker |
+| `Placeholder` | Select an icon |
+| `SearchPlaceholder` | Search icons |
+| `CategoryLabel` | Category |
+| `CategoryTextSelector` | `null` |
+| `AllCategoriesText` | All categories |
+| `UncategorizedText` | Uncategorized |
+| `EmptyText` | No icons found |
+| `CustomIconText` | Custom icon |
+| `ClearButtonText` | Clear selection |
+| `PreviousPageLabel` | Previous page |
+| `NextPageLabel` | Next page |
+| `PageLabelFormat` | `{0} / {1}` (current page and total pages) |
+
+Set `CategoryTextSelector` to a `Func<string, string?>` to translate category names in both the filter and the grid. It receives the original category name. Return `null` to show the original text. Category membership and bound values keep their existing identifiers. Use `AllCategoriesText` and `UncategorizedText` for the special entries.
+
+```cshtml
+<IconPicker @bind-Value="selectedIcon" CategoryTextSelector="TranslateCategory"
+            CategoryLabel="Categoría" AllCategoriesText="Todas las categorías" />
+
+@code {
+    private IconName selectedIcon;
+
+    private static string? TranslateCategory(string category) => category switch
+    {
+        "Buildings" => "Edificios",
+        "Transportation" => "Transporte",
+        _ => null
+    };
+}
+```
+
+## Keyboard navigation
+
+- Opening the picker moves focus to the search field. Tab moves through the category filter, the icon grid, and the available actions.
+- Enter in the search field moves focus to the grid. In the grid, the arrow keys move between icons. Home and End move to the first and last icon on the page.
+- Enter or Space selects the focused icon. Escape closes the picker. Selection, clearing, and Escape return focus to the trigger.
+- The grid renders up to 48 icons per page. Search and category filters apply across the full catalog. The menu is up to 28 rem wide, with 1.5 rem built-in glyphs. On smaller screens, the grid shows fewer columns and scrolls independently of the search, category and action controls.
