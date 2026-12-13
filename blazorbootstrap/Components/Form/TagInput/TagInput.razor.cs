@@ -12,13 +12,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
 {
     #region Fields and Constants
 
-    private const int DuplicateHighlightMilliseconds = 1500;
+    private const int DefaultMaxValuesPerAdd = 1000;
 
-    /// <summary>
-    /// The most values one commit handles. The text of the values after them goes back to the text box unprocessed,
-    /// so a single message cannot cause unbounded work, and nothing is lost.
-    /// </summary>
-    private const int MaxPartsPerCommit = 100;
+    private const int DuplicateHighlightMilliseconds = 1500;
 
     /// <summary>
     /// The most <see cref="DataProvider" /> lookups one commit may make for values that are not among the listed suggestions,
@@ -86,6 +82,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
     private CancellationTokenSource? searchCancellationTokenSource;
 
     private string separatorsJson = "[]";
+
+    /// <summary>
+    /// What splits committed text: the usable <see cref="Separators" />, longest first, then line breaks and tabs.
+    /// </summary>
+    private string[] splitSeparators = lineAndTabSeparators;
 
     /// <summary>
     /// The form whose validation changes re-render the field, so <c>aria-invalid</c> follows the field's messages.
@@ -170,8 +171,14 @@ public partial class TagInput : BlazorBootstrapComponentBase
         countId = $"{Id}-count";
         feedbackId = $"{Id}-feedback";
         suggestionListId = $"{Id}-suggestions";
-        separatorsJson = System.Text.Json.JsonSerializer.Serialize(GetSeparators());
-        joinText = GetJoinText();
+        // Separators with a double quote, which marks a value that holds separators, are not usable.
+        var declaredSeparators = Separators?.Where(s => !string.IsNullOrEmpty(s) && !s.Contains(Quote)).ToArray() ?? Array.Empty<string>();
+        var separators = declaredSeparators.Distinct().OrderByDescending(s => s.Length).ToArray();
+
+        separatorsJson = System.Text.Json.JsonSerializer.Serialize(separators);
+        splitSeparators = separators.Concat(lineAndTabSeparators).ToArray();
+        // The first declared separator and a space join values put back in the text box; a tab when there is none, because a tab always splits.
+        joinText = declaredSeparators.Length == 0 ? "\t" : declaredSeparators[0] + " ";
 
         if (!ReferenceEquals(EditContext, subscribedEditContext))
         {
@@ -237,8 +244,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <param name="text">The committed text, which may hold several values.</param>
     /// <param name="isPaste">Whether the text was pasted. Refused pasted values are reported, not put back.</param>
     /// <returns>
-    /// The text to put back in the text box: each refused value of typed text, then the values past the per-commit limit,
-    /// joined by the first separator and a space; or an empty string.
+    /// The text to put back in the text box: each refused value of typed text, then the values past <see cref="MaxValuesPerAdd" />,
+    /// joined by the first separator and a space, or by a tab when there is no separator; or an empty string.
     /// </returns>
     [AddedVersion("4.2.0")]
     [Description("Adds the committed text as tags and returns the text to put back in the text box. Called by the component's script.")]
@@ -246,9 +253,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [JSInvokable]
     public Task<string> bbTagInputCommit(string text, bool isPaste)
     {
-        var (parts, remainder) = SplitParts(text ?? string.Empty);
+        var (parts, rest) = SplitParts(text ?? string.Empty);
 
-        return RunFromScriptAsync(() => CommitPartsAsync(parts, remainder, isPaste), string.Empty);
+        return RunFromScriptAsync(() => CommitPartsAsync(parts, rest, isPaste), string.Empty);
     }
 
     /// <summary>
@@ -306,7 +313,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
         // The value comes from the browser, so it takes the typed-value checks: with custom values off it is added only when it
         // matches a listed suggestion or one DataProvider returns for it, in the suggestion's spelling.
-        return RunFromScriptAsync(() => CommitPartsAsync(parts, string.Empty, false), string.Empty);
+        return RunFromScriptAsync(() => CommitPartsAsync(parts, new List<string>(), false), string.Empty);
     }
 
     #endregion
@@ -345,7 +352,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
         return wasOpen;
     }
 
-    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts, string remainder, bool isPaste)
+    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts, List<string> rest, bool isPaste)
     {
         if (!CanEdit || parts.Count == 0)
             return string.Empty;
@@ -357,7 +364,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
             if (isDisposed || !CanEdit)
                 return string.Empty;
 
-            return await CommitPartsCoreAsync(parts, remainder, isPaste);
+            return await CommitPartsCoreAsync(parts, rest, isPaste);
         }
         finally
         {
@@ -365,7 +372,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
         }
     }
 
-    private async Task<string> CommitPartsCoreAsync(List<(string Raw, string Value)> parts, string remainder, bool isPaste)
+    private async Task<string> CommitPartsCoreAsync(List<(string Raw, string Value)> parts, List<string> rest, bool isPaste)
     {
         var currentSuggestions = suggestions;
         CloseSuggestions();
@@ -429,18 +436,22 @@ public partial class TagInput : BlazorBootstrapComponentBase
             await UpdateValueAsync(tags);
 
         foreach (var tag in added)
+        {
+            if (isDisposed)
+                return string.Empty;
+
             await OnTagAdded.InvokeAsync(tag);
+        }
 
         await InvokeAsync(StateHasChanged);
 
         if (duplicateValue is not null)
-            _ = HighlightDuplicateAsync(IndexOfTag(duplicateValue, StringComparison.OrdinalIgnoreCase));
+            _ = HighlightDuplicateAsync(IndexOfTag(t => string.Equals(t.Trim(), duplicateValue, StringComparison.OrdinalIgnoreCase)));
 
-        // Typed values that were refused go back to the box; pasted ones are only reported.
+        // Typed values that were refused go back to the box; pasted ones are only reported. The values past the limit go back
+        // as separate values, so a later commit never merges them.
         var keep = isPaste ? new List<string>() : refusals.Select(r => CloseQuote(r.Raw)).ToList();
-
-        if (remainder.Length > 0)
-            keep.Add(remainder);
+        keep.AddRange(rest.Select(CloseQuote));
 
         return string.Join(joinText, keep);
     }
@@ -495,17 +506,6 @@ public partial class TagInput : BlazorBootstrapComponentBase
     }
 
     /// <summary>
-    /// Returns the join text: the first separator in its declared order and a space, or a tab when there is none,
-    /// because a tab always splits.
-    /// </summary>
-    private string GetJoinText()
-    {
-        var first = Separators?.FirstOrDefault(s => !string.IsNullOrEmpty(s) && !s.Contains(Quote));
-
-        return first is null ? "\t" : first + " ";
-    }
-
-    /// <summary>
     /// Checks one value in the documented order: duplicate, tag limit, length, custom value, then <see cref="ValidateTag" />.
     /// With custom values off, a value is replaced by the suggestion it matches, ignoring case.
     /// </summary>
@@ -530,6 +530,10 @@ public partial class TagInput : BlazorBootstrapComponentBase
         {
             var match = await FindSuggestionAsync(value, listedSuggestions, lookups);
 
+            // Disposal during the lookup ends the commit without calling app code.
+            if (isDisposed)
+                return (string.Empty, value, false);
+
             if (match is null)
                 return (GetText(nameof(CustomValueNotAllowedText), CustomValueNotAllowedText, t => t.TagInputCustomValueNotAllowedText), value, false);
 
@@ -543,9 +547,6 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private string GetRemoveTagAriaLabel(string tag) =>
         FormatText(nameof(RemoveTagAriaLabelFormat), RemoveTagAriaLabelFormat, t => t.TagInputRemoveTagAriaLabelFormat, tag);
-
-    private string[] GetSeparators() =>
-        Separators?.Where(s => !string.IsNullOrEmpty(s) && !s.Contains(Quote)).Distinct().OrderByDescending(s => s.Length).ToArray() ?? Array.Empty<string>();
 
     private string GetTagClassNames(int index) =>
         BuildClassNames(
@@ -589,11 +590,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
         await InvokeAsync(StateHasChanged);
     }
 
-    private int IndexOfTag(string tag, StringComparison comparison)
+    private int IndexOfTag(Func<string, bool> match)
     {
         for (var i = 0; i < Tags.Count; i++)
         {
-            if (string.Equals(Tags[i], tag, comparison))
+            if (match(Tags[i]))
                 return i;
         }
 
@@ -629,7 +630,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
                 return;
 
             if (index < 0 || index >= Tags.Count || !string.Equals(Tags[index], tag, StringComparison.Ordinal))
-                index = IndexOfTag(tag, StringComparison.Ordinal);
+                index = IndexOfTag(t => string.Equals(t, tag, StringComparison.Ordinal));
 
             if (index < 0)
                 return;
@@ -748,14 +749,16 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <summary>
     /// Splits text on <see cref="Separators" />, line breaks and tabs. A separator inside double quotes does not split,
     /// and the quotes are removed, so <c>"Smith, John"</c> is one value. An unclosed quote keeps separators to the end of the
-    /// text and is dropped. Each value is trimmed; empty values are left out. At most <see cref="MaxPartsPerCommit" /> values
-    /// are taken; the text from the next value on is returned unsplit.
+    /// text and is dropped. Each value is trimmed; empty values are left out. At most <see cref="MaxValuesPerAdd" /> values
+    /// are taken; the raw text of each later value is returned, so it can go back to the text box without being merged.
     /// </summary>
-    /// <returns>Each part's raw text, trimmed, and its value; and the text after the last part taken, trimmed, or an empty string.</returns>
-    private (List<(string Raw, string Value)> Parts, string Remainder) SplitParts(string text)
+    /// <returns>Each part's raw text, trimmed, and its value; and the raw text, trimmed, of each value past the limit.</returns>
+    private (List<(string Raw, string Value)> Parts, List<string> PastLimit) SplitParts(string text)
     {
-        var separators = GetSeparators().Concat(lineAndTabSeparators).ToArray();
+        var separators = splitSeparators;
+        var maxValues = MaxValuesPerAdd < 1 ? DefaultMaxValuesPerAdd : MaxValuesPerAdd;
         var parts = new List<(string Raw, string Value)>();
+        var rest = new List<string>();
         var isInQuote = false;
         var start = 0;
         var i = 0;
@@ -777,30 +780,28 @@ public partial class TagInput : BlazorBootstrapComponentBase
                 continue;
             }
 
-            if (!TryAddPart(i))
-                return (parts, text[start..].Trim());
-
+            AddPart(i);
             i += separator.Length;
             start = i;
         }
 
-        return TryAddPart(text.Length) ? (parts, string.Empty) : (parts, text[start..].Trim());
+        AddPart(text.Length);
 
-        // Returns false for a value past the limit; an empty part is skipped.
-        bool TryAddPart(int end)
+        return (parts, rest);
+
+        // An empty part is skipped; a part past the limit is kept as raw text.
+        void AddPart(int end)
         {
             var raw = text[start..end];
             var value = raw.Replace(Quote.ToString(), string.Empty).Trim();
 
             if (value.Length == 0)
-                return true;
+                return;
 
-            if (parts.Count >= MaxPartsPerCommit)
-                return false;
-
-            parts.Add((raw.Trim(), value));
-
-            return true;
+            if (parts.Count < maxValues)
+                parts.Add((raw.Trim(), value));
+            else
+                rest.Add(raw.Trim());
         }
     }
 
@@ -1023,6 +1024,22 @@ public partial class TagInput : BlazorBootstrapComponentBase
     public string MaxTagsTextFormat { get; set; } = "You can add up to {0} tags.";
 
     /// <summary>
+    /// Gets or sets the most values one paste or Enter adds. The values past it stay in the text box as separate values,
+    /// and the next Enter adds them. A value below 1 uses the default.
+    /// <para>
+    /// On Blazor Server, one message from the browser can add as many tags as this value allows, so raise it only as far as the app needs.
+    /// </para>
+    /// <para>
+    /// Default value is 1000.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue(1000)]
+    [Description("Gets or sets the most values one paste or Enter adds. The values past it stay in the text box as separate values. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs.")]
+    [Parameter]
+    public int MaxValuesPerAdd { get; set; } = DefaultMaxValuesPerAdd;
+
+    /// <summary>
     /// This event fires once for each tag added, including each value of a paste. It does not fire for a refused value.
     /// </summary>
     [AddedVersion("4.2.0")]
@@ -1203,14 +1220,14 @@ public partial class TagInput : BlazorBootstrapComponentBase
     public Expression<Func<List<string>?>>? ValueExpression { get; set; }
 
     /// <summary>
-    /// Gets or sets the format of the message listing the pasted values that were not added. Placeholder {0} is each value that was not added, with its reason.
+    /// Gets or sets the format of the message listing the values of a paste or a multi-value entry that were not added. Placeholder {0} is each value that was not added, with its reason.
     /// <para>
     /// Default value is 'Not added: {0}'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Not added: {0}")]
-    [Description("Gets or sets the format of the message listing the pasted values that were not added. Placeholder {0} is each value that was not added, with its reason.")]
+    [Description("Gets or sets the format of the message listing the values of a paste or a multi-value entry that were not added. Placeholder {0} is each value that was not added, with its reason.")]
     [Parameter]
     public string ValuesNotAddedTextFormat { get; set; } = "Not added: {0}";
 

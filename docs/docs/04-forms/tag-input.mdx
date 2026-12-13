@@ -38,6 +38,7 @@ The Blazor Bootstrap `TagInput` component lets users enter several values in one
 | MaxLengthTextFormat | string | `"A tag can be up to {0} characters."` | | Gets or sets the format of the message shown when a value is too long. Placeholder `{0}` is the maximum length. | 4.2.0 |
 | MaxTags | int? | null | | Gets or sets the maximum number of tags users can add. Must be greater than or equal to 1; null means no limit. A starting list over the limit is shown as given. | 4.2.0 |
 | MaxTagsTextFormat | string | `"You can add up to {0} tags."` | | Gets or sets the format of the message shown when the tag limit is reached. Placeholder `{0}` is the maximum number of tags. | 4.2.0 |
+| MaxValuesPerAdd | int | 1000 | | Gets or sets the most values one paste or Enter adds. The values past it stay in the text box as separate values, and the next Enter adds them. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs. | 4.2.0 |
 | Placeholder | string? | null | | Gets or sets the placeholder shown in the empty text box. | 4.2.0 |
 | ReadOnly | bool | false | | Gets or sets whether the tag input is read-only. When true, tags are shown without remove buttons or a text box, and the list stays focusable and copyable. | 4.2.0 |
 | RemoveTagAriaLabelFormat | string | `"Remove tag: {0}"` | | Gets or sets the format of the accessible name of each tag's remove button. Placeholder `{0}` is the tag. | 4.2.0 |
@@ -51,7 +52,7 @@ The Blazor Bootstrap `TagInput` component lets users enter several values in one
 | ValidateTag | `Func<string, string?>` | null | | Gets or sets a callback that checks each value before it is added. Return a message to refuse the value, or null to accept it. | 4.2.0 |
 | Value | `List<string>?` | null | | Gets or sets the tags. A null list shows as empty, and a starting list is shown as given. Each change hands `ValueChanged` a new list. | 4.2.0 |
 | ValueExpression | `Expression<Func<List<string>?>>` | null | | Gets or sets the expression that identifies the bound value for validation and EditContext notifications. | 4.2.0 |
-| ValuesNotAddedTextFormat | string | `"Not added: {0}"` | | Gets or sets the format of the message listing the pasted values that were not added. Placeholder `{0}` is each value that was not added, with its reason. | 4.2.0 |
+| ValuesNotAddedTextFormat | string | `"Not added: {0}"` | | Gets or sets the format of the message listing the values of a paste or a multi-value entry that were not added. Placeholder `{0}` is each value that was not added, with its reason. | 4.2.0 |
 
 ## Events
 
@@ -112,7 +113,11 @@ Set `Separators` to the texts that add a tag when typed. Spaces are kept inside 
 
 ### Paste
 
-Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. A very long paste is added in parts: the values past the limit for one paste stay in the text box, and Enter adds the next part.
+Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. A paste or Enter adds at most `MaxValuesPerAdd` values (1000 by default). The values past it stay in the text box as separate values, and the next Enter adds them.
+
+:::note
+On Blazor Server, one message from the browser can add as many tags as `MaxValuesPerAdd` allows, so raise it only as far as your app needs.
+:::
 
 ```cshtml {3} showLineNumbers
 <div class="mb-3">
