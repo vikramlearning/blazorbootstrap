@@ -3380,7 +3380,9 @@ window.blazorBootstrap = {
 
             const controller = new AbortController();
             const options = { signal: controller.signal };
-            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false };
+            // pendingCommits: commits sent and not yet answered. protectedPrefix: refused text put back in front of other
+            // text, not committed again until edited or Enter. searchId: the search in flight, or 0.
+            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false, pendingCommits: 0, protectedPrefix: '', searchId: 0, nextSearchId: 1 };
             wrapperEl._bbTagInput = state;
 
             const getSeparators = () => {
@@ -3443,30 +3445,42 @@ window.blazorBootstrap = {
                 }
             };
 
+            // Cancels a pending pause and forgets the search in flight, so its reply is ignored here.
+            // Returns whether a search was in flight.
             const cancelSearch = () => {
                 clearTimeout(state.searchTimer);
                 state.searchTimer = 0;
+                const wasInFlight = state.searchId !== 0;
+                state.searchId = 0;
+                return wasInFlight;
             };
 
             const closeList = () => {
-                cancelSearch();
+                const wasInFlight = cancelSearch();
                 setActive(-1);
-                if (isListOpen())
+                // Closing in .NET also cancels the search there, so the list never opens for stale text.
+                if (isListOpen() || wasInFlight)
                     invoke('bbTagInputCloseSuggestions');
             };
 
             const scheduleSearch = (delay) => {
                 if (!hasDataProvider())
                     return;
-                cancelSearch();
+                // The text changed while a search ran: cancel it before the next pause.
+                if (cancelSearch())
+                    invoke('bbTagInputCloseSuggestions');
                 setActive(-1);
                 if (!inputEl.value.trim()) {
                     closeList();
                     return;
                 }
-                state.searchTimer = setTimeout(() => {
+                state.searchTimer = setTimeout(async () => {
                     state.searchTimer = 0;
-                    invoke('bbTagInputSearch', inputEl.value);
+                    const id = state.nextSearchId++;
+                    state.searchId = id;
+                    await invoke('bbTagInputSearch', inputEl.value);
+                    if (state.searchId === id)
+                        state.searchId = 0;
                 }, delay ?? (Number(inputEl.dataset.bbDebounce) || 0));
             };
 
@@ -3477,39 +3491,74 @@ window.blazorBootstrap = {
                 invoke('bbTagInputClearTransientState');
             };
 
-            // Clears the committed text at once; the text comes back only when .NET refuses the single value
-            // and the user has not typed since.
-            const putBack = (keep, remainder) => {
-                if (keep && remainder === '' && inputEl.value === '') {
-                    inputEl.value = keep;
-                    inputEl.setSelectionRange(keep.length, keep.length);
+            // Sets the text box value and moves the caret to the given position when the box has focus.
+            const setValue = (value, caret) => {
+                inputEl.value = value;
+                if (document.activeElement === inputEl) {
+                    const position = Math.max(0, Math.min(caret, value.length));
+                    inputEl.setSelectionRange(position, position);
                 }
             };
 
-            const commit = async (text, remainder) => {
-                if (!text.trim())
+            // The text .NET refused comes back: alone when the box is empty, otherwise in front of the box's text,
+            // joined by the first separator and a space, with the caret kept in the later text.
+            const putBack = (keep) => {
+                if (!keep)
                     return;
-                cancelSearch();
-                setActive(-1);
-                inputEl.value = remainder;
-                state.hasTransientState = true;
-                putBack(await invoke('bbTagInputCommit', text), remainder);
+                const current = inputEl.value;
+                if (current === '') {
+                    state.protectedPrefix = '';
+                    setValue(keep, keep.length);
+                    return;
+                }
+                const prefix = keep + (getSeparators()[0] ?? '') + ' ';
+                const caret = inputEl.selectionStart ?? current.length;
+                state.protectedPrefix = prefix + (current.startsWith(state.protectedPrefix) ? state.protectedPrefix : '');
+                setValue(prefix + current, caret + prefix.length);
             };
 
-            const selectSuggestion = async (value) => {
+            // Sends text from position `at` of the box to .NET and leaves `remainder` in the box at once.
+            // The field is marked as holding a refusal or report only when the last pending reply arrives, so
+            // typing while a commit is in flight never clears a message before it is shown.
+            const send = async (method, text, remainder, at) => {
                 cancelSearch();
                 setActive(-1);
-                inputEl.value = '';
-                state.hasTransientState = true;
-                putBack(await invoke('bbTagInputSelectSuggestion', value), '');
+                const caret = inputEl.selectionStart ?? inputEl.value.length;
+                setValue(remainder, caret >= at + text.length ? caret - text.length : Math.min(caret, at));
+                // The commit itself clears the previous refusal, selection and message in .NET.
+                state.hasTransientState = false;
+                state.pendingCommits++;
+                const keep = await invoke(method, text);
+                state.pendingCommits--;
+                putBack(keep);
+                if (state.pendingCommits === 0)
+                    state.hasTransientState = true;
             };
+
+            const commit = (text, remainder, at = 0) => {
+                if (!text.trim())
+                    return;
+                send('bbTagInputCommit', text, remainder, at);
+            };
+
+            const commitAll = () => {
+                state.protectedPrefix = '';
+                commit(inputEl.value, '');
+            };
+
+            const selectSuggestion = (value) => send('bbTagInputSelectSuggestion', value, '', 0);
 
             const onTextChanged = () => {
                 clearTransientState();
                 const value = inputEl.value;
-                const end = findCommitEnd(value, getSeparators());
+                const separators = getSeparators();
+                // Text put back in front stays until the user edits inside it; only the text after it is checked.
+                const prefix = state.protectedPrefix && value.startsWith(state.protectedPrefix) ? state.protectedPrefix : '';
+                state.protectedPrefix = prefix;
+                const rest = value.slice(prefix.length);
+                const end = findCommitEnd(rest, separators);
                 if (end > 0)
-                    commit(value.slice(0, end), value.slice(end));
+                    commit(rest.slice(0, end), prefix + rest.slice(end), prefix.length);
                 else
                     scheduleSearch();
             };
@@ -3543,7 +3592,7 @@ window.blazorBootstrap = {
                     if (!inputEl.value.trim())
                         return; // an empty box lets Enter submit the form
                     e.preventDefault();
-                    commit(inputEl.value, '');
+                    commitAll();
                 }
                 else if (e.key === 'Backspace') {
                     if (!e.repeat)
@@ -3555,7 +3604,7 @@ window.blazorBootstrap = {
                     state.hasTransientState = state.hasTransientState || isSelected === true;
                 }
                 else if (e.key === 'Escape') {
-                    if (isListOpen() || state.searchTimer) {
+                    if (isListOpen() || state.searchTimer || state.searchId) {
                         // Escape closes the list only, not a surrounding modal or offcanvas.
                         e.preventDefault();
                         e.stopPropagation();
@@ -3582,6 +3631,7 @@ window.blazorBootstrap = {
                     return; // a single value pastes as ordinary text
                 e.preventDefault();
                 clearTransientState();
+                state.protectedPrefix = '';
                 commit(combined, '');
             }, options);
 
@@ -3593,7 +3643,7 @@ window.blazorBootstrap = {
                     return;
                 clearTransientState();
                 if (inputEl.value.trim())
-                    commit(inputEl.value, '');
+                    commitAll();
                 else
                     closeList();
             }, options);
