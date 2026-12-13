@@ -196,7 +196,6 @@
             </div>
         </div>;
 
-    // The picture is decorative (alt=""): the author's GitHub name is next to it.
     private static RenderFragment QuoteCard(HomeQuote quote) =>
         @* The blockquote and figcaption are the figure's own children, so the caption is the quote's attribution. *@
         @<figure class="card card-body h-100 mb-0 gap-3 p-3 bd-home-quote">
@@ -204,7 +203,6 @@
                 <p class="mb-0">&ldquo;@quote.Text&rdquo;</p>
             </blockquote>
             <figcaption class="d-flex align-items-center gap-2">
-                <img class="rounded-circle flex-shrink-0" src="@quote.PictureUrl" alt="" width="40" height="40" loading="lazy" />
                 <span class="small">
                     <span class="d-block fw-semibold">@("@" + quote.Author)</span>
                     @* The hidden author keeps links with the same kind and month apart in a screen reader's links list; the visible text comes first, so the name still starts with the label. *@
