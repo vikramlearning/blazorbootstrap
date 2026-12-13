@@ -2980,6 +2980,138 @@ public class BlazorBootstrapTexts
     public virtual string TabsEmptyTitleText => "No Title";
 
     /// <summary>
+    /// Gets the TagInput message shown when a value is not one of the suggestions and custom values are not allowed.
+    /// <para>
+    /// Default value is 'Choose a value from the suggestions.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Choose a value from the suggestions.")]
+    [Description("TagInput message shown when a value is not one of the suggestions and custom values are not allowed.")]
+    public virtual string TagInputCustomValueNotAllowedText => "Choose a value from the suggestions.";
+
+    /// <summary>
+    /// Gets the format of the TagInput message shown when a value is already a tag. Placeholder {0} is the value.
+    /// <para>
+    /// Default value is '“{0}” is already added.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("“{0}” is already added.")]
+    [Description("Format of the TagInput message shown when a value is already a tag. Placeholder {0} is the value.")]
+    public virtual string TagInputDuplicateTagTextFormat => "“{0}” is already added.";
+
+    /// <summary>
+    /// Gets the text shown when TagInput finds no suggestion.
+    /// <para>
+    /// Default value is 'No suggestions found.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No suggestions found.")]
+    [Description("Text shown when TagInput finds no suggestion.")]
+    public virtual string TagInputEmptyText => "No suggestions found.";
+
+    /// <summary>
+    /// Gets the text shown while TagInput loads suggestions.
+    /// <para>
+    /// Default value is 'Loading...'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Loading...")]
+    [Description("Text shown while TagInput loads suggestions.")]
+    public virtual string TagInputLoadingText => "Loading...";
+
+    /// <summary>
+    /// Gets the format of the TagInput message shown when a value is too long. Placeholder {0} is the maximum length.
+    /// <para>
+    /// Default value is 'A tag can be up to {0} characters.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("A tag can be up to {0} characters.")]
+    [Description("Format of the TagInput message shown when a value is too long. Placeholder {0} is the maximum length.")]
+    public virtual string TagInputMaxLengthTextFormat => "A tag can be up to {0} characters.";
+
+    /// <summary>
+    /// Gets the format of the TagInput message shown when the tag limit is reached. Placeholder {0} is the maximum number of tags.
+    /// <para>
+    /// Default value is 'You can add up to {0} tags.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("You can add up to {0} tags.")]
+    [Description("Format of the TagInput message shown when the tag limit is reached. Placeholder {0} is the maximum number of tags.")]
+    public virtual string TagInputMaxTagsTextFormat => "You can add up to {0} tags.";
+
+    /// <summary>
+    /// Gets the format of the accessible name of a TagInput tag's remove button. Placeholder {0} is the tag.
+    /// <para>
+    /// Default value is 'Remove tag: {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Remove tag: {0}")]
+    [Description("Format of the accessible name of a TagInput tag's remove button. Placeholder {0} is the tag.")]
+    public virtual string TagInputRemoveTagAriaLabelFormat => "Remove tag: {0}";
+
+    /// <summary>
+    /// Gets the format of the TagInput screen-reader announcement when tags are added. Placeholder {0} is the added tags.
+    /// <para>
+    /// Default value is '{0} added'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} added")]
+    [Description("Format of the TagInput screen-reader announcement when tags are added. Placeholder {0} is the added tags.")]
+    public virtual string TagInputTagAddedTextFormat => "{0} added";
+
+    /// <summary>
+    /// Gets the format of the TagInput count shown once the tag limit is reached. Placeholder {0} is the number of tags and {1} the maximum.
+    /// <para>
+    /// Default value is '{0} of {1} tags'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} of {1} tags")]
+    [Description("Format of the TagInput count shown once the tag limit is reached. Placeholder {0} is the number of tags and {1} the maximum.")]
+    public virtual string TagInputTagCountTextFormat => "{0} of {1} tags";
+
+    /// <summary>
+    /// Gets the format of the TagInput screen-reader announcement when a tag is removed. Placeholder {0} is the tag.
+    /// <para>
+    /// Default value is '{0} removed'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} removed")]
+    [Description("Format of the TagInput screen-reader announcement when a tag is removed. Placeholder {0} is the tag.")]
+    public virtual string TagInputTagRemovedTextFormat => "{0} removed";
+
+    /// <summary>
+    /// Gets the format of the TagInput screen-reader announcement when Backspace selects the last tag. Placeholder {0} is the tag.
+    /// <para>
+    /// Default value is '{0} selected, press Backspace again to remove it'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} selected, press Backspace again to remove it")]
+    [Description("Format of the TagInput screen-reader announcement when Backspace selects the last tag. Placeholder {0} is the tag.")]
+    public virtual string TagInputTagSelectedTextFormat => "{0} selected, press Backspace again to remove it";
+
+    /// <summary>
+    /// Gets the format of the TagInput message listing the pasted values that were not added. Placeholder {0} is the reasons.
+    /// <para>
+    /// Default value is 'Not added: {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Not added: {0}")]
+    [Description("Format of the TagInput message listing the pasted values that were not added. Placeholder {0} is the reasons.")]
+    public virtual string TagInputValuesNotAddedTextFormat => "Not added: {0}";
+
+    /// <summary>
     /// Gets the text of the ThemeSwitcher Auto (system) theme item.
     /// <para>
     /// Default value is 'Auto'.
