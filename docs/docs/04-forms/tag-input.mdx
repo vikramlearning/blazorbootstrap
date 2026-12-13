@@ -24,7 +24,7 @@ The Blazor Bootstrap `TagInput` component lets users enter several values in one
 
 | Name | Type | Default | Required | Description | Added Version |
 |:--|:--|:--|:--|:--|:--|
-| AllowCustomValues | bool | true | | Gets or sets whether values that are not suggestions can be added. When false, a typed value is added only when it matches a suggestion from `DataProvider`, ignoring case, and takes the suggestion's spelling. | 4.2.0 |
+| AllowCustomValues | bool | true | | Gets or sets whether values that are not suggestions can be added. When false, a typed value is added only when it matches a suggestion from `DataProvider`, ignoring case, and takes the suggestion's spelling. This limits what can be entered; it is not an authorization check, so validate saved values on the server. | 4.2.0 |
 | AllowDuplicates | bool | false | | Gets or sets whether a value equal to an existing tag, compared ignoring case after trimming, can be added. | 4.2.0 |
 | Color | `TagInputColor` | `TagInputColor.Secondary` | | Gets or sets the color of the tags. | 4.2.0 |
 | CustomValueNotAllowedText | string | `"Choose a value from the suggestions."` | | Gets or sets the message shown when a value is not one of the suggestions and `AllowCustomValues` is false. | 4.2.0 |
@@ -51,7 +51,7 @@ The Blazor Bootstrap `TagInput` component lets users enter several values in one
 | ValidateTag | `Func<string, string?>` | null | | Gets or sets a callback that checks each value before it is added. Return a message to refuse the value, or null to accept it. | 4.2.0 |
 | Value | `List<string>?` | null | | Gets or sets the tags. A null list shows as empty, and a starting list is shown as given. Each change hands `ValueChanged` a new list. | 4.2.0 |
 | ValueExpression | `Expression<Func<List<string>?>>` | null | | Gets or sets the expression that identifies the bound value for validation and EditContext notifications. | 4.2.0 |
-| ValuesNotAddedTextFormat | string | `"Not added: {0}"` | | Gets or sets the format of the message listing the pasted values that were not added. Placeholder `{0}` is the reasons. | 4.2.0 |
+| ValuesNotAddedTextFormat | string | `"Not added: {0}"` | | Gets or sets the format of the message listing the pasted values that were not added. Placeholder `{0}` is each value that was not added, with its reason. | 4.2.0 |
 
 ## Events
 
@@ -242,7 +242,7 @@ In an empty text box, the first **Backspace** highlights the last tag and the se
 
 ### Suggestions
 
-Set `DataProvider` to a method that returns suggestions for the typed text. The component waits for a typing pause of `DebounceInterval` milliseconds (1000 by default) before asking, and a newer keystroke cancels the pending request through `request.CancellationToken`. Values already added are left out of the list.
+Set `DataProvider` to a method that returns suggestions for the typed text. The component waits for a typing pause of `DebounceInterval` milliseconds (1000 by default) before asking, and a newer keystroke cancels the pending request through `request.CancellationToken`. Values already added are left out of the list. With `AllowCustomValues="false"`, a committed value that is not in the list is checked by asking `DataProvider` again, at most 25 times per commit. An exception your provider throws, including its own timeout, is reported like any other unhandled exception; the component only ignores the cancellations it requested.
 
 ```cshtml {3} showLineNumbers
 <div class="mb-3">
@@ -277,7 +277,7 @@ Set `DataProvider` to a method that returns suggestions for the typed text. The 
 
 ### Custom values off
 
-Set `AllowCustomValues="false"` to accept only values that match a suggestion, ignoring case. The tag takes the suggestion's spelling; other text stays in the box with a message.
+Set `AllowCustomValues="false"` to accept only values that match a suggestion, ignoring case. The tag takes the suggestion's spelling; other text stays in the box with a message. This limits what users can enter, but it is not an authorization check: a client can still send any value, so validate saved values on the server.
 
 ```cshtml {3} showLineNumbers
 <div class="mb-3">

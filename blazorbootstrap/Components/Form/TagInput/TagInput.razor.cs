@@ -14,6 +14,12 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private const int DuplicateHighlightMilliseconds = 1500;
 
+    /// <summary>
+    /// The most <see cref="DataProvider" /> lookups one commit may make for values that are not among the listed suggestions,
+    /// so a single message cannot cause unbounded calls.
+    /// </summary>
+    private const int MaxSuggestionLookupsPerCommit = 25;
+
     private const char Quote = '"';
 
     /// <summary>
@@ -24,6 +30,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
     private string? announcement;
 
     private bool announcementToggle;
+
+    /// <summary>
+    /// Runs commits and removals one at a time, so each one starts from the tags the previous one left.
+    /// </summary>
+    private readonly SemaphoreSlim changeLock = new(1, 1);
 
     private string countId = default!;
 
@@ -37,6 +48,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private ElementReference inputElement;
 
+    /// <summary>
+    /// Set first in <see cref="DisposeAsyncCore" />, so a script call that arrives during or after disposal does nothing.
+    /// </summary>
+    private bool isDisposed;
+
     private bool isLastTagSelected;
 
     private bool isLoadingSuggestions;
@@ -46,6 +62,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
     private bool isScriptAttached;
 
     private bool isSuggestionListOpen;
+
+    /// <summary>
+    /// Cancelled on disposal; its token goes to <see cref="DataProvider" /> lookups made during a commit.
+    /// </summary>
+    private readonly CancellationTokenSource lifetimeCancellationTokenSource = new();
 
     private string? message;
 
@@ -62,6 +83,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private string suggestionListId = default!;
 
+    /// <summary>
+    /// <see cref="DataProvider" /> lookups the current commit has made, by value ignoring case. Commits run one at a time.
+    /// </summary>
+    private readonly Dictionary<string, string?> suggestionLookupResults = new(StringComparer.OrdinalIgnoreCase);
+
     private List<string> suggestions = new();
 
     #endregion
@@ -74,10 +100,15 @@ public partial class TagInput : BlazorBootstrapComponentBase
     {
         if (disposing)
         {
+            isDisposed = true;
+
+            // The sources are cancelled and dropped, not disposed: they hold no timer, and work still awaiting their tokens
+            // must never meet a disposed source.
+            lifetimeCancellationTokenSource.Cancel();
             duplicateHighlightCancellationTokenSource?.Cancel();
-            duplicateHighlightCancellationTokenSource?.Dispose();
+            duplicateHighlightCancellationTokenSource = null;
             searchCancellationTokenSource?.Cancel();
-            searchCancellationTokenSource?.Dispose();
+            searchCancellationTokenSource = null;
 
             if (subscribedEditContext is not null)
                 subscribedEditContext.OnValidationStateChanged -= OnValidationStateChanged;
@@ -162,7 +193,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [JSInvokable]
     public async Task bbTagInputClearTransientState()
     {
-        if (!isLastTagSelected && !isRefused && message is null)
+        if (isDisposed || (!isLastTagSelected && !isRefused && message is null))
             return;
 
         isLastTagSelected = false;
@@ -181,7 +212,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [JSInvokable]
     public async Task bbTagInputCloseSuggestions()
     {
-        if (!CloseSuggestions())
+        if (isDisposed || !CloseSuggestions())
             return;
 
         await InvokeAsync(StateHasChanged);
@@ -197,7 +228,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
     public Task<string> bbTagInputCommit(string text) =>
-        RunFromScriptAsync(() => CommitPartsAsync(SplitParts(text ?? string.Empty), isSuggestion: false), string.Empty);
+        RunFromScriptAsync(() => CommitPartsAsync(SplitParts(text ?? string.Empty)), string.Empty);
 
     /// <summary>
     /// Asks <see cref="DataProvider" /> for suggestions after a typing pause of <see cref="DebounceInterval" />. Called by the component's script.
@@ -257,7 +288,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
         var trimmed = value?.Trim() ?? string.Empty;
         var parts = trimmed.Length > 0 ? new List<(string Raw, string Value)> { (trimmed, trimmed) } : new List<(string Raw, string Value)>();
 
-        return RunFromScriptAsync(() => CommitPartsAsync(parts, isSuggestion: true), string.Empty);
+        // The value comes from the browser, so it is checked like a typed value: with custom values off it is accepted only
+        // when it is one of the suggestions the server returned.
+        return RunFromScriptAsync(() => CommitPartsAsync(parts), string.Empty);
     }
 
     #endregion
@@ -294,25 +327,43 @@ public partial class TagInput : BlazorBootstrapComponentBase
         return wasOpen;
     }
 
-    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts, bool isSuggestion)
+    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts)
     {
         if (!CanEdit || parts.Count == 0)
             return string.Empty;
 
+        await changeLock.WaitAsync();
+
+        try
+        {
+            if (isDisposed || !CanEdit)
+                return string.Empty;
+
+            return await CommitPartsCoreAsync(parts);
+        }
+        finally
+        {
+            changeLock.Release();
+        }
+    }
+
+    private async Task<string> CommitPartsCoreAsync(List<(string Raw, string Value)> parts)
+    {
         var currentSuggestions = suggestions;
         CloseSuggestions();
         isLastTagSelected = false;
         isRefused = false;
         message = null;
 
+        suggestionLookupResults.Clear();
         var tags = new List<string>(Tags);
         var added = new List<string>();
-        var refusals = new List<string>();
+        var refusals = new List<(string Part, string Reason, bool IsDuplicate)>();
         var duplicateIndex = -1;
 
         foreach (var part in parts)
         {
-            var (refusal, value, existingIndex) = await GetRefusalAsync(part.Value, tags, isSuggestion, currentSuggestions);
+            var (refusal, value, existingIndex) = await GetRefusalAsync(part.Value, tags, currentSuggestions);
 
             if (refusal is null)
             {
@@ -321,22 +372,27 @@ public partial class TagInput : BlazorBootstrapComponentBase
                 continue;
             }
 
-            refusals.Add(refusal);
+            refusals.Add((part.Value, refusal, existingIndex >= 0));
 
             if (duplicateIndex < 0)
                 duplicateIndex = existingIndex;
         }
 
+        if (isDisposed)
+            return string.Empty;
+
         var isSingleRefusal = parts.Count == 1 && refusals.Count == 1;
 
         if (isSingleRefusal)
         {
-            message = refusals[0];
+            message = refusals[0].Reason;
             isRefused = true;
         }
         else if (refusals.Count > 0)
         {
-            message = FormatText(nameof(ValuesNotAddedTextFormat), ValuesNotAddedTextFormat, t => t.TagInputValuesNotAddedTextFormat, string.Join(" ", refusals.Distinct()));
+            // Each refused part is named once with its reason; a duplicate's reason already names the value.
+            var notAdded = refusals.Select(r => r.IsDuplicate ? r.Reason : $"{r.Part} ({r.Reason})").Distinct();
+            message = FormatText(nameof(ValuesNotAddedTextFormat), ValuesNotAddedTextFormat, t => t.TagInputValuesNotAddedTextFormat, string.Join("; ", notAdded));
         }
 
         Announce(added.Count > 0 ? FormatText(nameof(TagAddedTextFormat), TagAddedTextFormat, t => t.TagInputTagAddedTextFormat, string.Join(", ", added)) : null, message);
@@ -358,6 +414,10 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <summary>
     /// Finds the suggestion equal to <paramref name="value" />, ignoring case: first among the listed suggestions, then by asking <see cref="DataProvider" />.
     /// </summary>
+    /// <remarks>
+    /// One commit makes at most <see cref="MaxSuggestionLookupsPerCommit" /> lookups, each value once, with a token cancelled on disposal.
+    /// A value past that limit is treated as not a suggestion.
+    /// </remarks>
     private async Task<string?> FindSuggestionAsync(string value, List<string> listedSuggestions)
     {
         var match = listedSuggestions.Find(s => string.Equals(s, value, StringComparison.OrdinalIgnoreCase));
@@ -365,9 +425,17 @@ public partial class TagInput : BlazorBootstrapComponentBase
         if (match is not null || DataProvider is null)
             return match;
 
-        var result = await DataProvider(new TagInputDataProviderRequest { Text = value, CancellationToken = CancellationToken.None });
+        if (suggestionLookupResults.TryGetValue(value, out var known))
+            return known;
 
-        return result?.Data?.FirstOrDefault(s => string.Equals(s?.Trim(), value, StringComparison.OrdinalIgnoreCase))?.Trim();
+        if (suggestionLookupResults.Count >= MaxSuggestionLookupsPerCommit)
+            return null;
+
+        var result = await DataProvider(new TagInputDataProviderRequest { Text = value, CancellationToken = lifetimeCancellationTokenSource.Token });
+        var found = result?.Data?.FirstOrDefault(s => string.Equals(s?.Trim(), value, StringComparison.OrdinalIgnoreCase))?.Trim();
+        suggestionLookupResults[value] = found;
+
+        return found;
     }
 
     private async Task FocusInputAsync()
@@ -397,7 +465,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// With custom values off, a value is replaced by the suggestion it matches, ignoring case.
     /// </summary>
     /// <returns>The refusal message, or <see langword="null" />; the value to add; and the index of an existing duplicate, or -1.</returns>
-    private async Task<(string? Refusal, string Value, int DuplicateIndex)> GetRefusalAsync(string value, List<string> tags, bool isSuggestion, List<string> listedSuggestions)
+    private async Task<(string? Refusal, string Value, int DuplicateIndex)> GetRefusalAsync(string value, List<string> tags, List<string> listedSuggestions)
     {
         if (!AllowDuplicates)
         {
@@ -413,7 +481,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
         if (MaxLength.HasValue && value.Length > MaxLength.Value)
             return (FormatText(nameof(MaxLengthTextFormat), MaxLengthTextFormat, t => t.TagInputMaxLengthTextFormat, MaxLength.Value), value, -1);
 
-        if (!AllowCustomValues && !isSuggestion)
+        if (!AllowCustomValues)
         {
             var match = await FindSuggestionAsync(value, listedSuggestions);
 
@@ -448,8 +516,10 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private async Task HighlightDuplicateAsync(int index)
     {
+        if (isDisposed)
+            return;
+
         duplicateHighlightCancellationTokenSource?.Cancel();
-        duplicateHighlightCancellationTokenSource?.Dispose();
         duplicateHighlightCancellationTokenSource = new CancellationTokenSource();
 
         var token = duplicateHighlightCancellationTokenSource.Token;
@@ -467,6 +537,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
             return;
         }
 
+        if (isDisposed)
+            return;
+
         duplicateTagIndex = -1;
         await InvokeAsync(StateHasChanged);
     }
@@ -480,24 +553,37 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <summary>
     /// Re-renders after the form validates, so the field's invalid state and <c>aria-invalid</c> match its messages.
     /// </summary>
-    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        if (!isDisposed)
+            _ = InvokeAsync(StateHasChanged);
+    }
 
     private async Task RemoveTagAsync(int index)
     {
-        if (!CanEdit || index < 0 || index >= Tags.Count)
-            return;
+        await changeLock.WaitAsync();
 
-        var tag = Tags[index];
-        var tags = new List<string>(Tags);
-        tags.RemoveAt(index);
+        try
+        {
+            if (isDisposed || !CanEdit || index < 0 || index >= Tags.Count)
+                return;
 
-        isLastTagSelected = false;
-        duplicateHighlightCancellationTokenSource?.Cancel();
-        duplicateTagIndex = -1;
-        Announce(FormatText(nameof(TagRemovedTextFormat), TagRemovedTextFormat, t => t.TagInputTagRemovedTextFormat, tag));
+            var tag = Tags[index];
+            var tags = new List<string>(Tags);
+            tags.RemoveAt(index);
 
-        await UpdateValueAsync(tags);
-        await OnTagRemoved.InvokeAsync(tag);
+            isLastTagSelected = false;
+            duplicateHighlightCancellationTokenSource?.Cancel();
+            duplicateTagIndex = -1;
+            Announce(FormatText(nameof(TagRemovedTextFormat), TagRemovedTextFormat, t => t.TagInputTagRemovedTextFormat, tag));
+
+            await UpdateValueAsync(tags);
+            await OnTagRemoved.InvokeAsync(tag);
+        }
+        finally
+        {
+            changeLock.Release();
+        }
     }
 
     /// <summary>
@@ -505,15 +591,23 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// or an event handler) is handed to the renderer, so it surfaces like an exception in an event handler instead of being lost
     /// in the script call.
     /// </summary>
+    /// <remarks>
+    /// The component's own cancellations, which happen only on disposal here, end quietly. Any other
+    /// <see cref="OperationCanceledException" />, such as a provider's own timeout, is an app exception and is dispatched.
+    /// </remarks>
     private async Task<T> RunFromScriptAsync<T>(Func<Task<T>> work, T fallback)
     {
+        if (isDisposed)
+            return fallback;
+
         try
         {
             return await work();
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception)
         {
-            await DispatchExceptionAsync(exception);
+            if (!isDisposed)
+                await DispatchExceptionAsync(exception);
 
             return fallback;
         }
@@ -521,7 +615,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     private async Task SearchAsync(string text)
     {
-        if (DataProvider is null || !CanEdit)
+        if (isDisposed || DataProvider is null || !CanEdit)
             return;
 
         var trimmed = text.Trim();
@@ -535,7 +629,6 @@ public partial class TagInput : BlazorBootstrapComponentBase
         }
 
         searchCancellationTokenSource?.Cancel();
-        searchCancellationTokenSource?.Dispose();
         searchCancellationTokenSource = new CancellationTokenSource();
 
         var token = searchCancellationTokenSource.Token;
@@ -550,10 +643,18 @@ public partial class TagInput : BlazorBootstrapComponentBase
         {
             result = await DataProvider(new TagInputDataProviderRequest { Text = trimmed, CancellationToken = token });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             // A newer search, a commit, Escape or disposal cancelled this one.
             return;
+        }
+        catch when (!token.IsCancellationRequested)
+        {
+            // The provider failed on its own: close the list instead of leaving it loading, then let the exception surface.
+            CloseSuggestions();
+            await InvokeAsync(StateHasChanged);
+
+            throw;
         }
 
         if (token.IsCancellationRequested)
@@ -639,6 +740,20 @@ public partial class TagInput : BlazorBootstrapComponentBase
     #region Properties, Indexers
 
     /// <summary>
+    /// Gets or sets whether values that are not suggestions can be added. When <see langword="false" />, a typed value is added only
+    /// when it matches a suggestion from <see cref="DataProvider" />, ignoring case. This limits what can be entered;
+    /// it is not an authorization check, so validate saved values on the server.
+    /// <para>
+    /// Default value is <see langword="true" />.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue(true)]
+    [Description("Gets or sets whether values that are not suggestions can be added. When false, a typed value is added only when it matches a suggestion from DataProvider, ignoring case. This limits what can be entered; it is not an authorization check, so validate saved values on the server.")]
+    [Parameter]
+    public bool AllowCustomValues { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets whether a value equal to an existing tag, ignoring case, can be added.
     /// <para>
     /// Default value is <see langword="false" />.
@@ -649,19 +764,6 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [Description("Gets or sets whether a value equal to an existing tag, compared ignoring case after trimming, can be added.")]
     [Parameter]
     public bool AllowDuplicates { get; set; }
-
-    /// <summary>
-    /// Gets or sets whether values that are not suggestions can be added. When <see langword="false" />, a typed value is added only
-    /// when it matches a suggestion from <see cref="DataProvider" />, ignoring case.
-    /// <para>
-    /// Default value is <see langword="true" />.
-    /// </para>
-    /// </summary>
-    [AddedVersion("4.2.0")]
-    [DefaultValue(true)]
-    [Description("Gets or sets whether values that are not suggestions can be added. When false, a typed value is added only when it matches a suggestion from DataProvider, ignoring case.")]
-    [Parameter]
-    public bool AllowCustomValues { get; set; } = true;
 
     private bool CanEdit => !Disabled && !ReadOnly;
 
@@ -1017,14 +1119,14 @@ public partial class TagInput : BlazorBootstrapComponentBase
     public Expression<Func<List<string>?>>? ValueExpression { get; set; }
 
     /// <summary>
-    /// Gets or sets the format of the message listing the pasted values that were not added. Placeholder {0} is the reasons.
+    /// Gets or sets the format of the message listing the pasted values that were not added. Placeholder {0} is each value that was not added, with its reason.
     /// <para>
     /// Default value is 'Not added: {0}'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Not added: {0}")]
-    [Description("Gets or sets the format of the message listing the pasted values that were not added. Placeholder {0} is the reasons.")]
+    [Description("Gets or sets the format of the message listing the pasted values that were not added. Placeholder {0} is each value that was not added, with its reason.")]
     [Parameter]
     public string ValuesNotAddedTextFormat { get; set; } = "Not added: {0}";
 
