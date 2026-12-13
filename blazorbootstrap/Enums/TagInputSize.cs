@@ -1,7 +1,7 @@
 namespace BlazorBootstrap;
 
 /// <summary>
-/// Defines the supported sizes for a <c>TagInput</c>.
+/// Defines the supported sizes for a <see cref="TagInput" />.
 /// </summary>
 public enum TagInputSize
 {

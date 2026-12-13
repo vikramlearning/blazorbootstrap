@@ -1,0 +1,13 @@
+<div class="mb-3">
+    <label class="form-label" for="duplicates-refused-tags">Duplicates refused (default)</label>
+    <TagInput Id="duplicates-refused-tags" @bind-Value="uniqueTags" Placeholder="Try typing Blazor" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="duplicates-allowed-tags">Duplicates allowed</label>
+    <TagInput Id="duplicates-allowed-tags" @bind-Value="repeatedTags" AllowDuplicates="true" Placeholder="Try typing Blazor" />
+</div>
+
+@code {
+    private List<string>? uniqueTags = new() { "blazor", "dotnet" };
+    private List<string>? repeatedTags = new() { "blazor", "dotnet" };
+}

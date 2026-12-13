@@ -1,0 +1,52 @@
+@namespace BlazorBootstrap
+@inherits BlazorBootstrapComponentBase
+
+<div @ref="@Element" class="@ClassNames" style="@StyleNames">
+    @if (Tags.Count > 0 || ReadOnly)
+    {
+        <ul @attributes="@(ReadOnly ? AdditionalAttributes : null)"
+            id="@(ReadOnly ? Id : null)"
+            class="bb-tag-input-tags"
+            tabindex="@(ReadOnly && !Disabled ? "0" : null)">
+            @for (var i = 0; i < Tags.Count; i++)
+            {
+                var index = i;
+                var tag = Tags[index];
+                <li class="@GetTagClassNames(index)">
+                    <span class="bb-tag-input-tag-text">@tag</span>
+                    @if (CanEdit)
+                    {
+                        <button type="button"
+                                class="btn-close"
+                                aria-label="@GetRemoveTagAriaLabel(tag)"
+                                @onclick="() => OnRemoveButtonClickAsync(index)"
+                                @onmousedown:preventDefault="true"></button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (!ReadOnly)
+    {
+        <input @ref="@inputElement"
+               @attributes="@AdditionalAttributes"
+               id="@Id"
+               type="text"
+               class="bb-tag-input-input"
+               autocomplete="off"
+               placeholder="@Placeholder"
+               disabled="@Disabled"
+               aria-invalid="@(isRefused ? "true" : null)"
+               aria-describedby="@GetDescribedBy()"
+               data-bb-separators="@separatorsJson" />
+    }
+</div>
+@if (message is not null)
+{
+    <div id="@feedbackId" class="invalid-feedback d-block">@message</div>
+}
+@if (IsTagLimitReached)
+{
+    <div id="@countId" class="form-text">@GetTagCountText()</div>
+}
+<div class="visually-hidden" aria-live="polite" aria-atomic="true">@announcement</div>

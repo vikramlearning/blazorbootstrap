@@ -1,7 +1,7 @@
 namespace BlazorBootstrap;
 
 /// <summary>
-/// The request a <c>TagInput</c> passes to its <c>TagInput.DataProvider</c>.
+/// The request a <see cref="TagInput" /> passes to its <c>TagInput.DataProvider</c>.
 /// </summary>
 [AddedVersion("4.2.0")]
 public class TagInputDataProviderRequest

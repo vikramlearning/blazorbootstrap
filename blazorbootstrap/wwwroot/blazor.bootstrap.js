@@ -3368,6 +3368,162 @@ window.blazorBootstrap = {
                 bootstrap?.Tab?.getOrCreateInstance(navTabsEl)?.dispose();
         }
     },
+    tagInput: {
+        // Typed text stays in the browser: the script sends .NET only committed text (Enter, a separator, paste,
+        // leaving the field) and Backspace in an empty box, so a slow connection never delays or reorders typing.
+        initialize: (wrapperEl, inputEl, dotNetHelper) => {
+            if (!wrapperEl || !inputEl)
+                return;
+
+            window.blazorBootstrap.tagInput.dispose(wrapperEl);
+
+            const controller = new AbortController();
+            const options = { signal: controller.signal };
+            const state = { controller, inputEl, dotNetHelper, hasTransientState: false, backspaceStartedWithText: false };
+            wrapperEl._bbTagInput = state;
+
+            const getSeparators = () => {
+                try {
+                    return JSON.parse(inputEl.dataset.bbSeparators || '[]');
+                } catch {
+                    return [];
+                }
+            };
+
+            // Returns the end of the last separator outside double quotes, or 0 when there is none.
+            const findCommitEnd = (text, separators) => {
+                let isInQuote = false;
+                let end = 0;
+                let i = 0;
+                while (i < text.length) {
+                    if (text[i] === '"') {
+                        isInQuote = !isInQuote;
+                        i++;
+                        continue;
+                    }
+                    const separator = isInQuote ? null : separators.find(s => s && text.startsWith(s, i));
+                    if (separator) {
+                        i += separator.length;
+                        end = i;
+                        continue;
+                    }
+                    i++;
+                }
+                return end;
+            };
+
+            const invoke = async (method, ...args) => {
+                try {
+                    return await dotNetHelper.invokeMethodAsync(method, ...args);
+                } catch {
+                    // The component was disposed or the circuit disconnected.
+                    return null;
+                }
+            };
+
+            const clearTransientState = () => {
+                if (!state.hasTransientState)
+                    return;
+                state.hasTransientState = false;
+                invoke('bbTagInputClearTransientState');
+            };
+
+            // Clears the committed text at once; the text comes back only when .NET refuses the single value
+            // and the user has not typed since.
+            const commit = async (text, remainder) => {
+                if (!text.trim())
+                    return;
+                inputEl.value = remainder;
+                state.hasTransientState = true;
+                const keep = await invoke('bbTagInputCommit', text);
+                if (keep && remainder === '' && inputEl.value === '') {
+                    inputEl.value = keep;
+                    inputEl.setSelectionRange(keep.length, keep.length);
+                }
+            };
+
+            const onTextChanged = () => {
+                clearTransientState();
+                const value = inputEl.value;
+                const end = findCommitEnd(value, getSeparators());
+                if (end > 0)
+                    commit(value.slice(0, end), value.slice(end));
+            };
+
+            inputEl.addEventListener('keydown', async (e) => {
+                // Enter that confirms an IME composition is not a commit (keyCode 229 covers Safari).
+                if (e.isComposing || e.keyCode === 229)
+                    return;
+
+                if (e.key === 'Enter') {
+                    if (!inputEl.value.trim())
+                        return; // an empty box lets Enter submit the form
+                    e.preventDefault();
+                    commit(inputEl.value, '');
+                }
+                else if (e.key === 'Backspace') {
+                    if (!e.repeat)
+                        state.backspaceStartedWithText = inputEl.value !== '';
+                    // Only a fresh press in a box that was already empty touches a tag; holding Backspace never does.
+                    if (e.repeat || state.backspaceStartedWithText || inputEl.value !== '')
+                        return;
+                    const isSelected = await invoke('bbTagInputSelectOrRemoveLastTag');
+                    state.hasTransientState = state.hasTransientState || isSelected === true;
+                }
+                else if (e.key === 'Escape') {
+                    clearTransientState();
+                }
+            }, options);
+
+            // Separators are found in the text after each input, so on-screen keyboards that report keyCode 229 work too.
+            inputEl.addEventListener('input', (e) => {
+                if (!e.isComposing)
+                    onTextChanged();
+            }, options);
+
+            inputEl.addEventListener('compositionend', onTextChanged, options);
+
+            inputEl.addEventListener('paste', (e) => {
+                const pasted = e.clipboardData?.getData('text') ?? '';
+                const start = inputEl.selectionStart ?? inputEl.value.length;
+                const end = inputEl.selectionEnd ?? start;
+                const combined = inputEl.value.slice(0, start) + pasted + inputEl.value.slice(end);
+                if (findCommitEnd(combined, getSeparators().concat(['\r', '\n', '\t'])) === 0)
+                    return; // a single value pastes as ordinary text
+                e.preventDefault();
+                clearTransientState();
+                commit(combined, '');
+            }, options);
+
+            // Leaving the field (not moving between its own buttons) adds pending text. Switching windows does not.
+            wrapperEl.addEventListener('focusout', (e) => {
+                if (e.relatedTarget && wrapperEl.contains(e.relatedTarget))
+                    return;
+                if (!document.hasFocus())
+                    return;
+                clearTransientState();
+                commit(inputEl.value, '');
+            }, options);
+
+            // A click on the field's empty area or on a tag moves focus to the text box.
+            wrapperEl.addEventListener('mousedown', (e) => {
+                if (inputEl.disabled || e.target === inputEl || e.target.closest('button'))
+                    return;
+                e.preventDefault();
+                inputEl.focus();
+            }, options);
+        },
+        dispose: (wrapperEl) => {
+            const state = wrapperEl?._bbTagInput;
+            if (!state)
+                return;
+            state.controller.abort();
+            delete wrapperEl._bbTagInput;
+        },
+        focusInput: (inputEl) => {
+            inputEl?.focus();
+        }
+    },
     timeInput: {
         setValue: (elementId, value) => {
             document.getElementById(elementId).value = value;

@@ -1,7 +1,7 @@
 namespace BlazorBootstrap;
 
 /// <summary>
-/// Specifies the available color variants for the tags of a <c>TagInput</c>.
+/// Specifies the available color variants for the tags of a <see cref="TagInput" />.
 /// </summary>
 public enum TagInputColor
 {

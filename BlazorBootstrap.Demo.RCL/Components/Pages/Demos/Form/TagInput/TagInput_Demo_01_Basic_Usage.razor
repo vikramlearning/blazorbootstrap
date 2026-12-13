@@ -1,0 +1,9 @@
+<div class="mb-3">
+    <label class="form-label" for="basic-usage-tags">Skills</label>
+    <TagInput Id="basic-usage-tags" @bind-Value="skills" Placeholder="Type a skill and press Enter" />
+</div>
+<div>Tags: @string.Join(", ", skills ?? new List<string>())</div>
+
+@code {
+    private List<string>? skills = new() { "blazor", "dotnet" };
+}
