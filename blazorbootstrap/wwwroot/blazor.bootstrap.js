@@ -3382,8 +3382,9 @@ window.blazorBootstrap = {
             const options = { signal: controller.signal };
             // pendingCommits: commits sent and not yet answered. lastValue: the box's text after the last input, to find
             // what each input inserted. searchId: the search in flight, or 0. searchRange: the value the last search was
-            // for, as { start, end, value }, so the list closes when the caret leaves it.
-            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false, pendingCommits: 0, lastValue: inputEl.value, searchId: 0, nextSearchId: 1, searchRange: null };
+            // for, as { start, end, value }, so the list closes when the caret leaves it. batchHasPaste: whether a paste or
+            // drop is among the pending commits.
+            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false, pendingCommits: 0, lastValue: inputEl.value, searchId: 0, nextSearchId: 1, searchRange: null, batchHasPaste: false };
             wrapperEl._bbTagInput = state;
 
             const getSeparators = () => {
@@ -3394,7 +3395,8 @@ window.blazorBootstrap = {
                 }
             };
 
-            // Joins refused text put back in front of the box's text: the first separator and a space, or a tab.
+            // Follows the text .NET returns (refused typed values, and values past the limit) when it goes back into the
+            // box: the first separator and a space, or a tab.
             const getJoin = () => inputEl.dataset.bbJoin;
 
             // Returns each separator outside double quotes as { start, end }.
@@ -3528,7 +3530,7 @@ window.blazorBootstrap = {
                 if (!range || document.activeElement !== inputEl || inputEl.value !== range.value || (!isListOpen() && !state.searchId))
                     return;
                 const caret = getCaret();
-                if (caret < range.start || caret > range.end || (inputEl.selectionEnd ?? caret) > range.end)
+                if (caret < range.start || (inputEl.selectionEnd ?? caret) > range.end)
                     closeList();
             };
 
@@ -3552,24 +3554,23 @@ window.blazorBootstrap = {
             // Returns the box's text without the range, and where the caret goes.
             const without = (start, end) => {
                 const value = inputEl.value;
-                const caret = inputEl.selectionStart ?? value.length;
+                const caret = getCaret();
                 return [value.slice(0, start) + value.slice(end), caret >= end ? caret - (end - start) : Math.min(caret, start)];
             };
 
-            // The text .NET refused comes back: alone when the box is empty, otherwise in front of the box's text,
-            // joined by the join text, with the caret kept in the later text. Its separators never commit it again,
-            // because only a separator the user types commits.
+            // The text .NET returns (refused typed values, and values past the limit) comes back in front of the box's
+            // text, followed by the join text, so the next typing always starts a new value. The caret stays in the later
+            // text, or goes after the join when the box was empty. Its separators never commit it again, because only a
+            // separator the user types commits. A searched value moves with the text, so its list still belongs to it.
             const putBack = (keep) => {
                 if (!keep)
                     return;
                 const current = inputEl.value;
-                if (current === '') {
-                    setValue(keep, keep.length);
-                    return;
-                }
                 const prefix = keep + getJoin();
-                const caret = inputEl.selectionStart ?? current.length;
-                setValue(prefix + current, caret + prefix.length);
+                setValue(prefix + current, getCaret() + prefix.length);
+                const range = state.searchRange;
+                if (range && range.value === current)
+                    state.searchRange = { start: range.start + prefix.length, end: range.end + prefix.length, value: inputEl.value };
             };
 
             // Leaves `remainder` in the box at once and sends the call to .NET. The field is marked as holding a refusal
@@ -3582,14 +3583,19 @@ window.blazorBootstrap = {
                 setValue(remainder, caret);
                 state.hasTransientState = false;
                 state.pendingCommits++;
+                if (isPaste)
+                    state.batchHasPaste = true;
                 const keep = await invoke(method, ...args);
                 state.pendingCommits--;
                 putBack(keep);
                 if (state.pendingCommits !== 0)
                     return;
-                // A typed commit that refused nothing and left the box empty takes the earlier refusal with it, because
-                // the text it described is gone. A paste's report stays: its refused values are not in the box.
-                if (!isPaste && !keep && inputEl.value === '') {
+                const hadPaste = state.batchHasPaste;
+                state.batchHasPaste = false;
+                // A typed commit or chosen suggestion that refused nothing and left the box empty takes the earlier refusal
+                // with it, because the text it described is gone. A paste's report stays, also when a typed commit returns
+                // after it: its refused values are not in the box.
+                if (!hadPaste && !keep && inputEl.value === '') {
                     state.hasTransientState = false;
                     invoke('bbTagInputClearTransientState', false);
                     return;
@@ -3632,11 +3638,11 @@ window.blazorBootstrap = {
             const commitAll = () => commit(0, inputEl.value.length);
 
             // Replaces only the value the list was searched for, which the caret is still in; the text before and after
-            // it stays. When the caret has left that value, the list closes instead.
+            // it stays. When the caret has left that value, or the text changed since the search, the list closes instead.
             const selectSuggestion = (value) => {
                 const searched = state.searchRange;
                 const { start, end } = getValueRange(inputEl.value, getCaret());
-                if (!searched || start !== searched.start) {
+                if (!searched || start !== searched.start || inputEl.value !== searched.value) {
                     closeList();
                     return;
                 }
