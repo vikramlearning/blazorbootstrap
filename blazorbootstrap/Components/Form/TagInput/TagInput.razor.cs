@@ -242,7 +242,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// Adds the committed text as tags and returns the text to put back in the text box. Called by the component's script.
     /// </summary>
     /// <param name="text">The committed text, which may hold several values.</param>
-    /// <param name="isPaste">Whether the text was pasted. Refused pasted values are reported, not put back.</param>
+    /// <param name="isPaste">Whether the text was pasted or dropped. Refused values of pasted or dropped text are reported, not put back.</param>
     /// <returns>
     /// The text to put back in the text box: each refused value of typed text, then the values past <see cref="MaxValuesPerAdd" />,
     /// joined by the first separator and a space, or by a tab when there is no separator; or an empty string.
@@ -253,9 +253,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     [JSInvokable]
     public Task<string> bbTagInputCommit(string text, bool isPaste)
     {
-        var (parts, rest) = SplitParts(text ?? string.Empty);
-
-        return RunFromScriptAsync(() => CommitPartsAsync(parts, rest, isPaste), string.Empty);
+        return RunFromScriptAsync(() => CommitPartsAsync(() => SplitParts(text ?? string.Empty), isPaste), string.Empty);
     }
 
     /// <summary>
@@ -313,7 +311,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
         // The value comes from the browser, so it takes the typed-value checks: with custom values off it is added only when it
         // matches a listed suggestion or one DataProvider returns for it, in the suggestion's spelling.
-        return RunFromScriptAsync(() => CommitPartsAsync(parts, new List<string>(), false), string.Empty);
+        return RunFromScriptAsync(() => CommitPartsAsync(() => (parts, new List<string>()), false), string.Empty);
     }
 
     #endregion
@@ -352,9 +350,13 @@ public partial class TagInput : BlazorBootstrapComponentBase
         return wasOpen;
     }
 
-    private async Task<string> CommitPartsAsync(List<(string Raw, string Value)> parts, List<string> rest, bool isPaste)
+    /// <summary>
+    /// Runs one commit at a time. The text is split only once the commit holds the lock, so a commit waiting for another one
+    /// holds its text, not every value in it.
+    /// </summary>
+    private async Task<string> CommitPartsAsync(Func<(List<(string Raw, string Value)> Parts, List<string> PastLimit)> split, bool isPaste)
     {
-        if (!CanEdit || parts.Count == 0)
+        if (!CanEdit)
             return string.Empty;
 
         await changeLock.WaitAsync();
@@ -362,6 +364,11 @@ public partial class TagInput : BlazorBootstrapComponentBase
         try
         {
             if (isDisposed || !CanEdit)
+                return string.Empty;
+
+            var (parts, rest) = split();
+
+            if (parts.Count == 0)
                 return string.Empty;
 
             return await CommitPartsCoreAsync(parts, rest, isPaste);
@@ -644,6 +651,10 @@ public partial class TagInput : BlazorBootstrapComponentBase
             Announce(FormatText(nameof(TagRemovedTextFormat), TagRemovedTextFormat, t => t.TagInputTagRemovedTextFormat, tag));
 
             await UpdateValueAsync(tags);
+
+            if (isDisposed)
+                return;
+
             await OnTagRemoved.InvokeAsync(tag);
         }
         finally
@@ -750,7 +761,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// Splits text on <see cref="Separators" />, line breaks and tabs. A separator inside double quotes does not split,
     /// and the quotes are removed, so <c>"Smith, John"</c> is one value. An unclosed quote keeps separators to the end of the
     /// text and is dropped. Each value is trimmed; empty values are left out. At most <see cref="MaxValuesPerAdd" /> values
-    /// are taken; the raw text of each later value is returned, so it can go back to the text box without being merged.
+    /// are taken; the raw text of each later value is returned, so it can go back to the text box without being merged. A line
+    /// break inside such a value becomes a space, because the text box cannot hold it.
     /// </summary>
     /// <returns>Each part's raw text, trimmed, and its value; and the raw text, trimmed, of each value past the limit.</returns>
     private (List<(string Raw, string Value)> Parts, List<string> PastLimit) SplitParts(string text)
@@ -801,18 +813,22 @@ public partial class TagInput : BlazorBootstrapComponentBase
             if (parts.Count < maxValues)
                 parts.Add((raw.Trim(), value));
             else
-                rest.Add(raw.Trim());
+                rest.Add(raw.Trim().Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' '));
         }
     }
 
     /// <summary>
-    /// Hands the parent a new list, so the bound list is never changed in place, then notifies the <see cref="EditContext" />.
+    /// Hands the parent a new list, so the bound list is never changed in place, then notifies the <see cref="EditContext" />
+    /// unless the parent disposed the component while handling the change.
     /// </summary>
     private async Task UpdateValueAsync(List<string> tags)
     {
         Value = tags;
 
         await ValueChanged.InvokeAsync(tags);
+
+        if (isDisposed)
+            return;
 
         if (fieldIdentifier.FieldName is not null)
             EditContext?.NotifyFieldChanged(fieldIdentifier);
@@ -1024,10 +1040,13 @@ public partial class TagInput : BlazorBootstrapComponentBase
     public string MaxTagsTextFormat { get; set; } = "You can add up to {0} tags.";
 
     /// <summary>
-    /// Gets or sets the most values one paste or Enter adds. The values past it stay in the text box as separate values,
-    /// and the next Enter adds them. A value below 1 uses the default.
+    /// Gets or sets the most values one commit adds: a paste, a drop, Enter or leaving the field. The values past it stay in the
+    /// text box as separate values, and the next Enter adds them. A value below 1 uses the default.
     /// <para>
-    /// On Blazor Server, one message from the browser can add as many tags as this value allows, so raise it only as far as the app needs.
+    /// On Blazor Server, one message from the browser can add as many tags as this value allows, and the <see cref="ValidateTag" />
+    /// and <see cref="OnTagAdded" /> calls, the message listing the values not added and the screen reader announcement grow with it.
+    /// Above the number of values one message can hold, the hub's maximum message size (32 KB by default) is the only limit left,
+    /// so raise it only as far as the app needs.
     /// </para>
     /// <para>
     /// Default value is 1000.
@@ -1035,23 +1054,25 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue(1000)]
-    [Description("Gets or sets the most values one paste or Enter adds. The values past it stay in the text box as separate values. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs.")]
+    [Description("Gets or sets the most values one commit adds: a paste, a drop, Enter or leaving the field. The values past it stay in the text box as separate values, and the next Enter adds them. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs.")]
     [Parameter]
     public int MaxValuesPerAdd { get; set; } = DefaultMaxValuesPerAdd;
 
     /// <summary>
-    /// This event fires once for each tag added, including each value of a paste. It does not fire for a refused value.
+    /// This event fires once for each tag added, including each value of a paste. It does not fire for a refused value, or once
+    /// the component is disposed, for example when the page is left while a handler is still running.
     /// </summary>
     [AddedVersion("4.2.0")]
-    [Description("Fires once for each tag added, including each value of a paste. It does not fire for a refused value.")]
+    [Description("Fires once for each tag added, including each value of a paste. It does not fire for a refused value, or once the component is disposed.")]
     [Parameter]
     public EventCallback<string> OnTagAdded { get; set; }
 
     /// <summary>
-    /// This event fires once for each tag removed with its remove button or Backspace.
+    /// This event fires once for each tag removed with its remove button or Backspace. It does not fire once the component is
+    /// disposed, for example when the page is left while a handler is still running.
     /// </summary>
     [AddedVersion("4.2.0")]
-    [Description("Fires once for each tag removed with its remove button or Backspace.")]
+    [Description("Fires once for each tag removed with its remove button or Backspace. It does not fire once the component is disposed.")]
     [Parameter]
     public EventCallback<string> OnTagRemoved { get; set; }
 

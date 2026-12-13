@@ -38,7 +38,7 @@ The Blazor Bootstrap `TagInput` component lets users enter several values in one
 | MaxLengthTextFormat | string | `"A tag can be up to {0} characters."` | | Gets or sets the format of the message shown when a value is too long. Placeholder `{0}` is the maximum length. | 4.2.0 |
 | MaxTags | int? | null | | Gets or sets the maximum number of tags users can add. Must be greater than or equal to 1; null means no limit. A starting list over the limit is shown as given. | 4.2.0 |
 | MaxTagsTextFormat | string | `"You can add up to {0} tags."` | | Gets or sets the format of the message shown when the tag limit is reached. Placeholder `{0}` is the maximum number of tags. | 4.2.0 |
-| MaxValuesPerAdd | int | 1000 | | Gets or sets the most values one paste or Enter adds. The values past it stay in the text box as separate values, and the next Enter adds them. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs. | 4.2.0 |
+| MaxValuesPerAdd | int | 1000 | | Gets or sets the most values one commit adds: a paste, a drop, Enter or leaving the field. The values past it stay in the text box as separate values, and the next Enter adds them. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs. | 4.2.0 |
 | Placeholder | string? | null | | Gets or sets the placeholder shown in the empty text box. | 4.2.0 |
 | ReadOnly | bool | false | | Gets or sets whether the tag input is read-only. When true, tags are shown without remove buttons or a text box, and the list stays focusable and copyable. | 4.2.0 |
 | RemoveTagAriaLabelFormat | string | `"Remove tag: {0}"` | | Gets or sets the format of the accessible name of each tag's remove button. Placeholder `{0}` is the tag. | 4.2.0 |
@@ -58,8 +58,8 @@ The Blazor Bootstrap `TagInput` component lets users enter several values in one
 
 | Name | Description | Added Version |
 |:--|:--|:--|
-| OnTagAdded | Fires once for each tag added, including each value of a paste. It does not fire for a refused value. | 4.2.0 |
-| OnTagRemoved | Fires once for each tag removed with its remove button or Backspace. | 4.2.0 |
+| OnTagAdded | Fires once for each tag added, including each value of a paste. It does not fire for a refused value, or once the component is disposed. | 4.2.0 |
+| OnTagRemoved | Fires once for each tag removed with its remove button or Backspace. It does not fire once the component is disposed. | 4.2.0 |
 | ValueChanged | Fires with a new list whenever tags are added or removed. The bound list is never changed in place. | 4.2.0 |
 
 ## Accessibility
@@ -113,10 +113,10 @@ Set `Separators` to the texts that add a tag when typed. Spaces are kept inside 
 
 ### Paste
 
-Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. A paste or Enter adds at most `MaxValuesPerAdd` values (1000 by default). The values past it stay in the text box as separate values, and the next Enter adds them.
+Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. Dropped text follows the same rule: text with a separator, line break or tab is added as values, and other text is inserted into the box. One commit (a paste, a drop, Enter or leaving the field) adds at most `MaxValuesPerAdd` values (1000 by default). The values past it stay in the text box as separate values, and the next Enter adds them.
 
 :::note
-On Blazor Server, one message from the browser can add as many tags as `MaxValuesPerAdd` allows, so raise it only as far as your app needs.
+On Blazor Server, one message from the browser can add as many tags as `MaxValuesPerAdd` allows, and the `ValidateTag` and `OnTagAdded` calls, the message listing the values not added and the screen reader announcement grow with it. Above the number of values one message can hold, the hub's maximum message size (32 KB by default) is the only limit left, so raise it only as far as your app needs.
 :::
 
 ```cshtml {3} showLineNumbers
@@ -390,7 +390,7 @@ Inside an `EditForm`, the field is validated like other inputs and shows the `is
 
 ### Events
 
-`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag.
+`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag. Neither fires once the component is disposed, for example when the page is left while a handler is still running.
 
 ```cshtml {} showLineNumbers
 <TagInput Value="tags"

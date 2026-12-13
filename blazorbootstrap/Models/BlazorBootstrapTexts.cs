@@ -3112,14 +3112,14 @@ public class BlazorBootstrapTexts
     public virtual string TagInputTagSelectedTextFormat => "{0} selected, press Backspace again to remove it";
 
     /// <summary>
-    /// Gets the format of the TagInput message listing the pasted values that were not added. Placeholder {0} is each value that was not added, with its reason.
+    /// Gets the format of the TagInput message listing the values of a paste or a multi-value entry that were not added. Placeholder {0} is each value that was not added, with its reason.
     /// <para>
     /// Default value is 'Not added: {0}'.
     /// </para>
     /// </summary>
     [AddedVersion("4.2.0")]
     [DefaultValue("Not added: {0}")]
-    [Description("Format of the TagInput message listing the pasted values that were not added. Placeholder {0} is each value that was not added, with its reason.")]
+    [Description("Format of the TagInput message listing the values of a paste or a multi-value entry that were not added. Placeholder {0} is each value that was not added, with its reason.")]
     public virtual string TagInputValuesNotAddedTextFormat => "Not added: {0}";
 
     /// <summary>
