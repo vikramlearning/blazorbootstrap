@@ -1,0 +1,10 @@
+<div class="mb-3">
+    <label class="form-label" for="separators-tags">Cities</label>
+    <TagInput Id="separators-tags" @bind-Value="cities" Separators="separators" Placeholder="Type a city, then a comma or semicolon" />
+</div>
+<div>Tags: @string.Join(" | ", cities ?? new List<string>())</div>
+
+@code {
+    private List<string>? cities = new() { "New York" };
+    private readonly string[] separators = { ",", ";" };
+}

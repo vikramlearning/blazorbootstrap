@@ -1740,3 +1740,127 @@ main {
 .bb-avatar-group .bb-avatar-overflow {
     box-shadow: 0 0 0 2px var(--bs-body-bg);
 }
+
+/* tag-input */
+
+/* The form-control wrapper lays tags and the text box out in wrapping rows. */
+.bb-tag-input {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+    cursor: text;
+}
+
+/* Bootstrap's focus border is under 3:1 on white; the primary color meets it in both color modes. */
+.bb-tag-input:focus-within {
+    border-color: var(--bs-primary);
+    outline: 0;
+    box-shadow: 0 0 0 var(--bs-focus-ring-width, .25rem) var(--bs-focus-ring-color, rgba(13, 110, 253, .25));
+}
+
+.bb-tag-input.is-invalid:focus-within {
+    border-color: var(--bs-form-invalid-border-color);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width, .25rem) rgba(var(--bs-danger-rgb), .25);
+}
+
+.bb-tag-input-disabled {
+    background-color: var(--bs-secondary-bg);
+    cursor: default;
+}
+
+.bb-tag-input-readonly {
+    cursor: auto;
+}
+
+.bb-tag-input-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bb-tag-input-tags:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+/* Long tags wrap instead of scrolling the page sideways. */
+.bb-tag-input-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    max-width: 100%;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* The remove button takes the tag's text color: white on dark tags, black on warning, info and light. */
+.bb-tag-input-tag .btn-close {
+    --bs-btn-close-filter: invert(1) grayscale(100%) brightness(200%);
+    --bs-btn-close-opacity: .9;
+    --bs-btn-close-hover-opacity: 1;
+    flex-shrink: 0;
+    color: inherit;
+}
+
+.bb-tag-input-tag.text-bg-warning .btn-close,
+.bb-tag-input-tag.text-bg-info .btn-close,
+.bb-tag-input-tag.text-bg-light .btn-close {
+    --bs-btn-close-filter: none;
+}
+
+.bb-tag-input-tag .btn-close:focus-visible {
+    box-shadow: none;
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}
+
+/* The last tag after the first Backspace in an empty box. */
+.bb-tag-input-tag-selected {
+    outline: 2px solid var(--bs-body-color);
+    outline-offset: 2px;
+}
+
+/* The existing tag when a duplicate is refused. */
+.bb-tag-input-tag-duplicate {
+    outline: 2px solid var(--bs-form-invalid-border-color);
+    outline-offset: 2px;
+}
+
+.bb-tag-input-input {
+    flex: 1 1 6rem;
+    min-width: 6rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.bb-tag-input-input::placeholder {
+    color: var(--bs-secondary-color);
+    opacity: 1;
+}
+
+/* The suggestion list opens under the field, as wide as the field. */
+.bb-tag-input-suggestions {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 15rem;
+    margin-top: .125rem;
+    overflow-y: auto;
+}
+
+.bb-tag-input-suggestion {
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

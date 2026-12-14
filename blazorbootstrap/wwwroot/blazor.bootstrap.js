@@ -3368,6 +3368,451 @@ window.blazorBootstrap = {
                 bootstrap?.Tab?.getOrCreateInstance(navTabsEl)?.dispose();
         }
     },
+    tagInput: {
+        // Typed text stays in the browser: the script sends .NET only committed text (Enter, a separator, paste,
+        // leaving the field), Backspace in an empty box, and a suggestion search after a typing pause, so a slow
+        // connection never delays or reorders typing.
+        initialize: (wrapperEl, inputEl, dotNetHelper) => {
+            if (!wrapperEl || !inputEl)
+                return;
+
+            window.blazorBootstrap.tagInput.dispose(wrapperEl);
+
+            const controller = new AbortController();
+            const options = { signal: controller.signal };
+            // pendingCommits: commits sent and not yet answered. lastValue: the box's text after the last input, to find
+            // what each input inserted. searchId: the search in flight, or 0. searchRange: the value the last search was
+            // for, as { start, end, value }, so the list closes when the caret leaves it. batchHasPaste: whether a paste or
+            // drop is among the pending commits.
+            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false, pendingCommits: 0, lastValue: inputEl.value, searchId: 0, nextSearchId: 1, searchRange: null, batchHasPaste: false };
+            wrapperEl._bbTagInput = state;
+
+            const getSeparators = () => {
+                try {
+                    return JSON.parse(inputEl.dataset.bbSeparators || '[]');
+                } catch {
+                    return [];
+                }
+            };
+
+            // Follows the text .NET returns (refused typed values, and values past the limit) when it goes back into the
+            // box: the first separator and a space, or a tab.
+            const getJoin = () => inputEl.dataset.bbJoin;
+
+            // Returns each separator outside double quotes as { start, end }.
+            const findSeparators = (text, separators) => {
+                const found = [];
+                let isInQuote = false;
+                let i = 0;
+                while (i < text.length) {
+                    if (text[i] === '"') {
+                        isInQuote = !isInQuote;
+                        i++;
+                        continue;
+                    }
+                    const separator = isInQuote ? null : separators.find(s => s && text.startsWith(s, i));
+                    if (separator) {
+                        found.push({ start: i, end: i + separator.length });
+                        i += separator.length;
+                        continue;
+                    }
+                    i++;
+                }
+                return found;
+            };
+
+            // Returns where the value that contains `position` starts and ends: between the separators or tabs around it,
+            // without the spaces that follow a separator. A tab always splits in .NET, so it is a boundary here too.
+            const getValueRange = (text, position) => {
+                const separators = findSeparators(text, getSeparators().concat(['\t']));
+                let start = 0;
+                let end = text.length;
+                for (const s of separators) {
+                    if (s.end <= position)
+                        start = s.end;
+                    else if (s.start >= position) {
+                        end = s.start;
+                        break;
+                    }
+                }
+                while (start > 0 && start < end && /\s/.test(text[start]))
+                    start++;
+                return { start, end };
+            };
+
+            const getCaret = () => inputEl.selectionStart ?? inputEl.value.length;
+
+            // The value being typed: the one the caret is in.
+            const getTypedValue = () => {
+                const { start, end } = getValueRange(inputEl.value, getCaret());
+                return inputEl.value.slice(start, end);
+            };
+
+            const invoke = async (method, ...args) => {
+                try {
+                    return await dotNetHelper.invokeMethodAsync(method, ...args);
+                } catch {
+                    // The component was disposed or the circuit disconnected; app exceptions are raised in .NET.
+                    return null;
+                }
+            };
+
+            const hasDataProvider = () => inputEl.dataset.bbDebounce !== undefined;
+            const isListOpen = () => wrapperEl.querySelector('.bb-tag-input-suggestions') !== null;
+            const getOptions = () => [...wrapperEl.querySelectorAll('.bb-tag-input-suggestion')];
+
+            // The active suggestion is kept here, not in .NET, so arrow keys never wait for the server.
+            const setActive = (index) => {
+                const items = getOptions();
+                state.activeIndex = index >= 0 && index < items.length ? index : -1;
+                items.forEach((item, k) => {
+                    const isActive = k === state.activeIndex;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                if (state.activeIndex >= 0) {
+                    inputEl.setAttribute('aria-activedescendant', items[state.activeIndex].id);
+                    items[state.activeIndex].scrollIntoView({ block: 'nearest' });
+                } else {
+                    inputEl.removeAttribute('aria-activedescendant');
+                }
+            };
+
+            // Cancels a pending pause and forgets the search in flight, so its reply is ignored here.
+            // Returns whether a search was in flight.
+            const cancelSearch = () => {
+                clearTimeout(state.searchTimer);
+                state.searchTimer = 0;
+                const wasInFlight = state.searchId !== 0;
+                state.searchId = 0;
+                return wasInFlight;
+            };
+
+            // Drops the pending pause and the search in flight, and closes the search in .NET when one was in flight or
+            // `closeInDotNet` is set. Closing in .NET also cancels the search there, so the list never opens for stale text.
+            const dropSearch = (closeInDotNet) => {
+                if (cancelSearch() || closeInDotNet)
+                    invoke('bbTagInputCloseSuggestions');
+                setActive(-1);
+            };
+
+            const closeList = () => {
+                state.searchRange = null;
+                dropSearch(isListOpen());
+            };
+
+            const scheduleSearch = (delay) => {
+                if (!hasDataProvider())
+                    return;
+                if (!getTypedValue().trim()) {
+                    closeList();
+                    return;
+                }
+                // The text changed while a search ran: cancel it before the next pause.
+                dropSearch(false);
+                state.searchTimer = setTimeout(async () => {
+                    state.searchTimer = 0;
+                    const id = state.nextSearchId++;
+                    state.searchId = id;
+                    const value = inputEl.value;
+                    const range = getValueRange(value, getCaret());
+                    state.searchRange = { ...range, value };
+                    await invoke('bbTagInputSearch', value.slice(range.start, range.end));
+                    if (state.searchId === id)
+                        state.searchId = 0;
+                }, delay ?? (Number(inputEl.dataset.bbDebounce) || 0));
+            };
+
+            // The list belongs to the value it was searched for: moving the caret out of that value closes it. A change
+            // to the text is left to the input handler, which searches again.
+            const closeListIfCaretLeft = () => {
+                const range = state.searchRange;
+                if (!range || document.activeElement !== inputEl || inputEl.value !== range.value || (!isListOpen() && !state.searchId))
+                    return;
+                const caret = getCaret();
+                if (caret < range.start || (inputEl.selectionEnd ?? caret) > range.end)
+                    closeList();
+            };
+
+            const clearTransientState = () => {
+                if (!state.hasTransientState)
+                    return;
+                state.hasTransientState = false;
+                invoke('bbTagInputClearTransientState', false);
+            };
+
+            // Sets the text box value and moves the caret to the given position when the box has focus.
+            const setValue = (value, caret) => {
+                inputEl.value = value;
+                state.lastValue = value;
+                if (document.activeElement === inputEl) {
+                    const position = Math.max(0, Math.min(caret, value.length));
+                    inputEl.setSelectionRange(position, position);
+                }
+            };
+
+            // Returns the box's text without the range, and where the caret goes.
+            const without = (start, end) => {
+                const value = inputEl.value;
+                const caret = getCaret();
+                return [value.slice(0, start) + value.slice(end), caret >= end ? caret - (end - start) : Math.min(caret, start)];
+            };
+
+            // The text .NET returns (refused typed values, and values past the limit) comes back in front of the box's
+            // text, followed by the join text, so the next typing always starts a new value. The caret stays in the later
+            // text, or goes after the join when the box was empty. Its separators never commit it again, because only a
+            // separator the user types commits. A searched value moves with the text, so its list still belongs to it.
+            const putBack = (keep) => {
+                if (!keep)
+                    return;
+                const current = inputEl.value;
+                const prefix = keep + getJoin();
+                setValue(prefix + current, getCaret() + prefix.length);
+                const range = state.searchRange;
+                if (range && range.value === current)
+                    state.searchRange = { start: range.start + prefix.length, end: range.end + prefix.length, value: inputEl.value };
+            };
+
+            // Leaves `remainder` in the box at once and sends the call to .NET. The field is marked as holding a refusal
+            // or report only when the last pending reply arrives, so typing while a commit is in flight never clears a
+            // message before it is shown.
+            const send = async (method, args, remainder, caret, isPaste) => {
+                // A search still running would open the list for text that has left the box.
+                state.searchRange = null;
+                dropSearch(false);
+                setValue(remainder, caret);
+                state.hasTransientState = false;
+                state.pendingCommits++;
+                if (isPaste)
+                    state.batchHasPaste = true;
+                const keep = await invoke(method, ...args);
+                state.pendingCommits--;
+                putBack(keep);
+                if (state.pendingCommits !== 0)
+                    return;
+                const hadPaste = state.batchHasPaste;
+                state.batchHasPaste = false;
+                // A typed commit or chosen suggestion that refused nothing and left the box empty takes the earlier refusal
+                // with it, because the text it described is gone. A paste's report stays, also when a typed commit returns
+                // after it: its refused values are not in the box.
+                if (!hadPaste && !keep && inputEl.value === '') {
+                    state.hasTransientState = false;
+                    invoke('bbTagInputClearTransientState', false);
+                    return;
+                }
+                state.hasTransientState = true;
+            };
+
+            // Commits the box's text from `start` to `end`.
+            const commit = (start, end) => {
+                const text = inputEl.value.slice(start, end);
+                if (!text.trim())
+                    return;
+                const [remainder, caret] = without(start, end);
+                send('bbTagInputCommit', [text, false], remainder, caret, false);
+            };
+
+            // Commits pasted or dropped text only; the box keeps its text, without the selection the text replaced.
+            const commitPasted = (text, start, end) => {
+                if (end > start)
+                    clearTransientState();
+                const [remainder, caret] = without(start, end);
+                send('bbTagInputCommit', [text, true], remainder, caret, true);
+            };
+
+            // Returns `end` moved past a separator that directly follows it (spaces aside) and the spaces after that
+            // separator, so taking a value out of the box never leaves an empty value in front of the next one.
+            const skipNextSeparator = (value, end) => {
+                const next = findSeparators(value.slice(end), getSeparators())[0];
+                if (!next || value.slice(end, end + next.start).trim())
+                    return end;
+                end += next.end;
+                while (end < value.length && /\s/.test(value[end]))
+                    end++;
+                return end;
+            };
+
+            // Whether pasted or dropped text holds a separator, line break or tab outside quotes.
+            const holdsSeparator = (text) => findSeparators(text, getSeparators().concat(['\r', '\n', '\t'])).length > 0;
+
+            const commitAll = () => commit(0, inputEl.value.length);
+
+            // Replaces only the value the list was searched for, which the caret is still in; the text before and after
+            // it stays. When the caret has left that value, or the text changed since the search, the list closes instead.
+            const selectSuggestion = (value) => {
+                const searched = state.searchRange;
+                const { start, end } = getValueRange(inputEl.value, getCaret());
+                if (!searched || start !== searched.start || inputEl.value !== searched.value) {
+                    closeList();
+                    return;
+                }
+                const [remainder, caret] = without(start, skipNextSeparator(inputEl.value, end));
+                send('bbTagInputSelectSuggestion', [value], remainder, caret, false);
+            };
+
+            const onTextChanged = () => {
+                clearTransientState();
+                const value = inputEl.value;
+                const previous = state.lastValue;
+                state.lastValue = value;
+                // What this input inserted ends at the caret, when the text around it is unchanged; otherwise it lies
+                // between the starts and the ends the old and new text share. The caret tells `blazor,|, wasm` from
+                // `blazor,, |wasm`, which the shared text alone cannot.
+                let from;
+                let to;
+                const caretEnd = inputEl.selectionEnd;
+                const inserted = value.length - previous.length;
+                const caretStart = caretEnd === null || caretEnd === undefined ? -1 : caretEnd - inserted;
+                if (inserted > 0 && caretStart >= 0 && value.slice(0, caretStart) + value.slice(caretEnd) === previous) {
+                    from = caretStart;
+                    to = caretEnd;
+                } else {
+                    const shortest = Math.min(previous.length, value.length);
+                    from = 0;
+                    while (from < shortest && previous[from] === value[from])
+                        from++;
+                    let tail = 0;
+                    while (tail < shortest - from && previous[previous.length - 1 - tail] === value[value.length - 1 - tail])
+                        tail++;
+                    to = value.length - tail;
+                }
+                // Only a separator this input typed commits, so separators already in the box, such as those of text
+                // put back, never do, and an edit inside that text commits nothing.
+                const typed = from < to ? findSeparators(value, getSeparators()).filter(s => s.end > from && s.end <= to) : [];
+                if (typed.length === 0) {
+                    scheduleSearch();
+                    return;
+                }
+                // Commits the value the first typed separator closes, through the last typed separator. A separator that
+                // directly follows (spaces aside) would leave an empty value at the front of the box, so it goes too.
+                const { start } = getValueRange(value, typed[0].start);
+                commit(start, skipNextSeparator(value, typed[typed.length - 1].end));
+            };
+
+            inputEl.addEventListener('keydown', async (e) => {
+                // Enter that confirms an IME composition is not a commit (keyCode 229 covers Safari). Other keys that
+                // report keyCode 229, such as Backspace on some Android keyboards, are handled.
+                if (e.isComposing || (e.keyCode === 229 && e.key === 'Enter'))
+                    return;
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    const items = getOptions();
+                    if (items.length === 0) {
+                        if (e.key === 'ArrowDown' && hasDataProvider() && getTypedValue().trim()) {
+                            e.preventDefault();
+                            scheduleSearch(0);
+                        }
+                        return;
+                    }
+                    e.preventDefault();
+                    const step = e.key === 'ArrowDown' ? 1 : -1;
+                    const next = state.activeIndex < 0 ? (step > 0 ? 0 : items.length - 1) : (state.activeIndex + step + items.length) % items.length;
+                    setActive(next);
+                }
+                else if (e.key === 'Enter') {
+                    const active = getOptions()[state.activeIndex];
+                    if (active) {
+                        e.preventDefault();
+                        selectSuggestion(active.dataset.bbValue);
+                        return;
+                    }
+                    if (!inputEl.value.trim())
+                        return; // an empty box lets Enter submit the form
+                    e.preventDefault();
+                    commitAll();
+                }
+                else if (e.key === 'Backspace') {
+                    if (!e.repeat)
+                        state.backspaceStartedWithText = inputEl.value !== '';
+                    // Only a fresh press in a box that was already empty touches a tag; holding Backspace never does.
+                    if (e.repeat || state.backspaceStartedWithText || inputEl.value !== '')
+                        return;
+                    const isSelected = await invoke('bbTagInputSelectOrRemoveLastTag');
+                    state.hasTransientState = state.hasTransientState || isSelected === true;
+                }
+                else if (e.key === 'Escape') {
+                    if (isListOpen() || state.searchTimer || state.searchId) {
+                        // Escape closes the list only, not a surrounding modal or offcanvas.
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closeList();
+                    }
+                    // Escape clears the Backspace highlight only; a refusal stays until the text changes.
+                    invoke('bbTagInputClearTransientState', true);
+                }
+            }, options);
+
+            // Separators are found in the text after each input, so on-screen keyboards that report keyCode 229 work too.
+            inputEl.addEventListener('input', (e) => {
+                if (!e.isComposing)
+                    onTextChanged();
+            }, options);
+
+            inputEl.addEventListener('compositionend', onTextChanged, options);
+
+            inputEl.addEventListener('paste', (e) => {
+                const pasted = e.clipboardData?.getData('text') ?? '';
+                // Pasted text with no separator, line break or tab outside quotes is ordinary text, whatever the box holds.
+                if (!holdsSeparator(pasted))
+                    return;
+                e.preventDefault();
+                const start = getCaret();
+                commitPasted(pasted, start, inputEl.selectionEnd ?? start);
+            }, options);
+
+            // Dropped text follows the paste rule, so a dropped list is never merged into one value. The box keeps its text.
+            inputEl.addEventListener('drop', (e) => {
+                const dropped = e.dataTransfer?.getData('text/plain') ?? '';
+                if (!holdsSeparator(dropped))
+                    return;
+                e.preventDefault();
+                const caret = getCaret();
+                commitPasted(dropped, caret, caret);
+            }, options);
+
+            document.addEventListener('selectionchange', closeListIfCaretLeft, options);
+            inputEl.addEventListener('keyup', closeListIfCaretLeft, options);
+            inputEl.addEventListener('click', closeListIfCaretLeft, options);
+
+            // Leaving the field (not moving between its own buttons) adds pending text. Switching windows does not.
+            wrapperEl.addEventListener('focusout', (e) => {
+                if (e.relatedTarget && wrapperEl.contains(e.relatedTarget))
+                    return;
+                if (!document.hasFocus())
+                    return;
+                clearTransientState();
+                if (inputEl.value.trim())
+                    commitAll();
+                else
+                    closeList();
+            }, options);
+
+            // A click on the field's empty area, a tag or a suggestion keeps focus in the text box.
+            wrapperEl.addEventListener('mousedown', (e) => {
+                if (inputEl.disabled || e.target === inputEl || e.target.closest('button'))
+                    return;
+                e.preventDefault();
+                inputEl.focus();
+            }, options);
+
+            wrapperEl.addEventListener('click', (e) => {
+                const item = e.target.closest('.bb-tag-input-suggestion');
+                if (item && wrapperEl.contains(item))
+                    selectSuggestion(item.dataset.bbValue);
+            }, options);
+        },
+        dispose: (wrapperEl) => {
+            const state = wrapperEl?._bbTagInput;
+            if (!state)
+                return;
+            clearTimeout(state.searchTimer);
+            state.controller.abort();
+            delete wrapperEl._bbTagInput;
+        },
+        focusInput: (inputEl) => {
+            inputEl?.focus();
+        }
+    },
     timeInput: {
         setValue: (elementId, value) => {
             document.getElementById(elementId).value = value;

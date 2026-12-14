@@ -1,0 +1,8 @@
+<div class="mb-3">
+    <label class="form-label" for="max-length-tags">Keywords (up to 20 characters each)</label>
+    <TagInput Id="max-length-tags" @bind-Value="keywords" MaxLength="20" Placeholder="Add a keyword" />
+</div>
+
+@code {
+    private List<string>? keywords = new() { "blazor", "dotnet" };
+}

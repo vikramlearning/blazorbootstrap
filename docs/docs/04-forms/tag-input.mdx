@@ -1,0 +1,466 @@
+---
+title: Blazor Tag Input Component
+description: The Blazor Bootstrap TagInput component lets users enter several values as removable tags, with paste, limits, validation, suggestions, EditForm support and keyboard support.
+
+sidebar_label: Tag Input
+sidebar_position: 14.5
+---
+
+import CarbonAd from '/carbon-ad.mdx'
+
+# Blazor Tag Input
+
+The Blazor Bootstrap `TagInput` component lets users enter several values in one field. Each value becomes a removable tag, and the field binds to a `List<string>`.
+
+<CarbonAd />
+
+- **Enter** or a separator (a comma by default) adds the typed text as a tag. Typed text is also added when the field loses focus.
+- Pasted text is split on separators, line breaks and tabs. A value in double quotes is kept whole, so `"Paris, France"` stays one tag.
+- Spaces inside a tag are kept; spaces at either end are trimmed. Empty values are ignored.
+- Duplicates (compared ignoring case), values over `MaxTags` or `MaxLength`, and values refused by `ValidateTag` are not added. The field shows why, keeps the refused text in the box, and announces the reason.
+- Every change hands `ValueChanged` a new list, so the bound list is never changed in place.
+
+## Parameters
+
+| Name | Type | Default | Required | Description | Added Version |
+|:--|:--|:--|:--|:--|:--|
+| AllowCustomValues | bool | true | | Gets or sets whether values that are not suggestions can be added. When false, a typed value is added only when it matches a suggestion from `DataProvider`, ignoring case, and takes the suggestion's spelling. This limits what can be entered; it is not an authorization check, so validate saved values on the server. | 4.2.0 |
+| AllowDuplicates | bool | false | | Gets or sets whether a value equal to an existing tag, compared ignoring case after trimming, can be added. | 4.2.0 |
+| Color | `TagInputColor` | `TagInputColor.Secondary` | | Gets or sets the color of the tags. | 4.2.0 |
+| CustomValueNotAllowedText | string | `"Choose a value from the suggestions."` | | Gets or sets the message shown when a value is not one of the suggestions and `AllowCustomValues` is false. | 4.2.0 |
+| DataProvider | `TagInputDataProviderDelegate` | null | | Gets or sets the method that returns suggestions for the typed text. Values already added as tags are left out of the list. | 4.2.0 |
+| DebounceInterval | int | 1000 | | Gets or sets the typing pause, in milliseconds, before `DataProvider` is asked for suggestions. A newer keystroke cancels the pending request. | 4.2.0 |
+| Disabled | bool | false | | Gets or sets whether the tag input is disabled. When true, the field is greyed, tags have no remove buttons, and the field is not in the tab order. | 4.2.0 |
+| DuplicateTagTextFormat | string | `"“{0}” is already added."` | | Gets or sets the format of the message shown when a value is already a tag. Placeholder `{0}` is the value. | 4.2.0 |
+| EmptyText | string | `"No suggestions found."` | | Gets or sets the text shown when `DataProvider` returns no suggestion. | 4.2.0 |
+| LoadingText | string | `"Loading..."` | | Gets or sets the text shown while `DataProvider` loads suggestions. | 4.2.0 |
+| MaxLength | int? | null | | Gets or sets the maximum length of each tag in characters, after trimming. Must be greater than or equal to 1; null means no limit. | 4.2.0 |
+| MaxLengthTextFormat | string | `"A tag can be up to {0} characters."` | | Gets or sets the format of the message shown when a value is too long. Placeholder `{0}` is the maximum length. | 4.2.0 |
+| MaxTags | int? | null | | Gets or sets the maximum number of tags users can add. Must be greater than or equal to 1; null means no limit. A starting list over the limit is shown as given. | 4.2.0 |
+| MaxTagsTextFormat | string | `"You can add up to {0} tags."` | | Gets or sets the format of the message shown when the tag limit is reached. Placeholder `{0}` is the maximum number of tags. | 4.2.0 |
+| MaxValuesPerAdd | int | 1000 | | Gets or sets the most values one commit adds: a paste, a drop, Enter or leaving the field. The values past it stay in the text box as separate values, and the next Enter adds them. A value below 1 uses the default. On Blazor Server, raise it only as far as the app needs. | 4.2.0 |
+| Placeholder | string? | null | | Gets or sets the placeholder shown in the empty text box. | 4.2.0 |
+| ReadOnly | bool | false | | Gets or sets whether the tag input is read-only. When true, tags are shown without remove buttons or a text box, and the list stays focusable and copyable. | 4.2.0 |
+| RemoveTagAriaLabelFormat | string | `"Remove tag: {0}"` | | Gets or sets the format of the accessible name of each tag's remove button. Placeholder `{0}` is the tag. | 4.2.0 |
+| Separators | string[] | `{ "," }` | | Gets or sets the texts that add a tag when typed. Pasted text is also split on line breaks and tabs. A separator inside double quotes does not split, and separators that contain a double quote are ignored. | 4.2.0 |
+| Size | `TagInputSize` | `TagInputSize.Default` | | Gets or sets the size of the field. | 4.2.0 |
+| SuggestionListAriaLabel | string | `"Suggestions"` | | Gets or sets the accessible name of the suggestion list. | 4.2.0 |
+| TagAddedTextFormat | string | `"{0} added"` | | Gets or sets the format of the screen-reader announcement when tags are added. Placeholder `{0}` is the added tags. | 4.2.0 |
+| TagCountTextFormat | string | `"{0} of {1} tags"` | | Gets or sets the format of the count shown once the tag limit is reached. Placeholder `{0}` is the number of tags and `{1}` is the maximum. | 4.2.0 |
+| TagRemovedTextFormat | string | `"{0} removed"` | | Gets or sets the format of the screen-reader announcement when a tag is removed. Placeholder `{0}` is the tag. | 4.2.0 |
+| TagSelectedTextFormat | string | `"{0} selected, press Backspace again to remove it"` | | Gets or sets the format of the screen-reader announcement when Backspace highlights the last tag. Placeholder `{0}` is the tag. | 4.2.0 |
+| ValidateTag | `Func<string, string?>` | null | | Gets or sets a callback that checks each value before it is added. Return a message to refuse the value, or null to accept it. | 4.2.0 |
+| Value | `List<string>?` | null | | Gets or sets the tags. A null list shows as empty, and a starting list is shown as given. Each change hands `ValueChanged` a new list. | 4.2.0 |
+| ValueExpression | `Expression<Func<List<string>?>>` | null | | Gets or sets the expression that identifies the bound value for validation and EditContext notifications. | 4.2.0 |
+| ValuesNotAddedTextFormat | string | `"Not added: {0}"` | | Gets or sets the format of the message listing the values of a paste or a multi-value entry that were not added. Placeholder `{0}` is each value that was not added, with its reason. | 4.2.0 |
+
+## Events
+
+| Name | Description | Added Version |
+|:--|:--|:--|
+| OnTagAdded | Fires once for each tag added, including each value of a paste. It does not fire for a refused value, or once the component is disposed. | 4.2.0 |
+| OnTagRemoved | Fires once for each tag removed with its remove button or Backspace. It does not fire once the component is disposed. | 4.2.0 |
+| ValueChanged | Fires with a new list whenever tags are added or removed. The bound list is never changed in place. | 4.2.0 |
+
+## Accessibility
+
+- Give the field a visible label with `<label for="...">` and the component's `Id`, as in the examples.
+- Each tag has a remove button named with `RemoveTagAriaLabelFormat`, for example "Remove tag: blazor". After a removal, focus returns to the text box.
+- **Backspace** in an empty text box highlights the last tag, and a second **Backspace** removes it. **Escape** clears the highlight.
+- Added, highlighted and removed tags, refusal messages and the tag count are announced to screen readers.
+- With `DataProvider` set, the text box is a combobox: **Down** and **Up** move through the suggestions, **Enter** or a click adds one, and **Escape** closes the list.
+- Typing with an input method editor (IME) is supported: Enter that confirms a composition does not add a tag.
+
+## Examples
+
+### Basic usage
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="basic-usage-tags">Skills</label>
+    <TagInput Id="basic-usage-tags" @bind-Value="skills" Placeholder="Type a skill and press Enter" />
+</div>
+<div>Tags: @string.Join(", ", skills ?? new List<string>())</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? skills = new() { "blazor", "dotnet" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#basic-usage)
+
+### Separators
+
+Set `Separators` to the texts that add a tag when typed. Spaces are kept inside a tag, so "New York" stays one tag.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="separators-tags">Cities</label>
+    <TagInput Id="separators-tags" @bind-Value="cities" Separators="separators" Placeholder="Type a city, then a comma or semicolon" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? cities = new() { "New York" };
+    private readonly string[] separators = { ",", ";" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#separators)
+
+### Paste
+
+Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. Dropped text follows the same rule: text with a separator, line break or tab is added as values, and other text is inserted into the box. One commit (a paste, a drop, Enter or leaving the field) adds at most `MaxValuesPerAdd` values (1000 by default). The values past it stay in the text box as separate values, and the next Enter adds them.
+
+:::note
+On Blazor Server, one message from the browser can add as many tags as `MaxValuesPerAdd` allows, and the `ValidateTag` and `OnTagAdded` calls, the message listing the values not added and the screen reader announcement grow with it. Above the number of values one message can hold, the hub's maximum message size (32 KB by default) is the only limit left, so raise it only as far as your app needs.
+:::
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="paste-tags">Locations</label>
+    <TagInput Id="paste-tags" @bind-Value="locations" Placeholder="Paste a list here" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? locations = new();
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#paste)
+
+### Max tags
+
+Set `MaxTags` to limit the number of tags. Once the limit is reached, the field shows a count such as "5 of 5 tags" and refuses new values. A starting list over the limit is shown as given. Set `MaxTags` wherever the list is saved: without it, nothing limits how many tags a user can add over time.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="max-tags-tags">Topics (up to 5)</label>
+    <TagInput Id="max-tags-tags" @bind-Value="topics" MaxTags="5" Placeholder="Add a topic" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? topics = new() { "blazor", "dotnet", "wasm", "maui" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#max-tags)
+
+### Duplicates
+
+A value equal to an existing tag, ignoring case, is refused and the existing tag is highlighted. Set `AllowDuplicates="true"` to accept repeats.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="duplicates-allowed-tags">Duplicates allowed</label>
+    <TagInput Id="duplicates-allowed-tags" @bind-Value="repeatedTags" AllowDuplicates="true" Placeholder="Try typing Blazor" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? repeatedTags = new() { "blazor", "dotnet" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#duplicates)
+
+### Max length
+
+Set `MaxLength` to limit each tag's length, counted after trimming.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="max-length-tags">Keywords (up to 20 characters each)</label>
+    <TagInput Id="max-length-tags" @bind-Value="keywords" MaxLength="20" Placeholder="Add a keyword" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? keywords = new() { "blazor", "dotnet" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#max-length)
+
+### Validate tag
+
+Set `ValidateTag` to check each value before it is added. Return a message to refuse the value, or `null` to accept it.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="validate-tag-tags">Slugs</label>
+    <TagInput Id="validate-tag-tags" @bind-Value="slugs" ValidateTag="ValidateSlug" Placeholder="Letters, numbers and hyphens" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? slugs = new() { "blazor", "dotnet" };
+
+    private static string? ValidateSlug(string value) =>
+        System.Text.RegularExpressions.Regex.IsMatch(value, "^[A-Za-z0-9][A-Za-z0-9-]*$")
+            ? null
+            : "Use letters, numbers and hyphens only.";
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#validate-tag)
+
+### Refusal messages
+
+Set the message parameters to change the wording. Keep the `{0}` and `{1}` placeholders.
+
+```cshtml {5-8} showLineNumbers
+<TagInput Id="refusal-messages-tags"
+          @bind-Value="labels"
+          MaxTags="4"
+          MaxLength="12"
+          DuplicateTagTextFormat="{0} is on the list already."
+          MaxTagsTextFormat="Four labels is the limit ({0})."
+          MaxLengthTextFormat="Keep each label to {0} characters."
+          TagCountTextFormat="{0}/{1} labels"
+          Placeholder="Add a label" />
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? labels = new() { "bug", "docs" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#refusal-messages)
+
+### Backspace removal
+
+In an empty text box, the first **Backspace** highlights the last tag and the second removes it. **Escape** or typing clears the highlight.
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#backspace-removal)
+
+### Suggestions
+
+Set `DataProvider` to a method that returns suggestions for the typed text. The component waits for a typing pause of `DebounceInterval` milliseconds (1000 by default) before asking, and a newer keystroke cancels the pending request through `request.CancellationToken`. Values already added are left out of the list. With `AllowCustomValues="false"`, a committed value that is not in the list is checked by asking `DataProvider` again. The number of these checks per commit is limited, and values past the limit are refused as not a suggestion, even when they would match. An exception your provider throws, including its own timeout, is reported like any other unhandled exception; the component only ignores the cancellations it requested.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="suggestions-tags">Technologies</label>
+    <TagInput Id="suggestions-tags" @bind-Value="selected" DataProvider="GetSuggestionsAsync" DebounceInterval="300" Placeholder="Type bla, asp or ma" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? selected = new() { "Blazor" };
+
+    private static readonly string[] technologies =
+    {
+        "ASP.NET Core", "Aspire", "Azure Functions", "Blazor", "Blazor Server", "Blazor WebAssembly", "Bootstrap",
+        "C#", "Entity Framework Core", "F#", "gRPC", "MAUI", "Minimal APIs", "ML.NET", "Orleans", "Razor", "SignalR"
+    };
+
+    private async Task<TagInputDataProviderResult> GetSuggestionsAsync(TagInputDataProviderRequest request)
+    {
+        await Task.Delay(250, request.CancellationToken); // stands in for a call to your service
+
+        return new TagInputDataProviderResult
+        {
+            Data = technologies.Where(t => t.Contains(request.Text, StringComparison.OrdinalIgnoreCase)).Take(8)
+        };
+    }
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#suggestions)
+
+### Custom values off
+
+Set `AllowCustomValues="false"` to accept only values that match a suggestion, ignoring case. The tag takes the suggestion's spelling; other text stays in the box with a message. This limits what users can enter, but it is not an authorization check: a client can still send any value, so validate saved values on the server.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="custom-values-off-tags">Technologies (from the list only)</label>
+    <TagInput Id="custom-values-off-tags" @bind-Value="selected" DataProvider="GetSuggestionsAsync" AllowCustomValues="false" Placeholder="Type blazor or blazr" />
+</div>
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#custom-values-off)
+
+### Colors
+
+Set `Color` to one of the `TagInputColor` values: `Primary`, `Secondary` (default), `Success`, `Danger`, `Warning`, `Info`, `Light` or `Dark`.
+
+```cshtml {} showLineNumbers
+<TagInput @bind-Value="tags" Color="TagInputColor.Primary" />
+<TagInput @bind-Value="tags" Color="TagInputColor.Success" />
+<TagInput @bind-Value="tags" Color="TagInputColor.Danger" />
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#colors)
+
+### Sizes
+
+Set `Size` to `TagInputSize.Small` or `TagInputSize.Large`.
+
+```cshtml {} showLineNumbers
+<TagInput @bind-Value="smallTags" Size="TagInputSize.Small" />
+<TagInput @bind-Value="defaultTags" />
+<TagInput @bind-Value="largeTags" Size="TagInputSize.Large" />
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#sizes)
+
+### Disabled
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <label class="form-label" for="disabled-tags">Tags</label>
+    <TagInput Id="disabled-tags" @bind-Value="tags" Disabled="disabled" Placeholder="Add a tag" />
+</div>
+<Button Color="ButtonColor.Primary" Size="ButtonSize.Small" @onclick="() => disabled = !disabled">@(disabled ? "Enable" : "Disable")</Button>
+```
+
+```cs {} showLineNumbers
+@code {
+    private bool disabled = true;
+    private List<string>? tags = new() { "blazor", "dotnet", "wasm" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#disabled)
+
+### Read-only
+
+A read-only field shows its tags without remove buttons or a text box. Name it with `aria-labelledby`, because there is no text box for a `<label>`.
+
+```cshtml {3} showLineNumbers
+<div class="mb-3">
+    <div class="form-label" id="read-only-tags-label">Tags</div>
+    <TagInput Id="read-only-tags" Value="tags" ReadOnly="true" aria-labelledby="read-only-tags-label" />
+</div>
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string> tags = new() { "blazor", "dotnet", "wasm" };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#read-only)
+
+### EditForm validation
+
+Inside an `EditForm`, the field is validated like other inputs and shows the `is-invalid` style. Use data annotations such as `[Required]` and `[MinLength]` on the list.
+
+```cshtml {5} showLineNumbers
+<EditForm Model="article" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label class="form-label" for="editform-tags">Tags</label>
+        <TagInput Id="editform-tags" @bind-Value="article.Tags" MaxTags="5" Placeholder="Add at least one tag" />
+        <ValidationMessage For="() => article.Tags" />
+    </div>
+    <Button Type="ButtonType.Submit" Color="ButtonColor.Primary">Submit</Button>
+</EditForm>
+```
+
+```cs {} showLineNumbers
+@code {
+    private Article article = new();
+
+    private void HandleValidSubmit() { /* save the article */ }
+
+    public class Article
+    {
+        [Required(ErrorMessage = "Add at least one tag.")]
+        [MinLength(1, ErrorMessage = "Add at least one tag.")]
+        public List<string>? Tags { get; set; } = new();
+    }
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#editform-validation)
+
+### Events
+
+`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag. Neither fires once the component is disposed, for example when the page is left while a handler is still running.
+
+```cshtml {} showLineNumbers
+<TagInput Value="tags"
+          ValueChanged="OnTagsChanged"
+          ValueExpression="() => tags"
+          OnTagAdded="OnTagAdded"
+          OnTagRemoved="OnTagRemoved" />
+```
+
+```cs {} showLineNumbers
+@code {
+    private List<string>? tags;
+
+    private void OnTagsChanged(List<string>? value)
+    {
+        tags = value; // this is mandatory
+    }
+
+    private void OnTagAdded(string tag) => Console.WriteLine($"Added: {tag}");
+
+    private void OnTagRemoved(string tag) => Console.WriteLine($"Removed: {tag}");
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#events)
+
+### Translations
+
+Every built-in text of `TagInput` has an English default: the remove-button names, the screen-reader announcements, the refusal messages, the tag count, and the suggestion-list texts. Set them on the component, as in the Dutch example below, or once for the whole app with an app-wide text set; a value set on the component wins. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml showLineNumbers
+<TagInput Id="translations-tags"
+          @bind-Value="labels"
+          MaxTags="3"
+          Placeholder="Voeg een label toe"
+          RemoveTagAriaLabelFormat="Label verwijderen: {0}"
+          TagAddedTextFormat="{0} toegevoegd"
+          TagRemovedTextFormat="{0} verwijderd"
+          TagSelectedTextFormat="{0} geselecteerd, druk nogmaals op Backspace om het te verwijderen"
+          DuplicateTagTextFormat="“{0}” is al toegevoegd."
+          MaxTagsTextFormat="U kunt maximaal {0} labels toevoegen."
+          MaxLengthTextFormat="Een label mag maximaal {0} tekens lang zijn."
+          CustomValueNotAllowedText="Kies een waarde uit de suggesties."
+          ValuesNotAddedTextFormat="Niet toegevoegd: {0}"
+          TagCountTextFormat="{0} van {1} labels"
+          LoadingText="Laden..."
+          EmptyText="Geen suggesties gevonden."
+          SuggestionListAriaLabel="Suggesties" />
+```
+
+To translate every instance at once, override these members in your app-wide text set:
+
+```cs showLineNumbers
+// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string TagInputCustomValueNotAllowedText => localizer["Choose a value from the suggestions."];
+    public override string TagInputDuplicateTagTextFormat => localizer["“{0}” is already added."];
+    public override string TagInputEmptyText => localizer["No suggestions found."];
+    public override string TagInputLoadingText => localizer["Loading..."];
+    public override string TagInputMaxLengthTextFormat => localizer["A tag can be up to {0} characters."];
+    public override string TagInputMaxTagsTextFormat => localizer["You can add up to {0} tags."];
+    public override string TagInputRemoveTagAriaLabelFormat => localizer["Remove tag: {0}"];
+    public override string TagInputSuggestionListAriaLabel => localizer["Suggestions"];
+    public override string TagInputTagAddedTextFormat => localizer["{0} added"];
+    public override string TagInputTagCountTextFormat => localizer["{0} of {1} tags"];
+    public override string TagInputTagRemovedTextFormat => localizer["{0} removed"];
+    public override string TagInputTagSelectedTextFormat => localizer["{0} selected, press Backspace again to remove it"];
+    public override string TagInputValuesNotAddedTextFormat => localizer["Not added: {0}"];
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/form/tag-input#translations)

@@ -994,6 +994,38 @@ public static class EnumExtensions
             _ => ""
         };
 
+    /// <summary>
+    /// Converts a <see cref="TagInputColor" /> value to the Bootstrap <c>text-bg-*</c> class of its tags.
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [Description("Converts a TagInputColor value to the Bootstrap text-bg-* class of its tags.")]
+    public static string ToTagInputColorClass(this TagInputColor tagInputColor) =>
+        tagInputColor switch
+        {
+            TagInputColor.Primary => "text-bg-primary",
+            TagInputColor.Secondary => "text-bg-secondary",
+            TagInputColor.Success => "text-bg-success",
+            TagInputColor.Danger => "text-bg-danger",
+            TagInputColor.Warning => "text-bg-warning",
+            TagInputColor.Info => "text-bg-info",
+            TagInputColor.Light => "text-bg-light",
+            TagInputColor.Dark => "text-bg-dark",
+            _ => ""
+        };
+
+    /// <summary>
+    /// Converts a <see cref="TagInputSize" /> value to its Bootstrap <c>form-control-*</c> class; <see cref="TagInputSize.Default" /> needs none.
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [Description("Converts a TagInputSize value to its Bootstrap form-control-* class; Default needs none.")]
+    public static string ToTagInputSizeClass(this TagInputSize tagInputSize) =>
+        tagInputSize switch
+        {
+            TagInputSize.Large => "form-control-lg",
+            TagInputSize.Small => "form-control-sm",
+            _ => ""
+        };
+
     public static string ToTargetString(this Target target) =>
         target switch
         {

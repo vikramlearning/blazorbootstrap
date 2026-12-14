@@ -59,13 +59,13 @@
         </div>
         <div class="col-md-6">
             <label class="form-label fw-semibold" for="@($"{IdPrefix}-tags")">Tags <span class="fw-normal text-body-secondary">(optional)</span></label>
-            <InputText id="@($"{IdPrefix}-tags")" class="form-control pa-mono" @bind-Value="form.TagsText" autocomplete="off" spellcheck="false" maxlength="200"
-                       aria-describedby="@($"{IdPrefix}-tags-help")" />
+            <TagInput Id="@($"{IdPrefix}-tags")" @bind-Value="form.Tags" MaxTags="AiState.MaxTags" MaxLength="AiState.MaxTagLength" ValidateTag="ValidateTag"
+                      Placeholder="Add a tag" spellcheck="false" aria-describedby="@($"{IdPrefix}-tags-help")" />
             <div class="form-text" id="@($"{IdPrefix}-tags-help")">
-                Separate tags with commas, like <span class="pa-mono">writing, code-review</span>. Up to @AiState.MaxTags tags of @AiState.MaxTagLength characters: letters, digits,
-                and hyphens, starting with a letter or digit. Capitals become lower case.
+                Press Enter or a comma to add a tag, like <span class="pa-mono">writing</span> or <span class="pa-mono">code-review</span>. Up to @AiState.MaxTags tags of
+                @AiState.MaxTagLength characters: letters, digits, and hyphens, starting with a letter or digit. Capitals become lower case.
             </div>
-            <ValidationMessage For="() => form.TagsText" />
+            <ValidationMessage For="() => form.Tags" />
         </div>
     </div>
 

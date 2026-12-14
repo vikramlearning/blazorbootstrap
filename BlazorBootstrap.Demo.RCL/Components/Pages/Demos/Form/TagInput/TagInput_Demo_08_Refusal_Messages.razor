@@ -1,0 +1,16 @@
+<div class="mb-3">
+    <label class="form-label" for="refusal-messages-tags">Labels</label>
+    <TagInput Id="refusal-messages-tags"
+              @bind-Value="labels"
+              MaxTags="4"
+              MaxLength="12"
+              DuplicateTagTextFormat="{0} is on the list already."
+              MaxTagsTextFormat="Four labels is the limit ({0})."
+              MaxLengthTextFormat="Keep each label to {0} characters."
+              TagCountTextFormat="{0}/{1} labels"
+              Placeholder="Add a label" />
+</div>
+
+@code {
+    private List<string>? labels = new() { "bug", "docs" };
+}
