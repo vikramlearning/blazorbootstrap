@@ -2,11 +2,230 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://docs.blazorbootstrap.com/blog</id>
     <title>Blazor Bootstrap Docs Blog</title>
-    <updated>2025-12-01T00:00:00.000Z</updated>
+    <updated>2026-11-26T00:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://docs.blazorbootstrap.com/blog"/>
     <subtitle>Blazor Bootstrap Docs Blog</subtitle>
     <icon>https://docs.blazorbootstrap.com/favicon.ico</icon>
+    <entry>
+        <title type="html"><![CDATA[Blazor Bootstrap v4.1.0]]></title>
+        <id>https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0</id>
+        <link href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0"/>
+        <updated>2026-11-26T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Release notes for Blazor Bootstrap 4.1.0: Calendar, Timeline, Mind Map, Table and seven more new components, Grid column chooser and CSV export, the Showcase of 11 sample websites, and .NET 11 support.]]></summary>
+        <content type="html"><![CDATA[<p><strong>Blazor Bootstrap v4.1.0</strong> adds eleven new components, a column chooser and CSV export for the Grid, eleven complete sample websites in the new Showcase, and a build for <strong>.NET 11</strong>. It targets <strong>.NET 8</strong>, <strong>.NET 9</strong>, <strong>.NET 10</strong> and <strong>.NET 11</strong>, and makes no breaking change to the public API: every new parameter is optional and off by default.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="-upgrade-notes">🔧 Upgrade notes<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#-upgrade-notes" class="hash-link" aria-label="Direct link to 🔧 Upgrade notes" title="Direct link to 🔧 Upgrade notes" translate="no">​</a></h2>
+<p>There is no breaking API change, but a few components render slightly different markup for accessibility (Grid sortable headers, MindMap tree items, the PdfViewer menu button). If your CSS, scripts or UI tests target those elements, read <a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0" target="_blank" rel="noopener noreferrer" class="">Upgrade to v4.1.0</a> first.</p>
+<div class="language-shell codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#9CDCFE;--prism-background-color:#1E1E1E"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-shell codeBlock_bY9V thin-scrollbar" style="color:#9CDCFE;background-color:#1E1E1E"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#9CDCFE"><span class="token plain">dotnet add package Blazor.Bootstrap --version 4.1.0</span><br></div></code></pre></div></div>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="net-11">.NET 11<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#net-11" class="hash-link" aria-label="Direct link to .NET 11" title="Direct link to .NET 11" translate="no">​</a></h2>
+<p>The package now includes a <code>net11.0</code> build alongside its .NET 8, .NET 9 and .NET 10 builds, so an app on any of these versions installs the same package. The getting-started guides cover .NET 11 and .NET 10.</p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1407" target="_blank" rel="noopener noreferrer" class="">#1407</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/getting-started/blazor-webassembly-net-11" target="_blank" rel="noopener noreferrer" class="">Getting started</a></li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="-new-components">✨ New components<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#-new-components" class="hash-link" aria-label="Direct link to ✨ New components" title="Direct link to ✨ New components" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="calendar">Calendar<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#calendar" class="hash-link" aria-label="Direct link to Calendar" title="Direct link to Calendar" translate="no">​</a></h3>
+<p>An event calendar with Month, Week, Work week, Day and Agenda views, drag to move and resize events, cultures and right-to-left layout.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/calendar" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/calendar.png" alt="Blazor Bootstrap: Calendar component" title="Blazor Bootstrap: Calendar component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1361" target="_blank" rel="noopener noreferrer" class="">#1361</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/calendar" target="_blank" rel="noopener noreferrer" class="">Calendar</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/calendar" target="_blank" rel="noopener noreferrer" class="">Calendar</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="timeline">Timeline<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#timeline" class="hash-link" aria-label="Direct link to Timeline" title="Direct link to Timeline" translate="no">​</a></h3>
+<p>Shows events in order: vertical, horizontal or alternating, with dot, icon or custom markers, declared in markup or bound to data.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/timeline" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/timeline.png" alt="Blazor Bootstrap: Timeline component" title="Blazor Bootstrap: Timeline component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1360" target="_blank" rel="noopener noreferrer" class="">#1360</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/timeline" target="_blank" rel="noopener noreferrer" class="">Timeline</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/timeline" target="_blank" rel="noopener noreferrer" class="">Timeline</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mind-map">Mind Map<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#mind-map" class="hash-link" aria-label="Direct link to Mind Map" title="Direct link to Mind Map" translate="no">​</a></h3>
+<p>Shows hierarchical data as a collapsible node-link tree that grows right, left, to both sides, down or up, with full keyboard navigation.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/mind-map" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/mind-map.png" alt="Blazor Bootstrap: Mind Map component" title="Blazor Bootstrap: Mind Map component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1342" target="_blank" rel="noopener noreferrer" class="">#1342</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/mind-map" target="_blank" rel="noopener noreferrer" class="">Mind Map</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/mind-map" target="_blank" rel="noopener noreferrer" class="">Mind Map</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="table">Table<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#table" class="hash-link" aria-label="Direct link to Table" title="Direct link to Table" translate="no">​</a></h3>
+<p>Renders a read-only Bootstrap 5.3 table from a list, with declared columns, captions, row headers, row and cell colors, footers and responsive scrolling. Use it when you need a styled table without the Grid's paging, sorting and filtering.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/table" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/table.png" alt="Blazor Bootstrap: Table component" title="Blazor Bootstrap: Table component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1415" target="_blank" rel="noopener noreferrer" class="">#1415</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/table" target="_blank" rel="noopener noreferrer" class="">Table</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/table" target="_blank" rel="noopener noreferrer" class="">Table</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="avatar-and-avatargroup">Avatar and AvatarGroup<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#avatar-and-avatargroup" class="hash-link" aria-label="Direct link to Avatar and AvatarGroup" title="Direct link to Avatar and AvatarGroup" translate="no">​</a></h3>
+<p><code>Avatar</code> shows a person as an image, initials or icon with an optional status. <code>AvatarGroup</code> stacks avatars with a "+N" overflow.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/avatar" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/avatar.png" alt="Blazor Bootstrap: Avatar component" title="Blazor Bootstrap: Avatar component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1344" target="_blank" rel="noopener noreferrer" class="">#1344</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/avatar" target="_blank" rel="noopener noreferrer" class="">Avatar</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/avatar" target="_blank" rel="noopener noreferrer" class="">Avatar</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rating-input">Rating Input<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#rating-input" class="hash-link" aria-label="Direct link to Rating Input" title="Direct link to Rating Input" translate="no">​</a></h3>
+<p>Lets users select or display a score with icons, with half values, keyboard support and <code>EditForm</code> validation.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/form/rating-input" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/rating-input.png" alt="Blazor Bootstrap: Rating Input component" title="Blazor Bootstrap: Rating Input component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1340" target="_blank" rel="noopener noreferrer" class="">#1340</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/forms/rating-input" target="_blank" rel="noopener noreferrer" class="">Rating Input</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/form/rating-input" target="_blank" rel="noopener noreferrer" class="">Rating Input</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="navbar">Navbar<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#navbar" class="hash-link" aria-label="Direct link to Navbar" title="Direct link to Navbar" translate="no">​</a></h3>
+<p>A responsive header with brand, links, dropdowns and forms that collapses behind a toggler or into an offcanvas.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/navbar" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/navbar.png" alt="Blazor Bootstrap: Navbar component" title="Blazor Bootstrap: Navbar component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1350" target="_blank" rel="noopener noreferrer" class="">#1350</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/navbar" target="_blank" rel="noopener noreferrer" class="">Navbar</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/navbar" target="_blank" rel="noopener noreferrer" class="">Navbar</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="list-group">List Group<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#list-group" class="hash-link" aria-label="Direct link to List Group" title="Direct link to List Group" translate="no">​</a></h3>
+<p>Shows items, links or buttons with single, multiple, checkbox or radio selection, or as tabs that switch content panes.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/list-group" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/list-group.png" alt="Blazor Bootstrap: List Group component" title="Blazor Bootstrap: List Group component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1352" target="_blank" rel="noopener noreferrer" class="">#1352</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/list-group" target="_blank" rel="noopener noreferrer" class="">List Group</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/list-group" target="_blank" rel="noopener noreferrer" class="">List Group</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="popover">Popover<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#popover" class="hash-link" aria-label="Direct link to Popover" title="Direct link to Popover" translate="no">​</a></h3>
+<p>Shows a title and rich content next to a trigger, with placements, triggers, colors, and content that updates while the popover is open.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/popover" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/popover.png" alt="Blazor Bootstrap: Popover component" title="Blazor Bootstrap: Popover component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1353" target="_blank" rel="noopener noreferrer" class="">#1353</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/popover" target="_blank" rel="noopener noreferrer" class="">Popover</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/popover" target="_blank" rel="noopener noreferrer" class="">Popover</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="input-group">Input Group<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#input-group" class="hash-link" aria-label="Direct link to Input Group" title="Direct link to Input Group" translate="no">​</a></h3>
+<p>Adds text, icon, checkbox, radio, button and dropdown add-ons on either side of form inputs, as in Bootstrap 5.3.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/form/input-group" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/input-group.png" alt="Blazor Bootstrap: Input Group component" title="Blazor Bootstrap: Input Group component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1348" target="_blank" rel="noopener noreferrer" class="">#1348</a>, <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1349" target="_blank" rel="noopener noreferrer" class="">#1349</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/input-group" target="_blank" rel="noopener noreferrer" class="">Input Group</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/form/input-group" target="_blank" rel="noopener noreferrer" class="">Input Group</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="button-group">Button Group<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#button-group" class="hash-link" aria-label="Direct link to Button Group" title="Direct link to Button Group" translate="no">​</a></h3>
+<p>Joins buttons into groups and toolbars, and turns toggle buttons into radio and checkbox inputs.</p>
+<p><a href="https://demos.blazorbootstrap.com/demos/button-group" target="_blank" rel="noopener noreferrer" class=""><img decoding="async" loading="lazy" src="https://raw.githubusercontent.com/vikramlearning/blazorbootstrap/main/BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/button-group.png" alt="Blazor Bootstrap: Button Group component" title="Blazor Bootstrap: Button Group component" class="img_ev3q"></a></p>
+<ul>
+<li class="">PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1349" target="_blank" rel="noopener noreferrer" class="">#1349</a></li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/components/button-group" target="_blank" rel="noopener noreferrer" class="">Button Group</a> | Demo: <a href="https://demos.blazorbootstrap.com/demos/button-group" target="_blank" rel="noopener noreferrer" class="">Button Group</a></li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="-enhancements">🚀 Enhancements<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#-enhancements" class="hash-link" aria-label="Direct link to 🚀 Enhancements" title="Direct link to 🚀 Enhancements" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="grid">Grid<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#grid" class="hash-link" aria-label="Direct link to Grid" title="Direct link to Grid" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Column chooser</strong>: users show, hide and reorder columns from a searchable menu, with a reset to the default layout. The choice is part of the saved <code>GridSettings</code> (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1403" target="_blank" rel="noopener noreferrer" class="">#1403</a>).</li>
+<li class=""><strong>CSV export</strong>: export the grid's rows to a CSV file (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1403" target="_blank" rel="noopener noreferrer" class="">#1403</a>).</li>
+<li class=""><strong>Accessible sorting</strong>: sortable headers hold a real button that sorts with a click, Enter or Space, and announce the sort direction with <code>aria-sort</code>. Filter inputs and selection checkboxes now have accessible names (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1404" target="_blank" rel="noopener noreferrer" class="">#1404</a>).</li>
+<li class=""><strong>New localizable text</strong> for every new Grid label and message; see the table in <a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#new-localizable-text" target="_blank" rel="noopener noreferrer" class="">Upgrade to v4.1.0</a>.</li>
+<li class="">Demos: <a href="https://demos.blazorbootstrap.com/demos/grid/column-chooser" target="_blank" rel="noopener noreferrer" class="">Column chooser</a> | <a href="https://demos.blazorbootstrap.com/demos/grid/export" target="_blank" rel="noopener noreferrer" class="">Export</a></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="services">Services<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#services" class="hash-link" aria-label="Direct link to Services" title="Direct link to Services" translate="no">​</a></h3>
+<ul>
+<li class="">New demo pages for <strong>Breadcrumb Service</strong> and <strong>Preload Service</strong>, next to the Modal and Toast service pages (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1395" target="_blank" rel="noopener noreferrer" class="">#1395</a>).</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="accessibility">Accessibility<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#accessibility" class="hash-link" aria-label="Direct link to Accessibility" title="Direct link to Accessibility" translate="no">​</a></h3>
+<ul>
+<li class="">Pagination controls have clearer names and semantics (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1330" target="_blank" rel="noopener noreferrer" class="">#1330</a>).</li>
+<li class="">MindMap cards are the keyboard tree items, and the PdfViewer menu toggle is a named button (see the upgrade guide).</li>
+<li class="">The demo site meets WCAG 2.2 AA in more places: named navbar icon links, higher-contrast code snippets, one solid focus outline, and keyboard-operable copy buttons (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1396" target="_blank" rel="noopener noreferrer" class="">#1396</a>, <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1397" target="_blank" rel="noopener noreferrer" class="">#1397</a>).</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="️-showcase-11-sample-websites">🖥️ Showcase: 11 sample websites<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#%EF%B8%8F-showcase-11-sample-websites" class="hash-link" aria-label="Direct link to 🖥️ Showcase: 11 sample websites" title="Direct link to 🖥️ Showcase: 11 sample websites" translate="no">​</a></h2>
+<p>The new <a href="https://demos.blazorbootstrap.com/showcase" target="_blank" rel="noopener noreferrer" class="">Showcase</a> has eleven complete, interactive websites built only with Blazor Bootstrap components, each with demo accounts for its roles, fictitious data, and light and dark themes: Help Desk &amp; Ticketing, HR &amp; Employee Portal, IoT &amp; DevOps Monitoring, SaaS Product, Commerce Back Office, Banking Operations, Online Learning, Healthcare Clinic Portal, Travel &amp; Stay Booking, Project &amp; Client Board, and AI Assistant Workspace.</p>
+<ul>
+<li class="">Issue <a href="https://github.com/vikramlearning/blazorbootstrap/issues/1343" target="_blank" rel="noopener noreferrer" class="">#1343</a> and its follow-up PRs</li>
+<li class="">Docs: <a href="https://docs.blazorbootstrap.com/showcase" target="_blank" rel="noopener noreferrer" class="">Showcase</a></li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="-bug-fixes">🐛 Bug fixes<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#-bug-fixes" class="hash-link" aria-label="Direct link to 🐛 Bug fixes" title="Direct link to 🐛 Bug fixes" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>AutoComplete and Grid filters</strong> no longer lose typed text when you type fast on a slow Blazor Server connection (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/407" target="_blank" rel="noopener noreferrer" class="">#407</a>, <a href="https://github.com/vikramlearning/blazorbootstrap/issues/580" target="_blank" rel="noopener noreferrer" class="">#580</a>, <a href="https://github.com/vikramlearning/blazorbootstrap/issues/1247" target="_blank" rel="noopener noreferrer" class="">#1247</a>).</li>
+<li class=""><strong>RangeInput and Switch</strong> no longer throw when used with <code>Value</code> and <code>ValueChanged</code> instead of <code>@bind-Value</code>, and Switch can show read-only properties (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/932" target="_blank" rel="noopener noreferrer" class="">#932</a>, <a href="https://github.com/vikramlearning/blazorbootstrap/issues/1151" target="_blank" rel="noopener noreferrer" class="">#1151</a>).</li>
+<li class=""><strong>EnumInput</strong> with <code>Value</code> and <code>ValueChanged</code> inside an <code>EditForm</code> no longer crashes the circuit (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1300" target="_blank" rel="noopener noreferrer" class="">#1300</a>).</li>
+<li class=""><strong>Carousel</strong> with indicators and autoplay keeps cycling, and only the active indicator has <code>aria-current</code> (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1074" target="_blank" rel="noopener noreferrer" class="">#1074</a>).</li>
+<li class=""><strong>Tooltip</strong> shows nothing when its title becomes empty, instead of the old text (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1100" target="_blank" rel="noopener noreferrer" class="">#1100</a>).</li>
+<li class=""><strong>Dropdown</strong>: a <code>DropdownToggleButton</code> with extra attributes such as <code>Color</code> keeps opening after the parent re-renders (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1149" target="_blank" rel="noopener noreferrer" class="">#1149</a>).</li>
+<li class=""><strong>SortableList</strong> loading and empty placeholders can no longer be dragged (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1244" target="_blank" rel="noopener noreferrer" class="">#1244</a>).</li>
+<li class=""><strong>Grid</strong> filter menu highlights the selected operator (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1114" target="_blank" rel="noopener noreferrer" class="">#1114</a>).</li>
+<li class=""><strong>Grid</strong> summary row lines up with its columns when detail view is on (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1199" target="_blank" rel="noopener noreferrer" class="">#1199</a>), and the expanded detail row spans exactly the table's columns when selection is also on (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1320" target="_blank" rel="noopener noreferrer" class="">#1320</a>).</li>
+<li class=""><strong>Grid</strong> detail view toggle no longer raises <code>OnRowClick</code> (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1388" target="_blank" rel="noopener noreferrer" class="">#1388</a>).</li>
+<li class=""><strong>Grid</strong> fixed header stays above positioned content in body cells (PR <a href="https://github.com/vikramlearning/blazorbootstrap/pull/1345" target="_blank" rel="noopener noreferrer" class="">#1345</a>).</li>
+<li class=""><strong>Markdown</strong> renders the line right after a table (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1285" target="_blank" rel="noopener noreferrer" class="">#1285</a>).</li>
+<li class=""><strong>Tabs</strong> disposed during first render no longer throw <code>NullReferenceException</code> (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1268" target="_blank" rel="noopener noreferrer" class="">#1268</a>).</li>
+<li class=""><strong>ConfirmDialog</strong> resolves once when Yes, No or Close is double-clicked, with no exception (<a href="https://github.com/vikramlearning/blazorbootstrap/issues/1264" target="_blank" rel="noopener noreferrer" class="">#1264</a>).</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="-docs-and-demos">📚 Docs and demos<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#-docs-and-demos" class="hash-link" aria-label="Direct link to 📚 Docs and demos" title="Direct link to 📚 Docs and demos" translate="no">​</a></h2>
+<ul>
+<li class="">The docs site moved to Docusaurus 3.</li>
+<li class="">Refreshed artwork, screenshots and README.</li>
+<li class="">A new demo home page with a searchable list of all 76 components and setup guides for each project type.</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="links">Links<a href="https://docs.blazorbootstrap.com/blog/blazorbootstrap-4.1.0#links" class="hash-link" aria-label="Direct link to Links" title="Direct link to Links" translate="no">​</a></h2>
+<ul>
+<li class=""><a href="https://docs.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Docs Website - Blazor Bootstrap</a></li>
+<li class=""><a href="https://demos.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Demos Website - Blazor Bootstrap</a></li>
+<li class=""><a href="https://www.nuget.org/packages/Blazor.Bootstrap/4.1.0" target="_blank" rel="noopener noreferrer" class="">NuGet Package - Blazor.Bootstrap 4.1.0</a></li>
+<li class=""><a href="https://github.com/vikramlearning/blazorbootstrap/releases/tag/v4.1.0" target="_blank" rel="noopener noreferrer" class="">GitHub Release</a></li>
+</ul>]]></content>
+        <author>
+            <name>Vikram Reddy</name>
+            <uri>https://github.com/gvreddy04</uri>
+        </author>
+        <category label="v4.1.0" term="v4.1.0"/>
+        <category label="blazor" term="blazor"/>
+        <category label="bootstrap" term="bootstrap"/>
+        <category label="blazorbootstrap" term="blazorbootstrap"/>
+        <category label="calendar" term="calendar"/>
+        <category label="timeline" term="timeline"/>
+        <category label="mindmap" term="mindmap"/>
+        <category label="table" term="table"/>
+        <category label="navbar" term="navbar"/>
+        <category label="listgroup" term="listgroup"/>
+        <category label="popover" term="popover"/>
+        <category label="avatar" term="avatar"/>
+        <category label="ratinginput" term="ratinginput"/>
+        <category label="grid" term="grid"/>
+        <category label="showcase" term="showcase"/>
+        <category label="dotnet11" term="dotnet11"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Upgrade to v4.1.0]]></title>
+        <id>https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0</id>
+        <link href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0"/>
+        <updated>2026-11-26T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Upgrade to Blazor Bootstrap 4.1.0: .NET 11 support, Grid sorting and MindMap markup changes, and the new localizable text parameters.]]></summary>
+        <content type="html"><![CDATA[<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="recommendation">Recommendation<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#recommendation" class="hash-link" aria-label="Direct link to Recommendation" title="Direct link to Recommendation" translate="no">​</a></h2>
+<p>Version <strong>4.1.0</strong> adds features and accessibility fixes without breaking the public API: every new parameter is optional and off by default, and existing grids render as before. A few components now render slightly different markup, so check the list below if your own CSS, scripts, or UI tests target these elements.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="net-11">.NET 11<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#net-11" class="hash-link" aria-label="Direct link to .NET 11" title="Direct link to .NET 11" translate="no">​</a></h2>
+<p>The package now includes a build for .NET 11 (<code>net11.0</code>) and keeps its .NET 8, .NET 9, and .NET 10 builds, so an app on any of these versions installs the same package. The getting-started guides now cover .NET 11 and .NET 10.</p>
+<p>On .NET 11, <code>EditContext.Validate()</code> is obsolete; the demos and code samples now call <code>await editContext.ValidateAsync()</code>. On .NET 10 and earlier, keep using <code>editContext.Validate()</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="coming-from-3x">Coming from 3.x?<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#coming-from-3x" class="hash-link" aria-label="Direct link to Coming from 3.x?" title="Direct link to Coming from 3.x?" translate="no">​</a></h3>
+<p>Chart components such as <code>LineChart</code>, <code>LineChartDataset</code>, <code>LineChartOptions</code>, and <code>ChartAxes</code> are no longer part of Blazor Bootstrap. They moved to the <a href="https://chartjs.blazorexpress.com/" target="_blank" rel="noopener noreferrer" class="">BlazorExpress.ChartJS</a> package in 4.0.0. If your charts stop compiling after upgrading, follow the chart steps in <a class="" href="https://docs.blazorbootstrap.com/blog/2025/12/01/upgrade-to-v4.0.0">Upgrade to v4.0.0</a>.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="markup-changes-you-may-target">Markup changes you may target<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#markup-changes-you-may-target" class="hash-link" aria-label="Direct link to Markup changes you may target" title="Direct link to Markup changes you may target" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="grid">Grid<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#grid" class="hash-link" aria-label="Direct link to Grid" title="Direct link to Grid" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Sortable column headers</strong> stay <code>&lt;th&gt;</code> column headers and now contain a <code>&lt;button class="bb-grid-sort-button"&gt;</code> that sorts with a click, Enter, or Space. The <code>&lt;th&gt;</code> no longer has <code>role="button"</code> or its own click handler, and it carries <code>aria-sort="ascending"</code> or <code>aria-sort="descending"</code> while the column is sorted. A selector such as <code>th[role=button]</code> no longer matches; the clickable area is the header's text and icon rather than the whole cell.</li>
+<li class=""><strong>Filter row inputs</strong> have an <code>aria-label</code> from the new <code>FilterInputLabelText</code> parameter (<code>Filter by {0}</code>).</li>
+<li class=""><strong>Selection checkboxes</strong> no longer have <code>role="button"</code>; they are named by <code>SelectAllRowsText</code>, <code>SelectRowText</code>, or <code>RowSelectionLabel</code>.</li>
+<li class=""><strong>Column keys</strong> in saved settings (<code>GridSettings.ColumnOrder</code> and <code>GridSettings.HiddenColumns</code>) are each column's <code>PropertyName</code>, or its <code>HeaderText</code> when it has none; a later column with the same name is keyed <code>Name#2</code>, <code>Name#3</code>, and so on.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mindmap">MindMap<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#mindmap" class="hash-link" aria-label="Direct link to MindMap" title="Direct link to MindMap" translate="no">​</a></h3>
+<ul>
+<li class="">Each node's <strong>card</strong> is now the tree item: <code>role="treeitem"</code>, <code>tabindex</code>, keyboard handling, <code>aria-level</code>, <code>aria-setsize</code>, <code>aria-posinset</code>, <code>aria-expanded</code>, and <code>aria-selected</code> moved from <code>.bb-mind-map-node</code> to <code>.bb-mind-map-card</code>. The node wrapper and the child lists have <code>role="none"</code>.</li>
+<li class="">The focused tree item's id ends in <code>-c</code> (for example <code>mymap-n-0-c</code>), and the focus ring is drawn on <code>.bb-mind-map-card:focus-visible</code>. Styles written for <code>.bb-mind-map-node:focus</code> no longer apply.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="pdfviewer">PdfViewer<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#pdfviewer" class="hash-link" aria-label="Direct link to PdfViewer" title="Direct link to PdfViewer" translate="no">​</a></h3>
+<ul>
+<li class="">The menu toggle in the toolbar is a <code>&lt;button class="... pdf-viewer-dropdown-toggle"&gt;</code> holding the three-dots icon, instead of an <code>&lt;i&gt;</code> element. Its name comes from the new <code>MoreActionsText</code> parameter (<code>More actions</code>).</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="new-localizable-text">New localizable text<a href="https://docs.blazorbootstrap.com/blog/upgrade-to-v4.1.0#new-localizable-text" class="hash-link" aria-label="Direct link to New localizable text" title="Direct link to New localizable text" translate="no">​</a></h2>
+<table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Parameter</th><th style="text-align:left">Default</th></tr></thead><tbody><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ExportButtonText</code></td><td style="text-align:left"><code>Export CSV</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ExportErrorText</code></td><td style="text-align:left"><code>The rows could not be exported. Try again.</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ExportNoDataText</code></td><td style="text-align:left"><code>There are no rows to export.</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserButtonText</code></td><td style="text-align:left"><code>Columns</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserSearchPlaceholderText</code></td><td style="text-align:left"><code>Search columns</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserResetText</code></td><td style="text-align:left"><code>Reset to default</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserMoveUpText</code>, <code>ColumnChooserMoveDownText</code></td><td style="text-align:left"><code>Move {0} up</code>, <code>Move {0} down</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserMovedText</code></td><td style="text-align:left"><code>{0} moved to position {1} of {2}.</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserNoMatchText</code></td><td style="text-align:left"><code>No columns match</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>ColumnChooserLastColumnText</code></td><td style="text-align:left"><code>At least one column stays visible.</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>FilterInputLabelText</code></td><td style="text-align:left"><code>Filter by {0}</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>SelectAllRowsText</code>, <code>SelectRowText</code></td><td style="text-align:left"><code>Select all rows</code>, <code>Select row</code></td></tr><tr><td style="text-align:left">Grid</td><td style="text-align:left"><code>UnnamedSortColumnText</code></td><td style="text-align:left"><code>Sort column {0}</code></td></tr><tr><td style="text-align:left">PdfViewer</td><td style="text-align:left"><code>MoreActionsText</code></td><td style="text-align:left"><code>More actions</code></td></tr></tbody></table>
+<p>If a translation of one of these texts has placeholders that don't match, it is shown as written instead of failing.</p>
+<p>See the <a class="" href="https://docs.blazorbootstrap.com/components/grid">Grid</a> page for the new column chooser and CSV export.</p>]]></content>
+        <author>
+            <name>Vikram Reddy</name>
+            <uri>https://github.com/gvreddy04</uri>
+        </author>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Blazor Bootstrap v4.0.0]]></title>
         <id>https://docs.blazorbootstrap.com/blog/2025/12/01/blazorbootstrap-4.0.0</id>
@@ -1259,137 +1478,5 @@
             <name>Vikram Reddy</name>
             <uri>https://github.com/gvreddy04</uri>
         </author>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Blazor Bootstrap v1.11.0]]></title>
-        <id>https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.0</id>
-        <link href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.0"/>
-        <updated>2024-02-04T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[What's new in Blazor Bootstrap 1.11.0: changes to the Badge, Grid and Tabs components, with links to each pull request.]]></summary>
-        <content type="html"><![CDATA[<p>We are excited to release version 1.11.0, featuring new PDF Viewer, Range Input, and Script Loader components, along with updates to Auto Complete, Badge, Grid, and Tabs.</p>
-<p><img decoding="async" loading="lazy" src="https://i.imgur.com/7Vz9Efi.png" alt="image" title="Blazor Bootstrap: PDF Viewer Component" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="whats-new">What's New<a href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.0#whats-new" class="hash-link" aria-label="Direct link to What's New" title="Direct link to What's New" translate="no">​</a></h2>
-<ul>
-<li class=""><code>PDF Viewer</code> component<!-- -->
-<ul>
-<li class="">Allows users to view PDF files directly in the browser, eliminating the need for third-party browser tools or extensions.</li>
-<li class="">Supports two callback events: OnDocumentLoaded and OnPageChanged</li>
-</ul>
-</li>
-<li class=""><code>Range Input</code> component<!-- -->
-<ul>
-<li class="">Disabled</li>
-<li class="">Min and Max</li>
-<li class="">Step</li>
-<li class="">Tick marks</li>
-</ul>
-</li>
-<li class=""><code>Script Loader</code> component<!-- -->
-<ul>
-<li class="">Allows users to load JS sctipt files dynamically on the fly.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="whats-changed">What's changed<a href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.0#whats-changed" class="hash-link" aria-label="Direct link to What's changed" title="Direct link to What's changed" translate="no">​</a></h2>
-<ul>
-<li class="">
-<p><code>Auto Complete</code> component</p>
-<ul>
-<li class="">AutoComplete dispose issue <a href="https://github.com/vikramlearning/blazorbootstrap/pull/527" target="_blank" rel="noopener noreferrer" class="">#527</a></li>
-</ul>
-</li>
-<li class="">
-<p><code>Badge</code> component</p>
-<ul>
-<li class="">Badge: Demos update <a href="https://github.com/vikramlearning/blazorbootstrap/pull/497" target="_blank" rel="noopener noreferrer" class="">#497</a></li>
-</ul>
-</li>
-<li class="">
-<p><code>Grid</code> component</p>
-<ul>
-<li class="">GGrid: Filters - Support string NotEqual <a href="https://github.com/vikramlearning/blazorbootstrap/issues/486" target="_blank" rel="noopener noreferrer" class="">#486</a></li>
-</ul>
-</li>
-<li class="">
-<p><code>Tabs</code> component</p>
-<ul>
-<li class="">Dynamic Tabs <a href="https://github.com/vikramlearning/blazorbootstrap/pull/538" target="_blank" rel="noopener noreferrer" class="">#538</a></li>
-<li class="">Vertical Tabs <a href="https://github.com/vikramlearning/blazorbootstrap/pull/533" target="_blank" rel="noopener noreferrer" class="">#533</a></li>
-<li class="">Vertical Pills Tabs<a href="https://github.com/vikramlearning/blazorbootstrap/pull/533" target="_blank" rel="noopener noreferrer" class="">#533</a></li>
-<li class="">Vertical Underline Tabs<a href="https://github.com/vikramlearning/blazorbootstrap/pull/533" target="_blank" rel="noopener noreferrer" class="">#533</a></li>
-<li class="">Underline Tabs<a href="https://github.com/vikramlearning/blazorbootstrap/pull/533" target="_blank" rel="noopener noreferrer" class="">#533</a></li>
-<li class="">Tab: OnClick call back event <a href="https://github.com/vikramlearning/blazorbootstrap/pull/543" target="_blank" rel="noopener noreferrer" class="">#543</a></li>
-</ul>
-</li>
-<li class="">
-<p>Other updates</p>
-<ul>
-<li class="">Upgrade bootstrap version to 5.3.2 <a href="https://github.com/vikramlearning/blazorbootstrap/pull/498" target="_blank" rel="noopener noreferrer" class="">#498</a></li>
-<li class="">Fix build warnings <a href="https://github.com/vikramlearning/blazorbootstrap/pull/534" target="_blank" rel="noopener noreferrer" class="">#534</a></li>
-<li class="">Nuget update <a href="https://github.com/vikramlearning/blazorbootstrap/pull/520" target="_blank" rel="noopener noreferrer" class="">#520</a></li>
-<li class="">Update docs to Bootstrap Icons 1.11.3 <a href="https://github.com/vikramlearning/blazorbootstrap/pull/541" target="_blank" rel="noopener noreferrer" class="">#541</a></li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="links">Links<a href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.0#links" class="hash-link" aria-label="Direct link to Links" title="Direct link to Links" translate="no">​</a></h2>
-<ul>
-<li class=""><a href="https://demos.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Demo Website - Blazor Server</a></li>
-<li class=""><a href="https://demos.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Demo Website - Blazor WebAssembly</a></li>
-<li class=""><a href="https://docs.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Documentation</a></li>
-</ul>]]></content>
-        <author>
-            <name>Vikram Reddy</name>
-            <uri>https://github.com/gvreddy04</uri>
-        </author>
-        <category label="v1.11.0" term="v1.11.0"/>
-        <category label="blazor" term="blazor"/>
-        <category label="bootstrap" term="bootstrap"/>
-        <category label="bootstrap5" term="bootstrap5"/>
-        <category label="blazorbootstrap" term="blazorbootstrap"/>
-        <category label="autocomplete" term="autocomplete"/>
-        <category label="badge" term="badge"/>
-        <category label="grid" term="grid"/>
-        <category label="pdfviewer" term="pdfviewer"/>
-        <category label="rangeinput" term="rangeinput"/>
-        <category label="scriptloader" term="scriptloader"/>
-        <category label="tabs" term="tabs"/>
-        <category label="docs" term="docs"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Blazor Bootstrap v1.11.1]]></title>
-        <id>https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.1</id>
-        <link href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.1"/>
-        <updated>2024-02-04T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Release notes for Blazor Bootstrap 1.11.1: what changed in the PdfViewer component in this version.]]></summary>
-        <content type="html"><![CDATA[<p>We are excited to release 1.11.1 with PDF Viewer updates!!!</p>
-<p><img decoding="async" loading="lazy" src="https://i.imgur.com/7Vz9Efi.png" alt="image" title="Blazor Bootstrap: PDF Viewer Component" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="whats-changed">What's changed<a href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.1#whats-changed" class="hash-link" aria-label="Direct link to What's changed" title="Direct link to What's changed" translate="no">​</a></h2>
-<ul>
-<li class="">
-<p>We have made improvements to the base components</p>
-</li>
-<li class="">
-<p><code>PDF Viewer</code> component</p>
-<ul>
-<li class="">PDF Viewer JS call issue fixed. <a href="https://github.com/vikramlearning/blazorbootstrap/pull/547" target="_blank" rel="noopener noreferrer" class="">#547</a></li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="links">Links<a href="https://docs.blazorbootstrap.com/blog/2024/02/04/blazorbootstrap-1.11.1#links" class="hash-link" aria-label="Direct link to Links" title="Direct link to Links" translate="no">​</a></h2>
-<ul>
-<li class=""><a href="https://demos.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Demo Website - Blazor Server</a></li>
-<li class=""><a href="https://demos.blazorbootstrap.com/" target="_blank" rel="noopener noreferrer" class="">Demo Website - Blazor WebAssembly</a></li>
-<li class=""><a href="https://docs.blazorbootstrap.com/components/charts" target="_blank" rel="noopener noreferrer" class="">Blazor Chart Components Documentation</a></li>
-</ul>]]></content>
-        <author>
-            <name>Vikram Reddy</name>
-            <uri>https://github.com/gvreddy04</uri>
-        </author>
-        <category label="v1.11.1" term="v1.11.1"/>
-        <category label="blazor" term="blazor"/>
-        <category label="bootstrap" term="bootstrap"/>
-        <category label="bootstrap5" term="bootstrap5"/>
-        <category label="blazorbootstrap" term="blazorbootstrap"/>
-        <category label="pdfviewer" term="pdfviewer"/>
     </entry>
 </feed>
