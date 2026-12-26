@@ -2,7 +2,6 @@
 title: Blazor Bootstrap v4.1.0
 slug: blazorbootstrap-4.1.0
 description: "Release notes for Blazor Bootstrap 4.1.0: Calendar, Timeline, Mind Map, Table and seven more new components, Grid column chooser and CSV export, the Showcase of 11 sample websites, and .NET 11 support."
-draft: true
 authors:
   name: Vikram Reddy
   title: Creator
@@ -10,8 +9,6 @@ authors:
   image_url: https://avatars.githubusercontent.com/u/2337067
 tags: [v4.1.0, blazor, bootstrap, blazorbootstrap, calendar, timeline, mindmap, table, navbar, listgroup, popover, avatar, ratinginput, grid, showcase, dotnet11]
 ---
-
-<!-- Draft for the 4.1.0 release: set the file date to the release date and remove draft: true when publishing. The slug keeps the URL (/blog/blazorbootstrap-4.1.0) independent of that date, because the release kit's social posts link to it. -->
 
 **Blazor Bootstrap v4.1.0** adds eleven new components, a column chooser and CSV export for the Grid, eleven complete sample websites in the new Showcase, and a build for **.NET 11**. It targets **.NET 8**, **.NET 9**, **.NET 10** and **.NET 11**, and makes no breaking change to the public API: every new parameter is optional and off by default.
 
