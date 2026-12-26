@@ -3383,7 +3383,7 @@ window.blazorBootstrap = {
             // pendingCommits: commits sent and not yet answered. lastValue: the box's text after the last input, to find
             // what each input inserted. searchId: the search in flight, or 0. searchRange: the value the last search was
             // for, as { start, end, value }, so the list closes when the caret leaves it. batchHasPaste: whether a paste or
-            // drop is among the pending commits.
+            // drop was sent since the box last had no pending commit.
             const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false, pendingCommits: 0, lastValue: inputEl.value, searchId: 0, nextSearchId: 1, searchRange: null, batchHasPaste: false };
             wrapperEl._bbTagInput = state;
 
@@ -3395,8 +3395,8 @@ window.blazorBootstrap = {
                 }
             };
 
-            // Follows the text .NET returns (refused typed values, and values past the limit) when it goes back into the
-            // box: the first separator and a space, or a tab.
+            // Follows the text .NET returns (refused values, typed or a chosen suggestion, and values past the limit) when it
+            // goes back into the box: the first separator and a space, or a tab.
             const getJoin = () => inputEl.dataset.bbJoin;
 
             // Returns each separator outside double quotes as { start, end }.
@@ -3538,7 +3538,7 @@ window.blazorBootstrap = {
                 if (!state.hasTransientState)
                     return;
                 state.hasTransientState = false;
-                invoke('bbTagInputClearTransientState', false);
+                invoke('bbTagInputClearTransientState', false, false);
             };
 
             // Sets the text box value and moves the caret to the given position when the box has focus.
@@ -3558,10 +3558,11 @@ window.blazorBootstrap = {
                 return [value.slice(0, start) + value.slice(end), caret >= end ? caret - (end - start) : Math.min(caret, start)];
             };
 
-            // The text .NET returns (refused typed values, and values past the limit) comes back in front of the box's
-            // text, followed by the join text, so the next typing always starts a new value. The caret stays in the later
-            // text, or goes after the join when the box was empty. Its separators never commit it again, because only a
-            // separator the user types commits. A searched value moves with the text, so its list still belongs to it.
+            // The text .NET returns (refused values, typed or a chosen suggestion, and values past the limit) comes back in
+            // front of the box's text, followed by the join text, so the next typing always starts a new value. The caret
+            // stays in the later text, or goes after the join when the box was empty. Its separators never commit it again,
+            // because only a separator the user types commits. A searched value moves with the text, so its list still
+            // belongs to it.
             const putBack = (keep) => {
                 if (!keep)
                     return;
@@ -3592,15 +3593,14 @@ window.blazorBootstrap = {
                     return;
                 const hadPaste = state.batchHasPaste;
                 state.batchHasPaste = false;
-                // A typed commit or chosen suggestion that refused nothing and left the box empty takes the earlier refusal
-                // with it, because the text it described is gone. A paste's report stays, also when a typed commit returns
-                // after it: its refused values are not in the box.
-                if (!hadPaste && !keep && inputEl.value === '') {
-                    state.hasTransientState = false;
-                    invoke('bbTagInputClearTransientState', false);
+                if (keep || inputEl.value !== '') {
+                    state.hasTransientState = true;
                     return;
                 }
-                state.hasTransientState = true;
+                // An empty box takes an earlier refusal with it, because the text it described is gone. After a paste, .NET
+                // keeps the paste's report, whose refused values are not in the box; the next edit clears it.
+                state.hasTransientState = hadPaste;
+                invoke('bbTagInputClearTransientState', false, hadPaste);
             };
 
             // Commits the box's text from `start` to `end`.
@@ -3738,7 +3738,7 @@ window.blazorBootstrap = {
                         closeList();
                     }
                     // Escape clears the Backspace highlight only; a refusal stays until the text changes.
-                    invoke('bbTagInputClearTransientState', true);
+                    invoke('bbTagInputClearTransientState', true, false);
                 }
             }, options);
 
