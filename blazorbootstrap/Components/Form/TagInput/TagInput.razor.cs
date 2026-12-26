@@ -1049,8 +1049,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <para>
     /// On Blazor Server, one message from the browser can add as many tags as this value allows, and the <see cref="ValidateTag" />
     /// and <see cref="OnTagAdded" /> calls, the message listing the values not added and the screen reader announcement grow with it.
-    /// Above the number of values one message can hold, the hub's maximum message size (32 KB by default) is the only limit left,
-    /// so raise it only as far as the app needs.
+    /// Above the number of values one message can hold, the hub's maximum message size
+    /// (<c>HubOptions.MaximumReceiveMessageSize</c>, 32 KB by default) is the only limit left, so raise it only as far as the app needs.
     /// </para>
     /// <para>
     /// Default value is 1000.
@@ -1064,7 +1064,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     /// <summary>
     /// This event fires once for each tag added, including each value of a paste. It does not fire for a refused value, or once
-    /// the component is disposed, for example when the page is left while a handler is still running.
+    /// the component is disposed, for example when the page is left while a handler is still running, or when the parent removes
+    /// the component while handling <see cref="ValueChanged" />.
     /// </summary>
     [AddedVersion("4.2.0")]
     [Description("Fires once for each tag added, including each value of a paste. It does not fire for a refused value, or once the component is disposed.")]
@@ -1073,7 +1074,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
 
     /// <summary>
     /// This event fires once for each tag removed with its remove button or Backspace. It does not fire once the component is
-    /// disposed, for example when the page is left while a handler is still running.
+    /// disposed, for example when the page is left while a handler is still running, or when the parent removes the component
+    /// while handling <see cref="ValueChanged" />.
     /// </summary>
     [AddedVersion("4.2.0")]
     [Description("Fires once for each tag removed with its remove button or Backspace. It does not fire once the component is disposed.")]
