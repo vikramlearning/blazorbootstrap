@@ -2,15 +2,12 @@
 title: Upgrade to v4.1.0
 slug: upgrade-to-v4.1.0
 description: "Upgrade to Blazor Bootstrap 4.1.0: .NET 11 support, Grid sorting and MindMap markup changes, and the new localizable text parameters."
-draft: true
 authors:
   name: Vikram Reddy
   title: Creator
   url: https://github.com/gvreddy04
   image_url: https://avatars.githubusercontent.com/u/2337067
 ---
-
-<!-- Draft for the 4.1.0 release: set the file date to the release date and remove draft: true when publishing. The slug keeps the URL (/blog/upgrade-to-v4.1.0) independent of that date, because the READMEs link to it. -->
 
 ## Recommendation
 
