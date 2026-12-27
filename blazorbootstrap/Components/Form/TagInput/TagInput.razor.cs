@@ -199,16 +199,17 @@ public partial class TagInput : BlazorBootstrapComponentBase
     #region Public Methods
 
     /// <summary>
-    /// Clears the Backspace highlight, and the refusal state unless <paramref name="keepMessage" /> is set, after the user edits the text
-    /// or presses Escape, or a commit leaves the text box empty. Called by the component's script.
+    /// Clears the Backspace highlight unless <paramref name="keepReport" /> is set, and the refusal state unless
+    /// <paramref name="keepMessage" /> is set, after the user edits the text or presses Escape, or a commit leaves the text box empty.
+    /// Called by the component's script.
     /// </summary>
     /// <param name="keepMessage">Keeps the refusal message and outline, for Escape: they stay until the text changes.</param>
     /// <param name="keepReport">
-    /// Changes nothing unless a typed value's refusal is showing, for a paste that leaves the text box empty: the report of the paste's
-    /// own refused values stays, because those values are not in the text box.
+    /// Clears only the refusal of a typed value or chosen suggestion, for a paste that leaves the text box empty: the report of the
+    /// paste's own refused values stays, because those values are not in the text box, and so does a Backspace highlight set since.
     /// </param>
     [AddedVersion("4.2.0")]
-    [Description("Clears the Backspace highlight, and the refusal state unless keepMessage is set, after the user edits the text or presses Escape, or a commit leaves the text box empty. Called by the component's script.")]
+    [Description("Clears the Backspace highlight unless keepReport is set, and the refusal state unless keepMessage is set, after the user edits the text or presses Escape, or a commit leaves the text box empty. Called by the component's script.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
     public async Task bbTagInputClearTransientState(bool keepMessage, bool keepReport)
@@ -216,7 +217,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
         if (isDisposed || (keepReport && !isRefused) || (!isLastTagSelected && (keepMessage || (!isRefused && message is null))))
             return;
 
-        isLastTagSelected = false;
+        if (!keepReport)
+            isLastTagSelected = false;
 
         if (!keepMessage)
         {
