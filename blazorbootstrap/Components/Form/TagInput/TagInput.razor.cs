@@ -180,6 +180,14 @@ public partial class TagInput : BlazorBootstrapComponentBase
         // The first declared separator and a space join values put back in the text box; a tab when there is none, because a tab always splits.
         joinText = declaredSeparators.Length == 0 ? "\t" : declaredSeparators[0] + " ";
 
+        // ReadOnly mode has no text box, so a refusal of its text and the Backspace highlight no longer apply.
+        if (ReadOnly)
+        {
+            isLastTagSelected = false;
+            isRefused = false;
+            message = null;
+        }
+
         if (!ReferenceEquals(EditContext, subscribedEditContext))
         {
             if (subscribedEditContext is not null)
@@ -203,7 +211,10 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// leaves the field, or when the text box is empty once the last commit returns. <paramref name="keepMessage" /> keeps the message
     /// and outline, and <paramref name="keepReport" /> keeps the highlight and a paste's report. Called by the component's script.
     /// </summary>
-    /// <param name="keepMessage">Keeps the refusal message and outline, for Escape: they stay until the text changes.</param>
+    /// <param name="keepMessage">
+    /// Keeps the refusal message and outline, for Escape: they stay until the text changes. Also for an edit or leaving the field while
+    /// a commit is in flight, whose message may not have been shown yet.
+    /// </param>
     /// <param name="keepReport">
     /// Clears only the refusal of a typed value or chosen suggestion, for a paste that leaves the text box empty: the report of the
     /// paste's own refused values stays, because those values are not in the text box, and so does a Backspace highlight set since.
@@ -437,7 +448,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
         }
 
         // A commit that refuses nothing leaves an earlier refusal in place: its text may still be on its way back to the box.
-        if (refusalMessage is not null)
+        // A refusal that arrives in ReadOnly mode is only announced, because there is no text box left to correct it in.
+        if (refusalMessage is not null && !ReadOnly)
         {
             message = refusalMessage;
             isRefused = !isPaste;

@@ -3383,8 +3383,9 @@ window.blazorBootstrap = {
             // pendingCommits: commits sent and not yet answered. lastValue: the box's text after the last input, to find
             // what each input inserted. searchId: the search in flight, or 0. searchRange: the value the last search was
             // for, as { start, end, value }, so the list closes when the caret leaves it. batchHasPaste: whether a paste or
-            // drop was sent since the box last had no pending commit.
-            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, backspaceStartedWithText: false, pendingCommits: 0, lastValue: inputEl.value, searchId: 0, nextSearchId: 1, searchRange: null, batchHasPaste: false };
+            // drop was sent since the box last had no pending commit. hasTransientState: whether a refusal or report is shown
+            // for the next edit to clear. mayHaveHighlight: whether Backspace was sent to .NET since the last clear.
+            const state = { controller, searchTimer: 0, activeIndex: -1, hasTransientState: false, mayHaveHighlight: false, backspaceStartedWithText: false, pendingCommits: 0, lastValue: inputEl.value, searchId: 0, nextSearchId: 1, searchRange: null, batchHasPaste: false };
             wrapperEl._bbTagInput = state;
 
             const getSeparators = () => {
@@ -3534,11 +3535,15 @@ window.blazorBootstrap = {
                     closeList();
             };
 
+            // Clears the Backspace highlight and the refusal or report. While a commit is in flight only the highlight goes,
+            // because the commit's message may not have been shown yet.
             const clearTransientState = () => {
-                if (!state.hasTransientState)
+                if (!state.hasTransientState && !state.mayHaveHighlight)
                     return;
+                const keepMessage = !state.hasTransientState;
                 state.hasTransientState = false;
-                invoke('bbTagInputClearTransientState', false, false);
+                state.mayHaveHighlight = false;
+                invoke('bbTagInputClearTransientState', keepMessage, false);
             };
 
             // Sets the text box value and moves the caret to the given position when the box has focus.
@@ -3690,7 +3695,7 @@ window.blazorBootstrap = {
                 commit(start, skipNextSeparator(value, typed[typed.length - 1].end));
             };
 
-            inputEl.addEventListener('keydown', async (e) => {
+            inputEl.addEventListener('keydown', (e) => {
                 // Enter that confirms an IME composition is not a commit (keyCode 229 covers Safari). Other keys that
                 // report keyCode 229, such as Backspace on some Android keyboards, are handled.
                 if (e.isComposing || (e.keyCode === 229 && e.key === 'Enter'))
@@ -3728,8 +3733,9 @@ window.blazorBootstrap = {
                     // Only a fresh press in a box that was already empty touches a tag; holding Backspace never does.
                     if (e.repeat || state.backspaceStartedWithText || inputEl.value !== '')
                         return;
-                    const isSelected = await invoke('bbTagInputSelectOrRemoveLastTag');
-                    state.hasTransientState = state.hasTransientState || isSelected === true;
+                    // Set before the reply, so an edit or leaving the field on a slow connection still clears the highlight.
+                    state.mayHaveHighlight = true;
+                    invoke('bbTagInputSelectOrRemoveLastTag');
                 }
                 else if (e.key === 'Escape') {
                     if (isListOpen() || state.searchTimer || state.searchId) {
