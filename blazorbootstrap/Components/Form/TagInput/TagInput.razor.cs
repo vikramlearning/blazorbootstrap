@@ -1077,7 +1077,8 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// <summary>
     /// This event fires once for each tag removed with its remove button or Backspace. It does not fire once the component is
     /// disposed, for example when the page is left while a handler is still running, or when the parent removes the component
-    /// while handling <see cref="ValueChanged" />.
+    /// while handling <see cref="ValueChanged" />. One exception: after a click on a tag's remove button, it can still fire when the
+    /// parent removes the component this way, because Blazor finishes the click before it renders the parent.
     /// </summary>
     [AddedVersion("4.2.0")]
     [Description("Fires once for each tag removed with its remove button or Backspace. It does not fire once the component is disposed.")]

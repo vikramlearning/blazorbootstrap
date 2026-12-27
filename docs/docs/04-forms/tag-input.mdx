@@ -390,7 +390,7 @@ Inside an `EditForm`, the field is validated like other inputs and shows the `is
 
 ### Events
 
-`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag. Neither fires once the component is disposed, for example when the page is left while a handler is still running, or when the parent removes the component while handling `ValueChanged`.
+`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag. Neither fires once the component is disposed, for example when the page is left while a handler is still running, or when the parent removes the component while handling `ValueChanged`. One exception: after a click on a tag's remove button, `OnTagRemoved` can still fire when the parent removes the component this way, because Blazor finishes the click before it renders the parent.
 
 ```cshtml {} showLineNumbers
 <TagInput Value="tags"
