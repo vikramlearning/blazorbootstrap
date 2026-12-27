@@ -3598,7 +3598,8 @@ window.blazorBootstrap = {
                     return;
                 }
                 // An empty box takes an earlier refusal with it, because the text it described is gone. After a paste, .NET
-                // keeps the paste's report, whose refused values are not in the box; the next edit clears it.
+                // keeps the paste's report, whose refused values are not in the box, and a Backspace highlight set since; the next
+                // edit clears both.
                 state.hasTransientState = hadPaste;
                 invoke('bbTagInputClearTransientState', false, hadPaste);
             };
