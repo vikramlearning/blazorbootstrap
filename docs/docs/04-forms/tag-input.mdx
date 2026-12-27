@@ -116,7 +116,7 @@ Set `Separators` to the texts that add a tag when typed. Spaces are kept inside 
 Pasted text is split on separators, line breaks and tabs, and each value is checked on its own. Only the pasted text is added; text already in the box stays there. Wrap a value in double quotes to keep a separator inside it: `"Paris, France", Tokyo` gives two tags. An unclosed quote keeps separators to the end of the text, and the stray quote is dropped: `"Doe, Jane` gives the tag `Doe, Jane`. Dropped text follows the same rule: text with a separator, line break or tab is added as values, and other text is inserted into the box. One commit (a paste, a drop, Enter or leaving the field) adds at most `MaxValuesPerAdd` values (1000 by default). The values past it stay in the text box as separate values, and the next Enter adds them.
 
 :::note
-On Blazor Server, one message from the browser can add as many tags as `MaxValuesPerAdd` allows, and the `ValidateTag` and `OnTagAdded` calls, the message listing the values not added and the screen reader announcement grow with it. Above the number of values one message can hold, the hub's maximum message size (`HubOptions.MaximumReceiveMessageSize`, 32 KB by default) is the only limit left, so raise it only as far as your app needs.
+On Blazor Server, one message from the browser can add as many tags as `MaxValuesPerAdd` allows, and the `ValidateTag` and `OnTagAdded` calls, the message listing the values not added and the screen reader announcement grow with it. Above the number of values one message can hold, the hub's maximum message size (`HubOptions.MaximumReceiveMessageSize`, 32 KB by default) is the only limit left, so raise `MaxValuesPerAdd` only as far as your app needs.
 :::
 
 ```cshtml {3} showLineNumbers
@@ -390,7 +390,7 @@ Inside an `EditForm`, the field is validated like other inputs and shows the `is
 
 ### Events
 
-`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag. Neither fires once the component is disposed, for example when the page is left while a handler is still running, or when the parent removes the component while handling `ValueChanged`. One exception: after a click on a tag's remove button, `OnTagRemoved` can still fire when the parent removes the component this way, because Blazor finishes the click before it renders the parent.
+`ValueChanged` receives a new list each time. `OnTagAdded` fires once for each added tag and `OnTagRemoved` once for each removed tag. Neither fires once the component is disposed, for example when the page is left while a handler is still running, or when the parent removes the component while handling `ValueChanged`. However, a click on a tag's remove button can still raise `OnTagRemoved` when the `ValueChanged` handler removes the component without awaiting anything, because Blazor renders the parent only after that handler has finished.
 
 ```cshtml {} showLineNumbers
 <TagInput Value="tags"
