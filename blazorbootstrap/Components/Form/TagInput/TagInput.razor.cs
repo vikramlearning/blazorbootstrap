@@ -199,9 +199,9 @@ public partial class TagInput : BlazorBootstrapComponentBase
     #region Public Methods
 
     /// <summary>
-    /// Clears the Backspace highlight unless <paramref name="keepReport" /> is set, and the refusal state unless
-    /// <paramref name="keepMessage" /> is set, after the user edits the text or presses Escape, or a commit leaves the text box empty.
-    /// Called by the component's script.
+    /// Clears the Backspace highlight and the refusal message after the user edits the text, presses Escape or leaves the field, or
+    /// when the text box is empty once the last commit returns. <paramref name="keepMessage" /> keeps the message, and
+    /// <paramref name="keepReport" /> keeps the highlight and a paste's report. Called by the component's script.
     /// </summary>
     /// <param name="keepMessage">Keeps the refusal message and outline, for Escape: they stay until the text changes.</param>
     /// <param name="keepReport">
@@ -209,7 +209,7 @@ public partial class TagInput : BlazorBootstrapComponentBase
     /// paste's own refused values stays, because those values are not in the text box, and so does a Backspace highlight set since.
     /// </param>
     [AddedVersion("4.2.0")]
-    [Description("Clears the Backspace highlight unless keepReport is set, and the refusal state unless keepMessage is set, after the user edits the text or presses Escape, or a commit leaves the text box empty. Called by the component's script.")]
+    [Description("Clears the Backspace highlight and the refusal message after the user edits the text, presses Escape or leaves the field, or when the text box is empty once the last commit returns. keepMessage keeps the message, and keepReport keeps the highlight and a paste's report. Called by the component's script.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [JSInvokable]
     public async Task bbTagInputClearTransientState(bool keepMessage, bool keepReport)
