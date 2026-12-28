@@ -35,6 +35,7 @@ public class DemoScreenshotSrcConstants
     public const string Demos_URL_SelectInput = DemoScreenshotSrcPrefix + "select-input.png";
     public const string Demos_URL_RichTextEditor = DemoScreenshotSrcPrefix + "rich-text-editor.png";
     public const string Demos_URL_Switch = DemoScreenshotSrcPrefix + "switch.png";
+    public const string Demos_URL_TagInput = DemoScreenshotSrcPrefix + "tag-input.png";
     public const string Demos_URL_TextAreaInput = DemoScreenshotSrcPrefix + "textarea-input.png";
     public const string Demos_URL_TextInput = DemoScreenshotSrcPrefix + "text-input.png";
     public const string Demos_URL_TimeInput = DemoScreenshotSrcPrefix + "time-input.png";

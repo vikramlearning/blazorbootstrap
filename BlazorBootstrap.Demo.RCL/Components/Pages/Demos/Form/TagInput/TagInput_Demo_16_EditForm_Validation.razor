@@ -1,0 +1,30 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="article" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="() => submitted = false">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label class="form-label" for="editform-tags">Tags</label>
+        <TagInput Id="editform-tags" @bind-Value="article.Tags" MaxTags="5" Placeholder="Add at least one tag" />
+        <ValidationMessage For="() => article.Tags" />
+    </div>
+    <Button Type="ButtonType.Submit" Color="ButtonColor.Primary">Submit</Button>
+</EditForm>
+
+@if (submitted)
+{
+    <div class="mt-3">Saved with tags: @string.Join(", ", article.Tags ?? new List<string>())</div>
+}
+
+@code {
+    private Article article = new();
+    private bool submitted;
+
+    private void HandleValidSubmit() => submitted = true;
+
+    public class Article
+    {
+        [Required(ErrorMessage = "Add at least one tag.")]
+        [MinLength(1, ErrorMessage = "Add at least one tag.")]
+        public List<string>? Tags { get; set; } = new();
+    }
+}

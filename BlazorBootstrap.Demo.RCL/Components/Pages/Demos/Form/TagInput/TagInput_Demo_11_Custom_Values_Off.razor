@@ -1,0 +1,24 @@
+<div class="mb-3">
+    <label class="form-label" for="custom-values-off-tags">Technologies (from the list only)</label>
+    <TagInput Id="custom-values-off-tags" @bind-Value="selected" DataProvider="GetSuggestionsAsync" AllowCustomValues="false" Placeholder="Type blazor or blazr" />
+</div>
+
+@code {
+    private List<string>? selected = new();
+
+    private static readonly string[] technologies =
+    {
+        "ASP.NET Core", "Aspire", "Azure Functions", "Blazor", "Blazor Server", "Blazor WebAssembly", "Bootstrap",
+        "C#", "Entity Framework Core", "F#", "gRPC", "MAUI", "Minimal APIs", "ML.NET", "Orleans", "Razor", "SignalR"
+    };
+
+    private async Task<TagInputDataProviderResult> GetSuggestionsAsync(TagInputDataProviderRequest request)
+    {
+        await Task.Delay(250, request.CancellationToken); // stands in for a call to your service
+
+        return new TagInputDataProviderResult
+        {
+            Data = technologies.Where(t => t.Contains(request.Text, StringComparison.OrdinalIgnoreCase)).Take(8)
+        };
+    }
+}

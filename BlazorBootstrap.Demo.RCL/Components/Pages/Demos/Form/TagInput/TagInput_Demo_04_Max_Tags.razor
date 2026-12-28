@@ -1,0 +1,13 @@
+<div class="mb-3">
+    <label class="form-label" for="max-tags-tags">Topics (up to 5)</label>
+    <TagInput Id="max-tags-tags" @bind-Value="topics" MaxTags="5" Placeholder="Add a topic" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="max-tags-over-limit-tags">Saved before the limit was lowered to 5</label>
+    <TagInput Id="max-tags-over-limit-tags" @bind-Value="savedTopics" MaxTags="5" Placeholder="Add a topic" />
+</div>
+
+@code {
+    private List<string>? topics = new() { "blazor", "dotnet", "wasm", "maui" };
+    private List<string>? savedTopics = new() { "blazor", "dotnet", "wasm", "maui", "aspire", "razor" };
+}

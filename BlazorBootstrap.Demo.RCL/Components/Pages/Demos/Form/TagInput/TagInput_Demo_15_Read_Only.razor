@@ -1,0 +1,8 @@
+<div class="mb-3">
+    <div class="form-label" id="read-only-tags-label">Tags</div>
+    <TagInput Id="read-only-tags" Value="tags" ReadOnly="true" aria-labelledby="read-only-tags-label" />
+</div>
+
+@code {
+    private List<string> tags = new() { "blazor", "dotnet", "wasm" };
+}

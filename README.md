@@ -182,6 +182,7 @@ This is a breaking change for existing chart users: install `BlazorExpress.Chart
 | Switch | [Docs](https://docs.blazorbootstrap.com/forms/switch) | [Demos](https://demos.blazorbootstrap.com/demos/form/switch) |
 | Table | [Docs](https://docs.blazorbootstrap.com/components/table) | [Demos](https://demos.blazorbootstrap.com/demos/table) |
 | Tabs | [Docs](https://docs.blazorbootstrap.com/components/tabs) | [Demos](https://demos.blazorbootstrap.com/demos/tabs) |
+| Tag Input | [Docs](https://docs.blazorbootstrap.com/forms/tag-input) | [Demos](https://demos.blazorbootstrap.com/demos/form/tag-input) |
 | Text Input | [Docs](https://docs.blazorbootstrap.com/forms/text-input) | [Demos](https://demos.blazorbootstrap.com/demos/form/text-input) |
 | Text Area Input | [Docs](https://docs.blazorbootstrap.com/forms/textarea-input) | [Demos](https://demos.blazorbootstrap.com/demos/form/text-area-input) |
 | Theme Switcher | [Docs](https://docs.blazorbootstrap.com/components/theme-switcher) | [Demos](https://demos.blazorbootstrap.com/demos/theme-switcher) |
@@ -419,6 +420,10 @@ Each screenshot links to the component's live demos.
 ### Blazor Bootstrap - Tabs
 
 [![Blazor Bootstrap - Tabs](BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/tabs.png "Blazor Bootstrap - Tabs")](https://demos.blazorbootstrap.com/demos/tabs)
+
+### Blazor Bootstrap - Tag Input
+
+[![Blazor Bootstrap - Tag Input](BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/tag-input.png "Blazor Bootstrap - Tag Input")](https://demos.blazorbootstrap.com/demos/form/tag-input)
 
 ### Blazor Bootstrap - Text Input
 

@@ -591,6 +591,17 @@ html [class*="table-responsive"][tabindex]:focus-visible {
     outline-offset: 2px;
 }
 
+/* TagInput's text box sits inside its form-control field, so the field takes the outline instead of the box. */
+html .bb-tag-input:has(.bb-tag-input-input:focus-visible) {
+    outline: 2px solid var(--bs-emphasis-color);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+html .bb-tag-input .bb-tag-input-input:focus-visible {
+    outline: 0;
+}
+
 /* Button-style toggles hide the real input, so the visible label shows the focus outline instead.
    The :checked variant (0,4,1) is needed to beat Bootstrap's .btn-check:checked:focus-visible + .btn glow (0,4,0). */
 html .btn-check:focus-visible + .btn,

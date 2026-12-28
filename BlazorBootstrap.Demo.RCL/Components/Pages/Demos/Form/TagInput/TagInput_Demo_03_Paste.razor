@@ -1,0 +1,14 @@
+<div class="mb-3">
+    <label class="form-label" for="paste-tags">Locations</label>
+    <TagInput Id="paste-tags" @bind-Value="locations" Placeholder="Paste a list here" />
+</div>
+<div class="mb-2">Copy one of these lists and paste it into the field:</div>
+<ul>
+    <li><code>wasm, maui, aspire</code></li>
+    <li><code>"Paris, France", Tokyo, "Smith, John"</code></li>
+</ul>
+<div>Tags: @string.Join(" | ", locations ?? new List<string>())</div>
+
+@code {
+    private List<string>? locations = new();
+}

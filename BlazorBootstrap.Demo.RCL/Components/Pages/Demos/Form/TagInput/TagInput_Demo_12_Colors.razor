@@ -1,0 +1,21 @@
+@foreach (var item in items)
+{
+    var id = $"colors-{item.Color.ToString().ToLowerInvariant()}-tags";
+    <div class="mb-3">
+        <label class="form-label" for="@id">@item.Color</label>
+        <TagInput Id="@id" @bind-Value="item.Tags" Color="item.Color" />
+    </div>
+}
+
+@code {
+    private readonly List<ColorTags> items = Enum.GetValues<TagInputColor>().Select(color => new ColorTags(color)).ToList();
+
+    private class ColorTags
+    {
+        public ColorTags(TagInputColor color) => Color = color;
+
+        public TagInputColor Color { get; }
+
+        public List<string>? Tags { get; set; } = new() { "blazor", "dotnet" };
+    }
+}

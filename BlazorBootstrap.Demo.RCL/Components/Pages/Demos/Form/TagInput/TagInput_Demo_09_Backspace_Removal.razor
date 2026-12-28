@@ -1,0 +1,8 @@
+<div class="mb-3">
+    <label class="form-label" for="backspace-removal-tags">Tags</label>
+    <TagInput Id="backspace-removal-tags" @bind-Value="tags" Placeholder="Press Backspace in the empty box" />
+</div>
+
+@code {
+    private List<string>? tags = new() { "blazor", "dotnet", "wasm" };
+}

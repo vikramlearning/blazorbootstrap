@@ -1,0 +1,320 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_TagInput" />
+
+<Section Size="HeadingSize.H2" Name="Basic usage" PageUrl="@pageUrl" Link="basic-usage">
+    <div class="mb-3">
+        <b>TagInput</b> lets users enter several values as removable tags. Typing stays in the browser until a tag is added, so it never waits for the server.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Add <code>TagInput</code> and bind a <code>List&lt;string&gt;</code> with <code>@@bind-Value</code>.</li>
+                <li>Give it an <code>Id</code> and a <code>&lt;label for&gt;</code> with the same value, so the text box has an accessible name.</li>
+                <li>Type a value and press <kbd>Enter</kbd> or a comma. Leaving the field also adds the text you typed.</li>
+                <li>Remove a tag with its remove button.</li>
+            </ol>
+        </div>
+        This demo starts with two tags.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_01_Basic_Usage)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Separators" PageUrl="@pageUrl" Link="separators">
+    <div class="mb-3">
+        Choose which texts add a tag when typed. A space never splits a tag, so <i>New York</i> stays one tag.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>Separators</code> to an array of texts, for example <code>{ ",", ";" }</code> (default: a comma).</li>
+                <li>Type a value followed by any separator. Separators work on desktop keyboards and on Android and iOS on-screen keyboards.</li>
+                <li>Wrap a value in double quotes to keep a separator inside it: <code>"Smith, John"</code> becomes the tag <i>Smith, John</i>.</li>
+            </ol>
+        </div>
+        This demo uses a comma and a semicolon.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_02_Separators)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Paste" PageUrl="@pageUrl" Link="paste">
+    <div class="mb-3">
+        Pasting a list adds each value as a tag. Pasted text is split on the separators, line breaks and tabs, so lists copied from a spreadsheet or a document work too.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Copy a list of values separated by commas, line breaks or tabs.</li>
+                <li>Paste it into the field. Each value is trimmed, and empty values are left out.</li>
+                <li>Quote values that contain a separator: <code>"Paris, France", Tokyo</code> gives two tags.</li>
+                <li>Values that cannot be added are listed in one message; the rest are added.</li>
+            </ol>
+        </div>
+        Paste one of the lists below the field.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_03_Paste)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Max tags" PageUrl="@pageUrl" Link="max-tags">
+    <div class="mb-3">
+        Limit how many tags users can add. Once the limit is reached, a count such as <i>5 of 5 tags</i> shows under the field.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>MaxTags</code> to the highest number of tags.</li>
+                <li>Add tags until the limit is reached and the count appears.</li>
+                <li>Try one more: the field says why it was not added, and your text stays in the box.</li>
+                <li>A starting list that is already over the limit is shown as given; the limit applies only to new tags.</li>
+            </ol>
+        </div>
+        This demo allows 5 tags. The first field starts with 4; the second shows a list saved before the limit was lowered, which is displayed as given while new tags are refused.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_04_Max_Tags)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Duplicates" PageUrl="@pageUrl" Link="duplicates">
+    <div class="mb-3">
+        By default a value equal to an existing tag, ignoring case, is refused and the existing tag is briefly highlighted.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Leave <code>AllowDuplicates</code> unset to refuse duplicates.</li>
+                <li>Set <code>AllowDuplicates="true"</code> to accept them.</li>
+            </ol>
+        </div>
+        Type <i>Blazor</i> in each field.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_05_Duplicates)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Max length" PageUrl="@pageUrl" Link="max-length">
+    <div class="mb-3">
+        Limit the length of each tag in characters, counted after trimming.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>MaxLength</code> to the longest allowed tag.</li>
+                <li>Type a longer value and press <kbd>Enter</kbd>: the value is not cut, so you can see and shorten it.</li>
+            </ol>
+        </div>
+        This demo allows 20 characters per tag.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_06_Max_Length)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Validate tag" PageUrl="@pageUrl" Link="validate-tag">
+    <div class="mb-3">
+        Check each value with your own rule before it is added.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>ValidateTag</code> to a method that takes the value.</li>
+                <li>Return a message to refuse the value, or <code>null</code> to accept it. The message is shown and announced.</li>
+            </ol>
+        </div>
+        This demo accepts letters, numbers and hyphens only.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_07_Validate_Tag)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Refusal messages" PageUrl="@pageUrl" Link="refusal-messages">
+    <div class="mb-3">
+        When a value is not added, a short message under the field says why and is announced to screen-reader users. The typed text stays in the box and the field is outlined until you edit it. Focus does not move.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the limits you need, such as <code>MaxTags</code> and <code>MaxLength</code>.</li>
+                <li>Optionally replace a message with its parameter, such as <code>DuplicateTagTextFormat</code>, <code>MaxTagsTextFormat</code>, <code>MaxLengthTextFormat</code> or <code>TagCountTextFormat</code>.</li>
+                <li>Keep the <code>{0}</code> placeholder where the value or the limit goes.</li>
+            </ol>
+        </div>
+        This demo changes the wording of four messages.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_08_Refusal_Messages)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Backspace removal" PageUrl="@pageUrl" Link="backspace-removal">
+    <div class="mb-3">
+        Backspace removes tags in two steps, so a tag is never removed by accident.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Put the cursor in the empty text box and press <kbd>Backspace</kbd>: the last tag is highlighted, and screen readers hear how to remove it.</li>
+                <li>Press <kbd>Backspace</kbd> again to remove it, or type or press <kbd>Esc</kbd> to keep it.</li>
+                <li>Backspace that erases the last letter of your text never touches a tag.</li>
+            </ol>
+        </div>
+        This demo starts with three tags.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_09_Backspace_Removal)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Suggestions" PageUrl="@pageUrl" Link="suggestions">
+    <div class="mb-3">
+        Show suggestions from your own data as users type. Values already added as tags are left out of the list.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>DataProvider</code> to a method that takes a <code>TagInputDataProviderRequest</code> and returns a <code>TagInputDataProviderResult</code> with the suggested strings in <code>Data</code>.</li>
+                <li>Read the typed text from <code>request.Text</code>, and pass <code>request.CancellationToken</code> to your service call: a newer keystroke cancels the pending request.</li>
+                <li>Optionally set <code>DebounceInterval</code> to the typing pause in milliseconds before a request is made (default 1000).</li>
+                <li>Use <kbd>&darr;</kbd> and <kbd>&uarr;</kbd> to move through the list, <kbd>Enter</kbd> or a click to add a suggestion, and <kbd>Esc</kbd> to close the list.</li>
+            </ol>
+        </div>
+        The second field asks after a 300 ms pause. The count below shows how many requests were made: one per pause, not one per keystroke.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_10_Suggestions)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Custom values off" PageUrl="@pageUrl" Link="custom-values-off">
+    <div class="mb-3">
+        Allow only values from the suggestions.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>DataProvider</code>.</li>
+                <li>Set <code>AllowCustomValues="false"</code>.</li>
+                <li>A typed value is added only when it matches a suggestion, ignoring case, and it takes the suggestion's spelling. Other text stays in the box with a message.</li>
+            </ol>
+        </div>
+        Type <i>blazor</i> and press <kbd>Enter</kbd>, then try <i>blazr</i>.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_11_Custom_Values_Off)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Colors" PageUrl="@pageUrl" Link="colors">
+    <div class="mb-3">
+        Change the tag color with the <code>Color</code> parameter.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>Color</code> to a <code>TagInputColor</code> value (default: <code>TagInputColor.Secondary</code>).</li>
+            </ol>
+        </div>
+        This demo shows each color.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_12_Colors)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Sizes" PageUrl="@pageUrl" Link="sizes">
+    <div class="mb-3">
+        Change the field size with the <code>Size</code> parameter.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>Size</code> to <code>TagInputSize.Small</code>, <code>TagInputSize.Default</code>, or <code>TagInputSize.Large</code>.</li>
+            </ol>
+        </div>
+        This demo shows each size.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_13_Sizes)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Disabled" PageUrl="@pageUrl" Link="disabled">
+    <div class="mb-3">
+        A disabled field is greyed, its tags have no remove buttons, and it is left out of the tab order.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>Disabled="true"</code>.</li>
+            </ol>
+        </div>
+        Use the button to switch the state.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_14_Disabled)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Read-only" PageUrl="@pageUrl" Link="read-only">
+    <div class="mb-3">
+        A read-only field shows tags without remove buttons or a text box. The list can still be focused and its text copied.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>ReadOnly="true"</code>.</li>
+                <li>Name the list with <code>aria-labelledby</code> or <code>aria-label</code>, since there is no text box for a <code>&lt;label for&gt;</code>.</li>
+            </ol>
+        </div>
+        This demo shows three read-only tags.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_15_Read_Only)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="EditForm validation" PageUrl="@pageUrl" Link="editform-validation">
+    <div class="mb-3">
+        Inside an <code>EditForm</code>, the field takes the validation classes and notifies the form on every change, like other form inputs.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Bind the list with <code>@@bind-Value</code> inside an <code>EditForm</code>.</li>
+                <li>Add data annotations to the model property, such as <code>[MinLength(1)]</code>.</li>
+                <li>Show the result with <code>ValidationMessage</code>.</li>
+            </ol>
+        </div>
+        Submit the form without tags to see the message.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_16_EditForm_Validation)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Events" PageUrl="@pageUrl" Link="events">
+    <div class="mb-3">
+        React to each tag that is added or removed.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Handle <code>OnTagAdded</code>: it fires once for each tag added, including each pasted value, and never for a refused value.</li>
+                <li>Handle <code>OnTagRemoved</code>: it fires once for each tag removed.</li>
+                <li>Handle <code>ValueChanged</code> to receive the new list. Each change hands you a new list; the bound list is never changed in place.</li>
+            </ol>
+        </div>
+        This demo starts with no list and logs every event.
+    </div>
+    <Demo Type="typeof(TagInput_Demo_17_Events)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>TagInput</b> has an English default: the remove-button names, the screen-reader announcements, the refusal messages, the tag count, and the suggestion-list texts. The example below sets the texts in <b>Dutch</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the text parameters on the component, such as <code>RemoveTagAriaLabelFormat</code>, <code>TagAddedTextFormat</code>, <code>DuplicateTagTextFormat</code>, <code>LoadingText</code> and <code>EmptyText</code>.</li>
+                <li>Keep each <code>{0}</code> and <code>{1}</code> placeholder: it is where the tag, the count or the limit goes.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>. A value set on the component wins over the app-wide set.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(TagInput_Demo_18_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\Form\TagInput\TagInput_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_TagInput;
+    private const string pageTitle = "Blazor Tag Input";
+    private const string pageDescription = "The Blazor Bootstrap TagInput component lets users enter several values as removable tags. The examples below cover separators, paste, limits, validation, refusal messages, Backspace removal, suggestions, colors, sizes, forms and translations.";
+    private const string metaTitle = "Blazor Tag Input examples";
+    private const string metaDescription = "Live Blazor Tag Input examples with source code: separators, paste with quoted values, max tags, duplicates, max length, validation, suggestions, colors, sizes, disabled, read-only, EditForm and translations.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_TagInput;
+}

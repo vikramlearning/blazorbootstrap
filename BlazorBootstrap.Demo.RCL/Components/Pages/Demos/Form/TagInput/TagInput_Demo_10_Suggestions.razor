@@ -1,0 +1,34 @@
+<div class="mb-3">
+    <label class="form-label" for="suggestions-tags">Technologies</label>
+    <TagInput Id="suggestions-tags" @bind-Value="selected" DataProvider="GetSuggestionsAsync" Placeholder="Type bla, asp or ma" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="suggestions-short-pause-tags">Technologies (300 ms pause)</label>
+    <TagInput Id="suggestions-short-pause-tags" @bind-Value="selectedWithShortPause" DataProvider="GetSuggestionsAsync" DebounceInterval="300" Placeholder="Type bla, asp or ma" />
+</div>
+<div>Suggestion requests: <span class="fw-semibold">@requests.Count</span>@(requests.Count > 0 ? $" (last: \"{requests[^1]}\")" : "")</div>
+
+@code {
+    private List<string>? selected = new() { "Blazor" };
+    private List<string>? selectedWithShortPause = new();
+    private readonly List<string> requests = new();
+
+    private static readonly string[] technologies =
+    {
+        "ASP.NET Core", "Aspire", "Azure Functions", "Blazor", "Blazor Server", "Blazor WebAssembly", "Bootstrap",
+        "C#", "Entity Framework Core", "F#", "gRPC", "MAUI", "Minimal APIs", "ML.NET", "Orleans", "Razor", "SignalR"
+    };
+
+    private async Task<TagInputDataProviderResult> GetSuggestionsAsync(TagInputDataProviderRequest request)
+    {
+        requests.Add(request.Text);
+        await InvokeAsync(StateHasChanged);
+
+        await Task.Delay(250, request.CancellationToken); // stands in for a call to your service
+
+        return new TagInputDataProviderResult
+        {
+            Data = technologies.Where(t => t.Contains(request.Text, StringComparison.OrdinalIgnoreCase)).Take(8)
+        };
+    }
+}

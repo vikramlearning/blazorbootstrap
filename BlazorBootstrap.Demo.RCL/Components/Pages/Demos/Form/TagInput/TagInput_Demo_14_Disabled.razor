@@ -1,0 +1,10 @@
+<div class="mb-3">
+    <label class="form-label" for="disabled-tags">Tags</label>
+    <TagInput Id="disabled-tags" @bind-Value="tags" Disabled="disabled" Placeholder="Add a tag" />
+</div>
+<Button Color="ButtonColor.Primary" Size="ButtonSize.Small" @onclick="() => disabled = !disabled">@(disabled ? "Enable" : "Disable")</Button>
+
+@code {
+    private bool disabled = true;
+    private List<string>? tags = new() { "blazor", "dotnet", "wasm" };
+}

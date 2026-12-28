@@ -64,6 +64,7 @@ public static class DemoRouteConstants
     public const string Demos_URL_RichTextEditor = Demos_URL_Forms_Prefix + "/rich-text-editor";
     public const string Demos_URL_SelectInput = Demos_URL_Forms_Prefix + "/select-input";
     public const string Demos_URL_Switch = Demos_URL_Forms_Prefix + "/switch";
+    public const string Demos_URL_TagInput = Demos_URL_Forms_Prefix + "/tag-input";
     public const string Demos_URL_TextInput = Demos_URL_Forms_Prefix + "/text-input";
     public const string Demos_URL_TextAreaInput = Demos_URL_Forms_Prefix + "/text-area-input";
     public const string Demos_URL_TimeInput = Demos_URL_Forms_Prefix + "/time-input";
@@ -195,6 +196,7 @@ public static class DemoRouteConstants
     public const string Docs_URL_RichTextEditor = Docs_URL_Forms_Prefix + "/rich-text-editor";
     public const string Docs_URL_SelectInput = Docs_URL_Forms_Prefix + "/select-input";
     public const string Docs_URL_Switch = Docs_URL_Forms_Prefix + "/switch";
+    public const string Docs_URL_TagInput = Docs_URL_Forms_Prefix + "/tag-input";
     public const string Docs_URL_TextInput = Docs_URL_Forms_Prefix + "/text-input";
     public const string Docs_URL_TextAreaInput = Docs_URL_Forms_Prefix + "/text-area-input";
     public const string Docs_URL_TimeInput = Docs_URL_Forms_Prefix + "/time-input";

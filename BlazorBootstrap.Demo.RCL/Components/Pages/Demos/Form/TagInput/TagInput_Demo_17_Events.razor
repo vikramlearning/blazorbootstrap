@@ -1,0 +1,31 @@
+<div class="mb-3">
+    <label class="form-label" for="events-tags">Tags</label>
+    <TagInput Id="events-tags"
+              Value="tags"
+              ValueChanged="OnTagsChanged"
+              OnTagAdded="OnTagAdded"
+              OnTagRemoved="OnTagRemoved"
+              Placeholder="Add, paste or remove tags" />
+</div>
+<ul>
+    @foreach (var entry in log)
+    {
+        <li>@entry</li>
+    }
+</ul>
+
+@code {
+    private List<string>? tags; // starts with no list: the first tag creates one
+    private readonly List<string> log = new();
+
+    private void OnTagsChanged(List<string>? value)
+    {
+        var isNewList = !ReferenceEquals(value, tags);
+        tags = value; // this is mandatory
+        log.Add($"ValueChanged: {value?.Count ?? 0} tags ({(isNewList ? "new list" : "same list")})");
+    }
+
+    private void OnTagAdded(string tag) => log.Add($"OnTagAdded: {tag}");
+
+    private void OnTagRemoved(string tag) => log.Add($"OnTagRemoved: {tag}");
+}

@@ -74,9 +74,9 @@ public partial class AiPromptForm : ComponentBase, IDisposable
 
     #region Internal Methods
 
-    /// <summary>Splits the tags field like the state does: by comma, trimmed, lower case, empty ones dropped, each once.</summary>
-    internal static List<string> ParseTags(string? value) =>
-        (value ?? string.Empty).Split(',').Select(tag => tag.Trim().ToLowerInvariant()).Where(tag => tag.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+    /// <summary>Prepares the tags like the state does: trimmed, lower case, empty ones dropped, each once.</summary>
+    internal static List<string> NormalizeTags(IEnumerable<string>? tags) =>
+        (tags ?? Enumerable.Empty<string>()).Select(tag => tag.Trim().ToLowerInvariant()).Where(tag => tag.Length > 0).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>Returns what is wrong with the tags in words, or <see langword="null" /> when the state would accept them.</summary>
     internal static string? TagsProblem(IReadOnlyList<string> tags)
@@ -103,6 +103,12 @@ public partial class AiPromptForm : ComponentBase, IDisposable
     [GeneratedRegex("^[a-z0-9][a-z0-9-]*$", RegexOptions.CultureInvariant)]
     private static partial Regex TagPattern();
 
+    /// <summary>Refuses a tag the state would refuse, as it is typed; capitals are fine, because the save lowers them.</summary>
+    private static string? ValidateTag(string tag) =>
+        TagPattern().IsMatch(tag.ToLowerInvariant())
+            ? null
+            : "Use letters, digits, and hyphens, starting with a letter or digit, like \"code-review\".";
+
     private void ClearError()
     {
         errorMessage = errorText = null;
@@ -127,7 +133,7 @@ public partial class AiPromptForm : ComponentBase, IDisposable
             Category = prompt?.Category,
             Text = prompt?.Text ?? string.Empty,
             VariablesText = prompt is null ? string.Empty : string.Join(", ", prompt.Variables),
-            TagsText = prompt is null ? string.Empty : string.Join(", ", prompt.Tags),
+            Tags = prompt is null ? new List<string>() : prompt.Tags.ToList(),
             Publish = prompt?.IsPublished ?? false,
         };
 
@@ -161,7 +167,7 @@ public partial class AiPromptForm : ComponentBase, IDisposable
         if (!await editContext.ValidateAsync() || !titleFree || form.Category is not { } category)
             return;
 
-        var input = new AiPromptInput(form.Title, form.Text, category, AiPromptText.ParseVariables(form.VariablesText), ParseTags(form.TagsText), Shared && form.Publish);
+        var input = new AiPromptInput(form.Title, form.Text, category, AiPromptText.ParseVariables(form.VariablesText), NormalizeTags(form.Tags), Shared && form.Publish);
         var existing = Prompt;
         var result = State.SavePrompt(existing?.Id ?? 0, input, Shared, out var saved);
 
@@ -277,7 +283,7 @@ public partial class AiPromptForm : ComponentBase, IDisposable
 
         public bool Publish { get; set; }
 
-        public string TagsText { get; set; } = string.Empty;
+        public List<string>? Tags { get; set; } = new();
 
         [Required(ErrorMessage = "Write the prompt text: what you'd type in the chat.")]
         [StringLength(AiState.MaxPromptTextLength, MinimumLength = AiState.MinPromptTextLength, ErrorMessage = "Use 10 to 4,000 characters for the prompt text.")]
@@ -300,8 +306,8 @@ public partial class AiPromptForm : ComponentBase, IDisposable
             if (AiPromptText.VariablesProblem(Text, variables) is { } variablesProblem)
                 yield return new ValidationResult(variablesProblem, new[] { nameof(VariablesText) });
 
-            if (TagsProblem(ParseTags(TagsText)) is { } tagsProblem)
-                yield return new ValidationResult(tagsProblem, new[] { nameof(TagsText) });
+            if (TagsProblem(NormalizeTags(Tags)) is { } tagsProblem)
+                yield return new ValidationResult(tagsProblem, new[] { nameof(Tags) });
         }
     }
 

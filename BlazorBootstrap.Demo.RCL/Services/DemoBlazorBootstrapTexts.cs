@@ -98,6 +98,32 @@ public sealed class DemoBlazorBootstrapTexts : BlazorBootstrapTexts
 
     public override string TableEmptyText => Dutch("Geen gegevens", base.TableEmptyText);
 
+    public override string TagInputCustomValueNotAllowedText => Dutch("Kies een waarde uit de suggesties.", base.TagInputCustomValueNotAllowedText);
+
+    public override string TagInputDuplicateTagTextFormat => Dutch("“{0}” is al toegevoegd.", base.TagInputDuplicateTagTextFormat);
+
+    public override string TagInputEmptyText => Dutch("Geen suggesties gevonden.", base.TagInputEmptyText);
+
+    public override string TagInputLoadingText => Dutch("Laden...", base.TagInputLoadingText);
+
+    public override string TagInputMaxLengthTextFormat => Dutch("Een label mag maximaal {0} tekens lang zijn.", base.TagInputMaxLengthTextFormat);
+
+    public override string TagInputMaxTagsTextFormat => Dutch("U kunt maximaal {0} labels toevoegen.", base.TagInputMaxTagsTextFormat);
+
+    public override string TagInputRemoveTagAriaLabelFormat => Dutch("Label verwijderen: {0}", base.TagInputRemoveTagAriaLabelFormat);
+
+    public override string TagInputSuggestionListAriaLabel => Dutch("Suggesties", base.TagInputSuggestionListAriaLabel);
+
+    public override string TagInputTagAddedTextFormat => Dutch("{0} toegevoegd", base.TagInputTagAddedTextFormat);
+
+    public override string TagInputTagCountTextFormat => Dutch("{0} van {1} labels", base.TagInputTagCountTextFormat);
+
+    public override string TagInputTagRemovedTextFormat => Dutch("{0} verwijderd", base.TagInputTagRemovedTextFormat);
+
+    public override string TagInputTagSelectedTextFormat => Dutch("{0} geselecteerd, druk nogmaals op Backspace om het te verwijderen", base.TagInputTagSelectedTextFormat);
+
+    public override string TagInputValuesNotAddedTextFormat => Dutch("Niet toegevoegd: {0}", base.TagInputValuesNotAddedTextFormat);
+
     public override string ThemeSwitcherAutoText => Dutch("Automatisch", base.ThemeSwitcherAutoText);
 
     public override string ThemeSwitcherDarkText => Dutch("Donker", base.ThemeSwitcherDarkText);

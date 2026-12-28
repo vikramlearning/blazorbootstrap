@@ -1,0 +1,13 @@
+<div class="mb-3">
+    <label class="form-label" for="validate-tag-tags">Slugs</label>
+    <TagInput Id="validate-tag-tags" @bind-Value="slugs" ValidateTag="ValidateSlug" Placeholder="Letters, numbers and hyphens" />
+</div>
+
+@code {
+    private List<string>? slugs = new() { "blazor", "dotnet" };
+
+    private static string? ValidateSlug(string value) =>
+        System.Text.RegularExpressions.Regex.IsMatch(value, "^[A-Za-z0-9][A-Za-z0-9-]*$")
+            ? null
+            : "Use letters, numbers and hyphens only.";
+}

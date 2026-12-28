@@ -1,0 +1,32 @@
+<div class="mb-3">
+    <label class="form-label" for="translations-tags">Labels (Nederlands)</label>
+    <TagInput Id="translations-tags"
+              @bind-Value="labels"
+              MaxTags="3"
+              DataProvider="GetSuggestionsAsync"
+              Placeholder="Voeg een label toe"
+              RemoveTagAriaLabelFormat="Label verwijderen: {0}"
+              TagAddedTextFormat="{0} toegevoegd"
+              TagRemovedTextFormat="{0} verwijderd"
+              TagSelectedTextFormat="{0} geselecteerd, druk nogmaals op Backspace om het te verwijderen"
+              DuplicateTagTextFormat="“{0}” is al toegevoegd."
+              MaxTagsTextFormat="U kunt maximaal {0} labels toevoegen."
+              MaxLengthTextFormat="Een label mag maximaal {0} tekens lang zijn."
+              CustomValueNotAllowedText="Kies een waarde uit de suggesties."
+              ValuesNotAddedTextFormat="Niet toegevoegd: {0}"
+              TagCountTextFormat="{0} van {1} labels"
+              LoadingText="Laden..."
+              EmptyText="Geen suggesties gevonden."
+              SuggestionListAriaLabel="Suggesties" />
+</div>
+
+@code {
+    private List<string>? labels = new() { "fout", "documentatie" };
+    private static readonly string[] options = { "fout", "documentatie", "functie", "vraag", "verbetering" };
+
+    private Task<TagInputDataProviderResult> GetSuggestionsAsync(TagInputDataProviderRequest request) =>
+        Task.FromResult(new TagInputDataProviderResult
+        {
+            Data = options.Where(o => o.Contains(request.Text, StringComparison.OrdinalIgnoreCase))
+        });
+}

@@ -1,0 +1,18 @@
+<div class="mb-3">
+    <label class="form-label" for="sizes-small-tags">Small</label>
+    <TagInput Id="sizes-small-tags" @bind-Value="smallTags" Size="TagInputSize.Small" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="sizes-default-tags">Default</label>
+    <TagInput Id="sizes-default-tags" @bind-Value="defaultTags" />
+</div>
+<div class="mb-3">
+    <label class="form-label" for="sizes-large-tags">Large</label>
+    <TagInput Id="sizes-large-tags" @bind-Value="largeTags" Size="TagInputSize.Large" />
+</div>
+
+@code {
+    private List<string>? smallTags = new() { "blazor", "dotnet" };
+    private List<string>? defaultTags = new() { "blazor", "dotnet" };
+    private List<string>? largeTags = new() { "blazor", "dotnet" };
+}

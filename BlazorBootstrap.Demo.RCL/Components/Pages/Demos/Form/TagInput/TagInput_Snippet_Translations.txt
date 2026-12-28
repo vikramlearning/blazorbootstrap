@@ -1,0 +1,17 @@
+﻿// Your app-wide text set (see the Localization page)
+public class AppBlazorBootstrapTexts : BlazorBootstrapTexts
+{
+    public override string TagInputCustomValueNotAllowedText => localizer["Choose a value from the suggestions."];
+    public override string TagInputDuplicateTagTextFormat => localizer["“{0}” is already added."];
+    public override string TagInputEmptyText => localizer["No suggestions found."];
+    public override string TagInputLoadingText => localizer["Loading..."];
+    public override string TagInputMaxLengthTextFormat => localizer["A tag can be up to {0} characters."];
+    public override string TagInputMaxTagsTextFormat => localizer["You can add up to {0} tags."];
+    public override string TagInputRemoveTagAriaLabelFormat => localizer["Remove tag: {0}"];
+    public override string TagInputSuggestionListAriaLabel => localizer["Suggestions"];
+    public override string TagInputTagAddedTextFormat => localizer["{0} added"];
+    public override string TagInputTagCountTextFormat => localizer["{0} of {1} tags"];
+    public override string TagInputTagRemovedTextFormat => localizer["{0} removed"];
+    public override string TagInputTagSelectedTextFormat => localizer["{0} selected, press Backspace again to remove it"];
+    public override string TagInputValuesNotAddedTextFormat => localizer["Not added: {0}"];
+}
