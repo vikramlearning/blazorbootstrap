@@ -38,8 +38,9 @@ else
             </div>
         </div>
 
-        @* Always rendered and focusable, so an action is announced and focus has somewhere to go. *@
-        <p class="small fw-semibold mb-3" role="status" tabindex="-1" @ref="statusRegion">@statusMessage</p>
+        @* Always rendered and focusable, so an action is announced and focus has somewhere to go. A message that a toast
+           also announces stays outside the live region, so it isn't announced twice. *@
+        <p class="small fw-semibold mb-3" tabindex="-1" @ref="statusRegion"><span role="status">@(isStatusInToast ? null : statusMessage)</span>@(isStatusInToast ? statusMessage : null)</p>
 
         @* Static tab titles: Tabs does not re-render titles, so a live count would go stale. *@
         <Tabs NavStyle="NavStyle.Underline" @key="Ticket.Id">

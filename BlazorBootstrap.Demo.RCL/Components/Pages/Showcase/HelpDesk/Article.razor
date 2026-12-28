@@ -34,7 +34,8 @@ else
                         <Button Color="ButtonColor.Secondary" Outline="true" Size="ButtonSize.Small" @onclick="() => Vote(false)">
                             <Icon Name="IconName.HandThumbsDown" class="me-1" aria-hidden="true" />No
                         </Button>
-                        <span class="small text-body-secondary" role="status">@VoteText</span>
+                        @* Not a live region: the "Feedback saved" toast is announced. *@
+                        <span class="small text-body-secondary">@VoteText</span>
                     </div>
                 </section>
             </article>
