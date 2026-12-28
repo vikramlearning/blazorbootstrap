@@ -2,22 +2,23 @@
 @page "/showcase/monitoring/console/admin/services/{Id}"
 @layout ConsoleLayout
 
-@{
-    var service = Service;
-}
-
 @if (leaving)
 {
-    @* The service was just deleted and the list is loading: no not-found flash in between. *@
+    @* The service was just deleted and the list is loading: no not-found flash in between. The toast announces it. *@
     <PageTitle>Manage services · @MonitoringSeedData.ProductName</PageTitle>
-    <p class="visually-hidden" role="status">The service is deleted. Going back to the list.</p>
+    <p class="visually-hidden">The service is deleted. Going back to the list.</p>
 }
 else
 {
-    <PageTitle>@(Id is null ? "Add service" : service is null ? "Service not found" : $"Edit {service.Name}") · @MonitoringSeedData.ProductName</PageTitle>
+    <PageTitle>@(Id is null ? "Add service" : Service is null ? "Service not found" : $"Edit {Service.Name}") · @MonitoringSeedData.ProductName</PageTitle>
 
     <div class="container-fluid px-lg-4">
         <ShowcaseRoleGuard Roles="@MonitoringSeedData.AdminRole" SignInPath="@MonitoringLayout.SignInPath">
+            @{
+                // Read here, not outside the guard: the guard can render this content again on its own, and a service read
+                // earlier may be deleted by then.
+                var service = Service;
+            }
             @if (Id is not null && service is null)
             {
                 <section class="mw-not-found" aria-labelledby="mw-svced-missing-title">

@@ -182,12 +182,18 @@ public partial class AdminServiceEdit : ComponentBase, IDisposable
 
         var blockers = AdminServices.DeleteBlockers(State, service);
         var consequence = AdminServices.DeleteConsequence(State, service);
+
+        // The page lets go of the service before it is deleted, so its not-found screen never flashes.
+        leaving = true;
+        StateHasChanged();
+
         var result = State.DeleteService(service.Id);
+        leaving = result == MonitoringResult.Ok;
+
         var message = AdminServices.DeleteMessage(result, service, blockers, consequence, service.IsPublic);
 
         if (result == MonitoringResult.Ok)
         {
-            leaving = true;
             Toasts.Notify(new ToastMessage(ToastType.Success, IconName.Trash3, "Service deleted", message));
             Navigation.NavigateTo(AdminServices.ListUrl);
 

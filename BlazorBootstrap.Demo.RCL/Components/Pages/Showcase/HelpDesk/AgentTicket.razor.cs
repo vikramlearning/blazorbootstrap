@@ -55,6 +55,9 @@ public partial class AgentTicket : ComponentBase, IDisposable
 
     private bool isInternalNote;
 
+    /// <summary>The status message is also in a toast, which announces it.</summary>
+    private bool isStatusInToast;
+
     private int? loadedId;
 
     private string? replyError;
@@ -122,7 +125,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
     [GeneratedRegex("<[^>]*>", RegexOptions.CultureInvariant)]
     private static partial Regex TagPattern();
 
-    /// <summary>The button disables itself, so focus moves to the status message, which also announces the change.</summary>
+    /// <summary>The button disables itself, so focus moves to the status message.</summary>
     private async Task AssignToMeAsync()
     {
         if (Ticket is not { } ticket || IsMine)
@@ -131,7 +134,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
         if (!State.Assign(ticket, State.AgentName))
             return;
 
-        SetStatus($"Ticket #{ticket.Id} is assigned to you.");
+        SetStatus($"Ticket #{ticket.Id} is assigned to you.", isInToast: true);
         Toasts.Notify(new ToastMessage(ToastType.Info, IconName.PersonCheck, "Assigned", statusText!));
 
         await Task.Yield();
@@ -314,7 +317,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
             return;
         }
 
-        SetStatus(isInternalNote ? "Internal note added." : $"Reply sent to {ticket.CustomerName}. The ticket is now {ticket.Status}.");
+        SetStatus(isInternalNote ? "Internal note added." : $"Reply sent to {ticket.CustomerName}. The ticket is now {ticket.Status}.", isInToast: true);
         Toasts.Notify(new ToastMessage(ToastType.Success, isInternalNote ? IconName.Lock : IconName.Send, isInternalNote ? "Note added" : "Reply sent", statusText!));
 
         editorValue = EmptyReply;
@@ -333,9 +336,13 @@ public partial class AgentTicket : ComponentBase, IDisposable
         replyError = replyErrors == 1 ? message : FormattableString.Invariant($"{message} ({replyErrors})");
     }
 
-    /// <summary>Shows a status message; the same message again gets a counter, so a screen reader announces it again.</summary>
-    private void SetStatus(string message)
+    /// <summary>
+    /// Shows a status message; the same message again gets a counter, so a screen reader announces it again. A message
+    /// that a toast also shows is left to the toast to announce.
+    /// </summary>
+    private void SetStatus(string message, bool isInToast = false)
     {
+        isStatusInToast = isInToast;
         statusCount = message == statusText ? statusCount + 1 : 1;
         statusText = message;
         statusMessage = statusCount == 1 ? message : FormattableString.Invariant($"{message} ({statusCount})");
@@ -352,7 +359,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
             if (!State.Reopen(ticket))
                 return;
 
-            SetStatus($"Ticket #{ticket.Id} is open again.");
+            SetStatus($"Ticket #{ticket.Id} is open again.", isInToast: true);
             Toasts.Notify(new ToastMessage(ToastType.Info, IconName.ArrowCounterclockwise, "Reopened", statusText!));
         }
         else
@@ -360,7 +367,7 @@ public partial class AgentTicket : ComponentBase, IDisposable
             if (!State.Resolve(ticket))
                 return;
 
-            SetStatus($"Ticket #{ticket.Id} is resolved ({HelpDeskDisplay.SlaText(State, ticket)}).");
+            SetStatus($"Ticket #{ticket.Id} is resolved ({HelpDeskDisplay.SlaText(State, ticket)}).", isInToast: true);
             Toasts.Notify(new ToastMessage(ToastType.Success, IconName.CheckCircle, "Resolved", statusText!));
         }
     }

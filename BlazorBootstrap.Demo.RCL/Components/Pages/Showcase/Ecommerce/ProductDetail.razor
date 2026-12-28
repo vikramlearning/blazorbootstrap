@@ -99,7 +99,8 @@ else
                     {
                         <p class="small ec-sale-text mb-3">Only @Product.Stock left in stock.</p>
                     }
-                    <p class="small text-body-secondary" role="status">@addedMessage</p>
+                    @* Not a live region: the toast with the same text is announced. *@
+                    <p class="small text-body-secondary">@addedMessage</p>
                 }
 
                 <ul class="list-unstyled small mt-3 mb-0">

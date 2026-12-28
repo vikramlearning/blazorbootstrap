@@ -9,8 +9,8 @@
 
 @if (leaving)
 {
-    @* The lesson was just deleted and the course editor is loading: no not-found flash in between. *@
-    <p class="visually-hidden" role="status">The lesson is deleted. Going back to the course.</p>
+    @* The lesson was just deleted and the course editor is loading: no not-found flash in between. The toast announces it. *@
+    <p class="visually-hidden">The lesson is deleted. Going back to the course.</p>
 }
 else if (course is null)
 {

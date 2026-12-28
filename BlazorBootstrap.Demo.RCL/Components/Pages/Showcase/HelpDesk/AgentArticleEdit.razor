@@ -8,8 +8,8 @@
 
 @if (leaving)
 {
-    @* The article was just deleted and the list is loading: no not-found flash in between. *@
-    <p class="visually-hidden" role="status">The article is deleted. Going back to the list.</p>
+    @* The article was just deleted and the list is loading: no not-found flash in between. The toast announces it. *@
+    <p class="visually-hidden">The article is deleted. Going back to the list.</p>
 }
 else if (Id is not null && article is null)
 {
