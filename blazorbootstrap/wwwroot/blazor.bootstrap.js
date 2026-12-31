@@ -793,7 +793,7 @@ window.blazorBootstrap = {
                 let parent = eventEl.parentElement;
                 let isBlock = parent.classList.contains('bb-calendar-day-column');
 
-                if (!isBlock && !parent.classList.contains('bb-calendar-month-week') && !parent.classList.contains('bb-calendar-allday'))
+                if (!isBlock && !parent.classList.contains('bb-calendar-events'))
                     return;
 
                 let mode = calendar.getEventDragMode(instance, eventEl, isBlock, event);

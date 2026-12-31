@@ -42,7 +42,7 @@ public partial class CalendarTimeGridView<TItem> : BlazorBootstrapComponentBase
 
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"top: calc(var(--bb-calendar-slot-height) * {top:0.####}); height: calc(var(--bb-calendar-slot-height) * {height:0.####} - 1px); inset-inline-start: {block.Column * width:0.####}%; width: calc({width:0.####}% - 2px);");
+            $"top: calc(var(--bb-calendar-slot-height) * {top:0.####}); height: calc(var(--bb-calendar-slot-height) * {height:0.####}); inset-inline-start: {block.Column * width:0.####}%; width: {width:0.####}%;");
     }
 
     private string GetColumnClass(DateOnly day)

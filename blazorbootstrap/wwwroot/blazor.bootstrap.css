@@ -611,7 +611,8 @@ table button.dropdown-toggle.bb-grid-filter::after {
 
 /* calendar - Bootstrap classes style the toolbar, buttons, text, and event colors; these rules draw the month grid.
    Each week row is a grid of seven day columns: row 1 holds the day numbers, the rows below hold event lanes.
-   Day cells span every row; events and "+N more" are placed on top of them by column and lane. */
+   Day cells span every row; events and "+N more" are placed on top of them by column and lane.
+   The rows and the cell that only give assistive technology the table structure have no box: bb-calendar-contents. */
 .bb-calendar {
     --bb-calendar-line-color: var(--bs-border-color);
     --bb-calendar-day-number-height: 1.75rem;
@@ -619,6 +620,8 @@ table button.dropdown-toggle.bb-grid-filter::after {
     --bb-calendar-event-gap: 2px;
     --bb-calendar-event-font-size: .8125rem;
 }
+
+.bb-calendar-contents { display: contents; }
 
 .bb-calendar-month-header,
 .bb-calendar-month-week {
@@ -651,8 +654,7 @@ table button.dropdown-toggle.bb-grid-filter::after {
 
 .bb-calendar-month-week {
     grid-template-rows: var(--bb-calendar-day-number-height);
-    grid-auto-rows: var(--bb-calendar-month-row-height, var(--bb-calendar-event-height));
-    row-gap: var(--bb-calendar-month-row-gap, var(--bb-calendar-event-gap));
+    grid-auto-rows: var(--bb-calendar-month-row-height, calc(var(--bb-calendar-event-height) + var(--bb-calendar-event-gap)));
     border-top: var(--bs-border-width) solid var(--bb-calendar-line-color);
 }
 
@@ -700,6 +702,15 @@ table button.dropdown-toggle.bb-grid-filter::after {
     line-height: var(--bb-calendar-event-height);
 }
 
+/* The gap between two event rows is a transparent border of the events, half above and half below. Each is then 24px tall to
+   click or tap, as WCAG 2.5.8 asks, and looks as tall as its --bb-calendar-event-height. */
+.bb-calendar-events > .bb-calendar-event,
+.bb-calendar-events > .bb-calendar-more {
+    height: calc(var(--bb-calendar-event-height) + var(--bb-calendar-event-gap));
+    border-block: calc(var(--bb-calendar-event-gap) / 2) solid transparent !important;
+    background-clip: padding-box;
+}
+
 /* The full event list of a day opens over its cell, and the jump-to-date picker below the title; the backdrop closes either on an outside click.
    Both are plain positioned boxes, not Bootstrap dropdown menus: Bootstrap handles the arrow and Escape keys inside a dropdown menu and expects its toggle button.
    In the compact layout the picker is placed from the toolbar's start edge instead of the title, so it stays inside a narrow screen wherever the title wraps to. */
@@ -707,6 +718,10 @@ table button.dropdown-toggle.bb-grid-filter::after {
 .bb-calendar-popup-backdrop { position: fixed; inset: 0; z-index: 1000; cursor: default; }
 
 .bb-calendar-toolbar { position: relative; }
+
+/* On a dark body Bootstrap's outline text is below 4.5:1, so the toolbar and its picker use the button group's theme-aware colors. */
+.bb-calendar-toolbar .btn-outline-primary { --bs-btn-color: var(--bb-button-group-outline-primary-color); --bs-btn-border-color: var(--bb-button-group-outline-primary-color); }
+.bb-calendar-toolbar .btn-outline-secondary { --bs-btn-color: var(--bb-button-group-outline-secondary-color); --bs-btn-border-color: var(--bb-button-group-outline-secondary-color); }
 
 .bb-calendar-title-wrap { position: var(--bb-calendar-title-position, relative); min-width: 0; margin-inline-end: auto; }
 
@@ -736,9 +751,9 @@ table button.dropdown-toggle.bb-grid-filter::after {
 
 .bb-calendar-view-select { display: var(--bb-calendar-compact-display, none); }
 
-.bb-calendar-month-week > .bb-calendar-event { display: var(--bb-calendar-full-display, flex) !important; }
+.bb-calendar-month-week .bb-calendar-events > .bb-calendar-event { display: var(--bb-calendar-full-display, flex) !important; }
 
-.bb-calendar-month-week > .bb-calendar-more { display: var(--bb-calendar-full-display, block); }
+.bb-calendar-month-week .bb-calendar-events > .bb-calendar-more { display: var(--bb-calendar-full-display, block); }
 
 .bb-calendar-day-marker {
     display: var(--bb-calendar-compact-display, none);
@@ -753,23 +768,23 @@ table button.dropdown-toggle.bb-grid-filter::after {
 }
 
 @media (max-width: 575.98px) {
-    .bb-calendar.bb-calendar-compact-sm { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-month-row-gap: 0px; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
+    .bb-calendar.bb-calendar-compact-sm { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
 }
 
 @media (max-width: 767.98px) {
-    .bb-calendar.bb-calendar-compact-md { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-month-row-gap: 0px; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
+    .bb-calendar.bb-calendar-compact-md { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
 }
 
 @media (max-width: 991.98px) {
-    .bb-calendar.bb-calendar-compact-lg { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-month-row-gap: 0px; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
+    .bb-calendar.bb-calendar-compact-lg { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
 }
 
 @media (max-width: 1199.98px) {
-    .bb-calendar.bb-calendar-compact-xl { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-month-row-gap: 0px; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
+    .bb-calendar.bb-calendar-compact-xl { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
 }
 
 @media (max-width: 1399.98px) {
-    .bb-calendar.bb-calendar-compact-xxl { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-month-row-gap: 0px; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
+    .bb-calendar.bb-calendar-compact-xxl { --bb-calendar-full-display: none; --bb-calendar-compact-display: block; --bb-calendar-title-position: static; --bb-calendar-month-row-height: .25rem; --bb-calendar-day-align: center; --bb-calendar-day-min-width: 5.5rem; --bb-calendar-time-column-width: 3.25rem; --bb-calendar-agenda-time-width: 6.5rem; }
 }
 
 .bb-calendar-more-list {
@@ -825,15 +840,14 @@ table button.dropdown-toggle.bb-grid-filter::after {
 .bb-calendar-timegrid-scrollable > .bb-calendar-allday { overflow-y: hidden; scrollbar-gutter: stable; }
 
 .bb-calendar-allday {
-    grid-auto-rows: var(--bb-calendar-event-height);
-    row-gap: var(--bb-calendar-event-gap);
-    padding-block: var(--bb-calendar-event-gap);
+    grid-auto-rows: calc(var(--bb-calendar-event-height) + var(--bb-calendar-event-gap));
+    padding-block: calc(var(--bb-calendar-event-gap) / 2);
 }
 
 /* The cells fill the row behind the events, including the row's own padding, so a click anywhere reaches a day. */
-.bb-calendar-allday-cell { margin-block: calc(var(--bb-calendar-event-gap) * -1); cursor: pointer; }
+.bb-calendar-allday-cell { margin-block: calc(var(--bb-calendar-event-gap) / -2); cursor: pointer; }
 
-.bb-calendar-allday-label { padding: 0 .375rem; text-align: end; line-height: var(--bb-calendar-event-height); }
+.bb-calendar-allday-label { padding: 0 .375rem; text-align: end; line-height: calc(var(--bb-calendar-event-height) + var(--bb-calendar-event-gap)); }
 
 .bb-calendar-time-label {
     height: var(--bb-calendar-slot-height);
@@ -855,9 +869,13 @@ table button.dropdown-toggle.bb-grid-filter::after {
 
 .bb-calendar-slot:first-child { border-top: 0; }
 
+/* An event covers its slots completely, so no strip of a slot is left to click beside it; its transparent border keeps the thin gap around it. */
 .bb-calendar-timegrid-event {
     position: absolute;
-    margin-inline: 1px;
+    margin-inline: 0;
+    border: solid transparent !important;
+    border-width: 0 1px 1px !important;
+    background-clip: padding-box;
     padding-block: 1px;
     line-height: 1.25;
 }
@@ -916,8 +934,8 @@ table button.dropdown-toggle.bb-grid-filter::after {
     user-select: none;
 }
 
-.bb-calendar-movable .bb-calendar-month-week > .bb-calendar-event,
-.bb-calendar-movable .bb-calendar-allday > .bb-calendar-event,
+.bb-calendar-movable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event,
+.bb-calendar-movable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event,
 .bb-calendar-movable .bb-calendar-day-column > .bb-calendar-event { cursor: grab; }
 
 /* The two ends of an event resize it: top and bottom in a day column, start and end in a row of days.
@@ -935,10 +953,10 @@ table button.dropdown-toggle.bb-grid-filter::after {
 
 .bb-calendar-resizable .bb-calendar-day-column > .bb-calendar-event::after { bottom: 0; }
 
-.bb-calendar-resizable .bb-calendar-month-week > .bb-calendar-event[data-bb-bar="true"]::before,
-.bb-calendar-resizable .bb-calendar-month-week > .bb-calendar-event[data-bb-bar="true"]::after,
-.bb-calendar-resizable .bb-calendar-allday > .bb-calendar-event::before,
-.bb-calendar-resizable .bb-calendar-allday > .bb-calendar-event::after {
+.bb-calendar-resizable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event[data-bb-bar="true"]::before,
+.bb-calendar-resizable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event[data-bb-bar="true"]::after,
+.bb-calendar-resizable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event::before,
+.bb-calendar-resizable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event::after {
     content: "";
     position: absolute;
     top: 0;
@@ -947,16 +965,16 @@ table button.dropdown-toggle.bb-grid-filter::after {
     cursor: ew-resize;
 }
 
-.bb-calendar-resizable .bb-calendar-month-week > .bb-calendar-event[data-bb-bar="true"]::before,
-.bb-calendar-resizable .bb-calendar-allday > .bb-calendar-event::before { inset-inline-start: 0; }
+.bb-calendar-resizable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event[data-bb-bar="true"]::before,
+.bb-calendar-resizable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event::before { inset-inline-start: 0; }
 
-.bb-calendar-resizable .bb-calendar-month-week > .bb-calendar-event[data-bb-bar="true"]::after,
-.bb-calendar-resizable .bb-calendar-allday > .bb-calendar-event::after { inset-inline-end: 0; }
+.bb-calendar-resizable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event[data-bb-bar="true"]::after,
+.bb-calendar-resizable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event::after { inset-inline-end: 0; }
 
-.bb-calendar-resizable .bb-calendar-month-week > .bb-calendar-event.bb-calendar-event-continues-before[data-bb-bar="true"]::before,
-.bb-calendar-resizable .bb-calendar-allday > .bb-calendar-event.bb-calendar-event-continues-before::before,
-.bb-calendar-resizable .bb-calendar-month-week > .bb-calendar-event.bb-calendar-event-continues-after[data-bb-bar="true"]::after,
-.bb-calendar-resizable .bb-calendar-allday > .bb-calendar-event.bb-calendar-event-continues-after::after { display: none; }
+.bb-calendar-resizable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event.bb-calendar-event-continues-before[data-bb-bar="true"]::before,
+.bb-calendar-resizable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event.bb-calendar-event-continues-before::before,
+.bb-calendar-resizable .bb-calendar-month-week .bb-calendar-events > .bb-calendar-event.bb-calendar-event-continues-after[data-bb-bar="true"]::after,
+.bb-calendar-resizable .bb-calendar-allday .bb-calendar-events > .bb-calendar-event.bb-calendar-event-continues-after::after { display: none; }
 
 .bb-calendar-dragging,
 .bb-calendar-dragging * {
