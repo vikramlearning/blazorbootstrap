@@ -1,0 +1,36 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<Section Size="HeadingSize.H2" Name="Database query" PageUrl="@pageUrl" Link="database-query">
+    <div class="mb-3">
+        The filter runs in the database, so only matching rows are read. This demo uses an EF Core database that lives in memory.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Call <code>ApplyTo</code> on the filter with an EF Core query, and list the properties a filter may use.</li>
+                <li>Load the rows again in <code>@@bind-Value:after</code>.</li>
+                <li>To combine the filter with conditions of your own, use <code>filter.ToExpression&lt;TItem&gt;(...)</code>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Database_Query)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_DatabaseQuery;
+    private const string pageTitle = "Blazor Advanced Filter - Database Query";
+    private const string pageDescription = "The Blazor Advanced Filter component is a filter bar with a rule builder for any table, grid, list or page. The example below runs the filter in the database with EF Core, so only matching rows are read.";
+    private const string metaTitle = "Blazor Advanced Filter EF Core query example";
+    private const string metaDescription = "Live Blazor Advanced Filter example with source code: run the filter in the database as an EF Core query, so only matching rows are read.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

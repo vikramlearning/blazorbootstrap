@@ -1,0 +1,36 @@
+@attribute [Route(pageUrl)]
+@layout DocsMainLayout
+
+<DocsPageHeadSection PageUrl="@pageUrl"
+                     PageTitle="@pageTitle"
+                     PageDescription="@pageDescription"
+                     MetaTitle="@metaTitle"
+                     MetaDescription="@metaDescription"
+                     ImageUrl="@imageUrl" />
+
+<DemoLink Href="@DemoRouteConstants.Demos_URL_AdvancedFilter_Overview" />
+
+<Section Class="p-0" Size="HeadingSize.H3" Name="Screenshot" PageUrl="@pageUrl" Link="screenshot">
+    <img src="@imageUrl" class="img-fluid" alt="@metaTitle" />
+</Section>
+
+<Section Class="p-0" Size="HeadingSize.H3" Name="AdvancedFilter Parameters" PageUrl="@pageUrl" Link="advanced-filter-parameters">
+    <DocxTable TItem="AdvancedFilter<object>" DocType="DocType.Parameters" />
+</Section>
+
+<Section Class="p-0" Size="HeadingSize.H3" Name="AdvancedFilter Events" PageUrl="@pageUrl" Link="advanced-filter-events">
+    <DocxTable TItem="AdvancedFilter<object>" DocType="DocType.Events" />
+</Section>
+
+<Section Class="p-0" Size="HeadingSize.H3" Name="AdvancedFilterField Parameters" PageUrl="@pageUrl" Link="advanced-filter-field-parameters">
+    <DocxTable TItem="AdvancedFilterField<object>" DocType="DocType.Parameters" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Docs_URL_AdvancedFilter;
+    private const string pageTitle = "AdvancedFilter";
+    private const string pageDescription = "This documentation provides a comprehensive reference for the <code>AdvancedFilter</code> and <code>AdvancedFilterField</code> components, guiding you through their configuration options.";
+    private const string metaTitle = "Blazor AdvancedFilter Component";
+    private const string metaDescription = "This documentation provides a comprehensive reference for the AdvancedFilter and AdvancedFilterField components, guiding you through their configuration options.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

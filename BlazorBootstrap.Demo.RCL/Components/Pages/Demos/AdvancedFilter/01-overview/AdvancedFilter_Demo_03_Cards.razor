@@ -1,0 +1,42 @@
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" AllowSearch="true" />
+</AdvancedFilter>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    @foreach (var order in FilteredOrders)
+    {
+        <div class="col" @key="order.Id">
+            <Card Class="h-100">
+                <CardBody>
+                    <div class="fw-semibold">@order.Customer?.Name</div>
+                    <div class="text-body-secondary mb-2">@order.Customer?.City</div>
+                    <Badge Color="BadgeColor.Secondary">@order.Status</Badge>
+                    <span class="ms-2">@order.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</span>
+                </CardBody>
+            </Card>
+        </div>
+    }
+</div>
+
+@if (FilteredOrders.Count == 0)
+{
+    <p class="mb-0">No orders match this filter.</p>
+}
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All, new AdvancedFilterCondition("Amount", FilterOperator.LessThan, "500"));
+
+    private List<DemoOrder> FilteredOrders =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.Customer!.City).ToList();
+}

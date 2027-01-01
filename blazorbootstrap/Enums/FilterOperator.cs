@@ -77,5 +77,23 @@ public enum FilterOperator
     /// <summary>
     /// Clear the current filter.
     /// </summary>
-    Clear
+    Clear,
+
+    /// <summary>
+    /// Satisfied if the current value lies between two specified values, both included.
+    /// Used by an advanced filter; the <see cref="Grid{TItem}" /> and <see cref="AutoComplete{TItem}" /> filters do not support it.
+    /// </summary>
+    Between,
+
+    /// <summary>
+    /// Satisfied if the current value equals any of the specified values.
+    /// Used by an advanced filter; the <see cref="Grid{TItem}" /> and <see cref="AutoComplete{TItem}" /> filters do not support it.
+    /// </summary>
+    In,
+
+    /// <summary>
+    /// Satisfied if the current value equals none of the specified values.
+    /// Used by an advanced filter; the <see cref="Grid{TItem}" /> and <see cref="AutoComplete{TItem}" /> filters do not support it.
+    /// </summary>
+    NotIn
 }

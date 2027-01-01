@@ -1,0 +1,131 @@
+@using Microsoft.EntityFrameworkCore
+@implements IAsyncDisposable
+
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" @bind-Value:after="() => grid.ResetPageNumber()" Class="mb-3" aria-label="Filter orders">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.IsPriority" Text="Priority" />
+    <AdvancedFilterField Property="order => order.Customer!.Name" Text="Customer" Group="Customer" AllowSearch="true" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" Group="Customer" AllowSearch="true" />
+</AdvancedFilter>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <Button Color="ButtonColor.Primary" Size="ButtonSize.Small" Disabled="@(selectedOrders.Count == 0)" @onclick="MarkAsShippedAsync">Mark as shipped (@selectedOrders.Count)</Button>
+    <span role="status">@message</span>
+</div>
+
+<Grid @ref="grid"
+      TItem="DemoOrder"
+      DataProvider="LoadOrdersAsync"
+      AllowPaging="true"
+      PageSize="8"
+      AllowSorting="true"
+      AllowSelection="true"
+      SelectionMode="GridSelectionMode.Multiple"
+      @bind-SelectedItems="selectedOrders"
+      Class="table table-hover align-middle"
+      Responsive="true">
+    <GridColumns>
+        <GridColumn TItem="DemoOrder" HeaderText="Order" SortString="Id" SortKeySelector="order => order.Id" IsDefaultSortColumn="true" SortDirection="SortDirection.Descending">@context.Id</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Customer" Sortable="false">@context.Customer?.Name, @context.Customer?.City</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Status" Sortable="false">
+            <Badge Color="GetColor(context.Status)">@context.Status</Badge>
+            @if (context.IsPriority)
+            {
+                <Badge Color="BadgeColor.Danger" Class="ms-1">Priority</Badge>
+            }
+        </GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Ordered" SortString="OrderedOn" SortKeySelector="order => order.OrderedOn">@context.OrderedOn.ToString("MMM d, yyyy")</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Amount" SortString="Amount" SortKeySelector="order => order.Amount" HeaderTextAlignment="Alignment.End" TextAlignment="Alignment.End">@context.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</GridColumn>
+    </GridColumns>
+</Grid>
+
+@code {
+    // This demo keeps a database of its own in memory for each visitor. In your app, use your own DbContext.
+    private readonly string databaseName = Guid.NewGuid().ToString();
+    private Grid<DemoOrder> grid = default!;
+    private string? message;
+    private HashSet<DemoOrder> selectedOrders = new();
+
+    // Orders to send today: paid, and either large or marked as priority.
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.Equals, "Paid"),
+        new AdvancedFilterGroup(AdvancedFilterMatch.Any,
+            new AdvancedFilterCondition("Amount", FilterOperator.GreaterThanOrEquals, "1000"),
+            new AdvancedFilterCondition("IsPriority", FilterOperator.Equals, "true")));
+
+    private async Task<GridDataProviderResult<DemoOrder>> LoadOrdersAsync(GridDataProviderRequest<DemoOrder> request)
+    {
+        var current = filter;
+
+        await using var database = await DemoOrdersDbContext.CreateAsync(orderCount: 240, databaseName);
+
+        // The database filters, counts, sorts, and pages. Only the rows of one page are read.
+        var query = (current ?? new()).ApplyTo(database.Orders.AsNoTracking().Include(order => order.Customer),
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.IsPriority,
+            order => order.Customer!.Name,
+            order => order.Customer!.City);
+
+        var totalCount = await query.CountAsync(request.CancellationToken);
+        var sorting = request.Sorting?.FirstOrDefault();
+        var isDescending = sorting?.SortDirection == SortDirection.Descending;
+
+        query = sorting?.SortString switch
+        {
+            "Amount" => isDescending ? query.OrderByDescending(order => order.Amount) : query.OrderBy(order => order.Amount),
+            "OrderedOn" => isDescending ? query.OrderByDescending(order => order.OrderedOn) : query.OrderBy(order => order.OrderedOn),
+            _ => isDescending ? query.OrderByDescending(order => order.Id) : query.OrderBy(order => order.Id)
+        };
+
+        var orders = await query.Skip((request.PageNumber - 1) * request.PageSize).Take(request.PageSize).ToListAsync(request.CancellationToken);
+
+        if (current == filter)
+            return new GridDataProviderResult<DemoOrder> { Data = orders, TotalCount = totalCount };
+
+        // The user changed the filter during this load. The Grid ignores a refresh while it loads, so load again, from the first page.
+        return await LoadOrdersAsync(new GridDataProviderRequest<DemoOrder>
+        {
+            PageNumber = 1,
+            PageSize = request.PageSize,
+            Sorting = request.Sorting!,
+            CancellationToken = request.CancellationToken
+        });
+    }
+
+    private async Task MarkAsShippedAsync()
+    {
+        var ids = selectedOrders.Select(order => order.Id).ToList();
+
+        await using var database = await DemoOrdersDbContext.CreateAsync(orderCount: 240, databaseName);
+
+        foreach (var order in await database.Orders.Where(order => ids.Contains(order.Id)).ToListAsync())
+            order.Status = DemoOrderStatus.Shipped;
+
+        await database.SaveChangesAsync();
+        message = $"{ids.Count} marked as shipped.";
+
+        // The shipped orders no longer match "Status: Paid", so they leave the list.
+        await grid.ResetPageNumber();
+    }
+
+    private static BadgeColor GetColor(DemoOrderStatus status) =>
+        status switch
+        {
+            DemoOrderStatus.Delivered => BadgeColor.Success,
+            DemoOrderStatus.Shipped => BadgeColor.Primary,
+            DemoOrderStatus.Cancelled => BadgeColor.Dark,
+            _ => BadgeColor.Secondary
+        };
+
+    public async ValueTask DisposeAsync()
+    {
+        await using var database = await DemoOrdersDbContext.CreateAsync(orderCount: 0, databaseName);
+        await database.Database.EnsureDeletedAsync();
+    }
+}

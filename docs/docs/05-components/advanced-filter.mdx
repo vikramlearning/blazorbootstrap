@@ -1,0 +1,635 @@
+---
+title: Blazor Advanced Filter Component
+description: The Blazor Bootstrap Advanced Filter is a filter bar and rule builder for any table, grid, list, or page. Filters show as tokens, turn into JSON, and run on a list or as an EF Core query.
+image: https://demos.blazorbootstrap.com/_content/BlazorBootstrap.Demo.RCL/images/screenshots/advanced-filter.png
+
+sidebar_label: Advanced Filter
+sidebar_position: 1.5
+---
+
+import CarbonAd from '/carbon-ad.mdx'
+
+# Blazor Advanced Filter
+
+The Blazor Bootstrap `AdvancedFilter` component works with any table, grid, list, or page. It is a component of its own, not a feature of the [`Grid`](/components/grid). It shows each filter as a token in one box, and its "+ Filter" menu adds a filter in two steps or opens a rule builder with "or" and groups. People may know this kind of filter bar as a power search or a query builder.
+
+<CarbonAd />
+
+## Before you start
+
+- **Your page keeps the data.** The component never loads or changes rows. It gives your page an `AdvancedFilterGroup`, and the page applies it with `ApplyTo`.
+- **List the properties a filter may use.** `ApplyTo` and `ToExpression` take the same properties you declare as fields, and refuse a filter on any other one. A filter can come from a saved record or from the user, so without the list it could look into data you never show.
+- **A filter never changes after it is created.** Every change gives your page a new one. To change a filter from code, assign another one. To refuse a user's change, handle `ValueChanged` and assign a copy of the filter your page has: `old is null ? new() : new(old.Match, old.Rules)`. Assigning the same object again changes nothing, because the bar reacts only when `Value` becomes another object.
+- **When filters apply.** A filter picked or typed in the bar applies at once, and one with a value box when the user presses **Enter** or chooses **Add filter** or **Apply**. Changes in the builder apply when the user chooses **Apply** there; until then they are kept, also when the builder is closed. A change in the bar or from code replaces them.
+- **Reload on a change.** Use `@bind-Value:after` to load the rows again. The bar does not wait for your page, so the user can add the next filter while a slow load is running; show only the rows of the latest filter, as in [Database query](#database-query). A `Grid` ignores a refresh while it loads, so its `DataProvider` has to load again when the filter has changed meanwhile, see [With a Grid](#with-a-grid). In a `ValueChanged` handler of your own, assign the new filter before you wait for anything, such as saving it; otherwise the bar can fall back to an older filter.
+- **What Enter does with typed text.** With `AllowSearch` on a text field, **Enter** searches for part of a word: `to` adds "Search: to". A whole value, number, or date goes to the filter instead, and so does a whole field name, alone or followed by one of its operators or values: `paid`, `1004`, and `amount greater than 500` add a filter, and `amount` asks for the rest. A range and a list of several values open their boxes, so `amount between 100 and 500` asks for the two values. When the name of one field or operator begins with another's, such as "Customer" and "Customer since", the longer one counts. The first entry of the list shows what **Enter** takes, and the others are one **Down** or a click away. Without a searchable field, **Enter** takes the first match.
+- **Fields and operators shape the screen only.** `Choices` and `Operators` decide what the bar offers. What a filter may reach is decided by the properties you list in `ApplyTo` or `ToExpression`.
+- **Many fields.** With more than 10 fields, a search box appears above the list.
+- **Render modes.** Editing needs an interactive render mode. In static rendering and prerendering, the tokens are shown and nothing can be clicked.
+- **Browsers.** The menus use the browser's top layer (the `popover` attribute), so a scrolling area, a [`Modal`](/components/modal), or an [`Offcanvas`](/components/offcanvas) never cuts them off.
+
+## How a filter matches
+
+- **All, Any, None.** Each group, and the filter as a whole, matches all, any, or none of its conditions. An empty filter matches every row, and an empty group is ignored.
+- **Values that are missing** match only "Is empty", which also finds an empty text. A missing parent, such as an order without a `Customer`, counts as a missing value and causes no error. None gives the same rows on a list and in a database.
+- **An empty text** is a value of its own for `Equals`, `NotEquals`, `In`, and `NotIn` on a text field: they compare with `""` and never match a missing value. Users can give it where your page lists it in `Choices`, or as `""` on a line of its own in a list of typed values. A value box left empty is no value, and the bar asks for one.
+- **Letter case** does not matter when `ApplyTo` filters a list. In a database, its collation decides. `ToExpression` is meant for a database; compiled for a list, it compares letter case.
+- **Dates.** A `DateTime` is filtered by whole day, so "equals Oct 12" finds every time on that day, and the last day of a range counts in full. Set `ShowTime` on a field to filter by date and time.
+- **Field types:** text, whole and decimal numbers, `bool`, enums, `Guid`, `DateOnly`, and `DateTime`, and their nullable forms. Nested properties, such as `order.Customer.City`, work too.
+
+## Operators
+
+Without `Operators`, a field offers the usual operators of its type:
+
+| Field | Operators |
+|:--|:--|
+| Text | `Contains`, `DoesNotContain`, `StartsWith`, `EndsWith`, `Equals`, `NotEquals`, `IsEmpty`, `IsNotEmpty` |
+| Number, `DateOnly`, `DateTime` | `Equals`, `NotEquals`, `LessThan`, `LessThanOrEquals`, `GreaterThan`, `GreaterThanOrEquals`, `Between` |
+| Enum, or any field with `Choices` except `bool` | `Equals`, `NotEquals`, `In`, `NotIn` |
+| `bool`, `Guid` | `Equals`, `NotEquals` |
+
+- A field other than text whose value can be missing also offers `IsNull` and `IsNotNull`, shown as "Is empty" and "Is not empty". A text field with `Choices` offers `IsEmpty` and `IsNotEmpty`.
+- `In` and `NotIn`, shown as "Is any of" and "Is none of", suit every type. An enum, a `bool`, and a field with `Choices` let the user pick from a list; for any other field, the user types one value on each line.
+- In the bar and in a list of values, numbers and dates are typed in the user's own way, such as `1.234,5` in German. A box for a single number or date is the browser's own, which follows the browser's language and takes no thousands separators.
+- The `Value` of each choice must fit the field's type, written as in [the JSON](#the-filter-as-json). So only a text field can have an empty choice; rows without a value are found with `IsNull`.
+
+## The filter as JSON
+
+A filter turns into JSON and back with `System.Text.Json`, also with a source-generated context. Values are stored the same way in every culture.
+
+```json
+{
+  "Match": "All",
+  "Rules": [
+    { "PropertyName": "Status", "Operator": "In", "Values": ["Paid", "Shipped"] },
+    {
+      "Match": "Any",
+      "Rules": [
+        { "PropertyName": "Amount", "Operator": "GreaterThanOrEquals", "Values": ["1000"] },
+        { "PropertyName": "IsPriority", "Operator": "Equals", "Values": ["true"] }
+      ]
+    }
+  ]
+}
+```
+
+- `Match` is `All`, `Any`, or `None`. `Operator` is the name of a `FilterOperator` value; `IsNull`, `IsNotNull`, `IsEmpty`, and `IsNotEmpty` have no `Values`.
+- Write numbers as `1234.5`, yes and no as `true` and `false`, an enum as its member's name, a whole day as `2026-10-12`, and an exact time as `2026-10-12T14:30:00`.
+- JSON that is not a filter, or that holds an unknown name or a wrong kind of value, throws a `JsonException`, so no part of a filter is skipped without a word. An operator that this version does not know is kept: the bar marks it, and the filter cannot be applied.
+- At most 30 groups can lie inside one another, the whole filter included. Deeper JSON throws a `JsonException`, and a deeper `AdvancedFilterGroup` an `ArgumentException`.
+
+## Filters that no longer fit
+
+A saved filter can name a property that your app no longer declares, an operator that does not suit the property, or a value that does not fit its type, such as an enum member that is gone. The bar then marks that token and says what is wrong, and `ApplyTo` and `ToExpression` throw an `InvalidOperationException` that names the condition. An operator or choice that you only took out of `Operators` or `Choices` still works and is not marked.
+
+Catch both exceptions where you load saved filters:
+
+```cs {} showLineNumbers
+try
+{
+    filter = JsonSerializer.Deserialize<AdvancedFilterGroup>(json);
+    rows = (filter ?? new()).ApplyTo(orders, order => order.Status, order => order.Amount).ToList();
+}
+catch (JsonException)
+{
+    // The text is not a filter.
+    filter = null;
+    rows = orders;
+}
+catch (InvalidOperationException)
+{
+    // The bar shows which part to correct or remove.
+    rows = new List<DemoOrder>();
+}
+```
+
+## EF Core queries
+
+`ApplyTo` on an EF Core query adds the filter to it, so the database does the work. Values are sent as parameters, never as part of the query text.
+
+- Properties of related entities and owned types work. A property inside an EF Core **complex type** works from EF Core 10; EF Core 8 and 9 refuse the query with an error.
+- A `DateTime` value has no time zone. A provider that asks for UTC, such as PostgreSQL's `timestamp with time zone`, can refuse it; use a column type without a time zone for a filtered `DateTime`.
+- A database limits how long a query may be. Filters of 50 conditions are fine; SQLite, for example, refused one of 2,000.
+- `ToExpression` returns the filter as an expression, to combine it with conditions of your own.
+
+## Accessibility
+
+- The bar works by keyboard alone. **Down** and **Up** move through the suggestions, and **Enter** takes the marked one, which is the first until you move. In a menu, the arrow keys, **Home**, and **End** move through its entries. **Escape** closes the open panel and returns focus to where it was opened.
+- **Backspace** in the empty text box selects the last token, and a second **Backspace** removes it.
+- Every token's name includes its value, and every control in the builder names its condition, such as "Value, condition 2.1". A filter added or removed in the bar is announced, and so are a value that is missing or does not fit and a text that matches nothing. In the builder, a status line says that changes are not applied yet or how many conditions need attention.
+- Typing with an input method editor (IME) is supported: Enter that confirms a composition never adds a filter.
+- With a `ValueTemplate`, screen readers read the choice's text, so give each choice a clear one. The display sits inside a button, so use only text, icons, and badges in it: no links, buttons, or block elements. `context.Value` is stored the same way in every culture, so read it with `CultureInfo.InvariantCulture`; `decimal.Parse("12.5")` gives 125 in German. The template is used only for a value that fits the field and, with `Choices`, is one of them, so a bad value in a saved filter never reaches it. Without `Choices`, a `decimal` written with an exponent, such as `1E5`, is shown as text too.
+- To name the filter, for example when a page has two, set `aria-label` on the component.
+
+## AdvancedFilter parameters
+
+| Name | Type | Default | Required | Description | Added Version |
+|:--|:--|:--|:--|:--|:--|
+| ChildContent | `RenderFragment?` | null |  | Gets or sets the `AdvancedFilterField` children that declare the fields. | 4.2.0 |
+| MaxDepth | int | 1 |  | Gets or sets how many levels of groups a user can add in the builder. 0 offers no groups. A filter that already goes deeper is still shown, applied, and editable. | 4.2.0 |
+| Value | `AdvancedFilterGroup?` | null |  | Gets or sets the filter. `null` is an empty filter, which matches every row. A filter never changes after it is created, so set another one to change it from code. | 4.2.0 |
+
+`Class`, `Style`, and any other attribute go on the outer element. The text parameters are listed under [Text parameters](#text-parameters).
+
+## AdvancedFilter events
+
+| Name | Type | Description | Added Version |
+|:--|:--|:--|:--|
+| ValueChanged | `EventCallback<AdvancedFilterGroup>` | This event is fired when the user changes the filter. Use `@bind-Value`, and `@bind-Value:after` to load the data again. | 4.2.0 |
+
+## AdvancedFilterField parameters
+
+| Name | Type | Default | Required | Description | Added Version |
+|:--|:--|:--|:--|:--|:--|
+| AllowSearch | bool | false |  | Gets or sets whether text typed in the bar can be searched in this field. The search token looks in every field that allows it. Only a field that holds text can be searched. | 4.2.0 |
+| Choices | `IEnumerable<AdvancedFilterChoice>?` | null |  | Gets or sets the values a user can pick, for a field whose values are not an enum. An enum field lists its members by itself. A filter set by the page can still hold another value. | 4.2.0 |
+| Group | string? | null |  | Gets or sets the heading the field is listed under. Fields without one come first. When fields under different headings have the same name, the suggestions show the heading too. | 4.2.0 |
+| Operators | `IEnumerable<FilterOperator>?` | null |  | Gets or sets the operators the field offers, the first one preselected. `null` offers the usual ones of the field's type, see [Operators](#operators). A filter set by the page can still hold another operator that suits the type. | 4.2.0 |
+| Property | `Expression<Func<TItem, object?>>` | null | ✔️ | Gets or sets the property the field filters, such as `o => o.Status` or `o => o.Customer.City`. | 4.2.0 |
+| ShowTime | bool | false |  | Gets or sets whether a `DateTime` field is filtered by date and time instead of by whole day. | 4.2.0 |
+| Text | string? | null |  | Gets or sets the field's name shown to the user. Without it, the property's `[Display]` name or its own name is shown. | 4.2.0 |
+| ValueTemplate | `RenderFragment<AdvancedFilterChoice>?` | null |  | Gets or sets how a value of the field is shown in the tokens and in the "+ Filter" menu, such as stars or a badge. The `context` holds the stored value and its text. Dropdown lists and screen readers always use the text. A value that does not fit the field or is none of its choices is shown as text too. | 4.2.0 |
+
+## Filter types
+
+| Type | Members |
+|:--|:--|
+| `AdvancedFilterGroup` | `Match`, `Rules`, `ApplyTo(items, properties)`, `ToExpression<TItem>(properties)`. Create one with `new AdvancedFilterGroup(match, rules)`; without arguments it is empty. |
+| `AdvancedFilterCondition` | `PropertyName`, `Operator`, `Values`. Create one with `new AdvancedFilterCondition(propertyName, operator, values)`. |
+| `AdvancedFilterRule` | The shared base of a condition and a group. |
+| `AdvancedFilterMatch` | `All`, `Any`, `None`. |
+| `AdvancedFilterChoice` | `Value`, `Text`: one value a user can pick. |
+
+## Examples
+
+The examples use this sample class:
+
+```cs {} showLineNumbers
+public class DemoOrder
+{
+    public int Id { get; set; }
+    public DemoOrderCustomer? Customer { get; set; }
+    public DemoOrderStatus Status { get; set; }
+    public decimal Amount { get; set; }
+    public DateTime OrderedOn { get; set; }
+    public DateOnly? ShippedOn { get; set; }
+    public bool IsPriority { get; set; }
+    public int Rating { get; set; }
+}
+
+public class DemoOrderCustomer
+{
+    public int Id { get; set; }
+    public string? Name { get; set; }
+    public string? City { get; set; }
+}
+
+public enum DemoOrderStatus { Pending, Paid, Shipped, Delivered, Cancelled }
+```
+
+### Basic usage
+
+```cshtml {} showLineNumbers
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.ShippedOn" Text="Shipped on" />
+    <AdvancedFilterField Property="order => order.IsPriority" Text="Priority" />
+    <AdvancedFilterField Property="order => order.Customer!.Name" Text="Customer" Group="Customer" AllowSearch="true" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" Group="Customer" AllowSearch="true" />
+</AdvancedFilter>
+
+<p role="status">@FilteredOrders.Count of @orders.Count orders</p>
+
+<Table TItem="DemoOrder" Data="FilteredOrders" Caption="Orders" VisuallyHiddenCaption="true" EmptyText="No orders match this filter.">
+    <TableColumn HeaderText="Order" IsRowHeader="true">@context.Id</TableColumn>
+    <TableColumn HeaderText="Customer">@context.Customer?.Name</TableColumn>
+    <TableColumn HeaderText="City">@context.Customer?.City</TableColumn>
+    <TableColumn HeaderText="Status">@context.Status</TableColumn>
+    <TableColumn HeaderText="Ordered" TextNoWrap="true">@context.OrderedOn.ToString("MMM d, yyyy")</TableColumn>
+    <TableColumn HeaderText="Amount" TextAlignment="Alignment.End" HeaderTextAlignment="Alignment.End">@context.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</TableColumn>
+</Table>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.In, "Paid", "Shipped"),
+        new AdvancedFilterCondition("Amount", FilterOperator.GreaterThan, "500"));
+
+    private List<DemoOrder> FilteredOrders =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.ShippedOn,
+            order => order.IsPriority,
+            order => order.Customer!.Name,
+            order => order.Customer!.City).ToList();
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/overview#basic-usage)
+
+### With a Grid
+
+The page filters its data first and passes the result to the `Grid`. The Grid's own column filters, sorting, and paging keep working, and a row must match both.
+
+```cshtml {} showLineNumbers
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" @bind-Value:after="() => grid.RefreshDataAsync()" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" AllowSearch="true" />
+</AdvancedFilter>
+
+<Grid @ref="grid" TItem="DemoOrder" DataProvider="LoadOrdersAsync" AllowFiltering="true" AllowPaging="true" AllowSorting="true" PageSize="5" Class="table table-hover" Responsive="true">
+    <GridColumns>
+        <GridColumn TItem="DemoOrder" HeaderText="Order" PropertyName="Id" SortKeySelector="order => order.Id" Filterable="false">@context.Id</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Status" PropertyName="Status" SortKeySelector="order => order.Status">@context.Status</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Amount" PropertyName="Amount" SortKeySelector="order => order.Amount">@context.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="City" Filterable="false" Sortable="false">@context.Customer?.City</GridColumn>
+    </GridColumns>
+</Grid>
+
+@code {
+    private Grid<DemoOrder> grid = default!;
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+    private AdvancedFilterGroup? filter;
+
+    private Task<GridDataProviderResult<DemoOrder>> LoadOrdersAsync(GridDataProviderRequest<DemoOrder> request)
+    {
+        // Filter first, then let the Grid's request filter, sort, and page what is left.
+        // These orders are in memory. A DataProvider that waits, such as for a database, must load again when the filter has changed
+        // by the end of the load, because the Grid ignores a refresh while it loads. See the Order desk scenario.
+        var filteredOrders = (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.Customer!.City);
+
+        return Task.FromResult(request.ApplyTo(filteredOrders));
+    }
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/overview#with-a-grid)
+
+With a database, the user can change the filter while the Grid loads. The Grid ignores a refresh during a load, so load again when the filter has changed by the end of it. This replaces `LoadOrdersAsync` above. It reads neither the Grid's own column filters nor its sorting, so leave out `AllowFiltering` and `AllowSorting`, or add `request.Filters` and `request.Sorting` to the query yourself:
+
+```cs {} showLineNumbers
+private async Task<GridDataProviderResult<DemoOrder>> LoadOrdersAsync(GridDataProviderRequest<DemoOrder> request)
+{
+    var current = filter;
+    await using var database = await DbFactory.CreateDbContextAsync();
+
+    // The same properties as the fields of the bar; a filter on any other one is refused.
+    var query = (current ?? new()).ApplyTo(database.Orders.AsNoTracking().Include(order => order.Customer),
+        order => order.Id,
+        order => order.Status,
+        order => order.Amount,
+        order => order.OrderedOn,
+        order => order.Customer!.City);
+
+    var totalCount = await query.CountAsync();
+    var rows = await query.OrderBy(order => order.Id)
+                          .Skip((request.PageNumber - 1) * request.PageSize)
+                          .Take(request.PageSize)
+                          .ToListAsync();
+
+    if (current == filter)
+        return new GridDataProviderResult<DemoOrder> { Data = rows, TotalCount = totalCount };
+
+    // The user changed the filter during this load, so load again, from the first page.
+    return await LoadOrdersAsync(new GridDataProviderRequest<DemoOrder>
+    {
+        PageNumber = 1,
+        PageSize = request.PageSize,
+        Filters = request.Filters,
+        Sorting = request.Sorting
+    });
+}
+```
+
+Call `grid.ResetPageNumber()` in `@bind-Value:after` then, because the old page may not exist in the new result. The [Order desk](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#order-desk) scenario sorts in the database.
+
+### With cards
+
+```cshtml {} showLineNumbers
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" AllowSearch="true" />
+</AdvancedFilter>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    @foreach (var order in FilteredOrders)
+    {
+        <div class="col" @key="order.Id">
+            <Card Class="h-100">
+                <CardBody>
+                    <div class="fw-semibold">@order.Customer?.Name</div>
+                    <div class="text-body-secondary mb-2">@order.Customer?.City</div>
+                    <Badge Color="BadgeColor.Secondary">@order.Status</Badge>
+                    <span class="ms-2">@order.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</span>
+                </CardBody>
+            </Card>
+        </div>
+    }
+</div>
+
+@if (FilteredOrders.Count == 0)
+{
+    <p class="mb-0">No orders match this filter.</p>
+}
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All, new AdvancedFilterCondition("Amount", FilterOperator.LessThan, "500"));
+
+    private List<DemoOrder> FilteredOrders =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.Customer!.City).ToList();
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/overview#with-cards)
+
+### Save and load
+
+```cs {} showLineNumbers
+// Save
+string json = JsonSerializer.Serialize(filter);
+
+// Load, and assign it to the bound value
+filter = JsonSerializer.Deserialize<AdvancedFilterGroup>(json);
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/save-and-load#save-and-load)
+
+### Database query
+
+```cs {} showLineNumbers
+private async Task LoadAsync()
+{
+    var current = filter;
+    await using var database = await DbFactory.CreateDbContextAsync();
+
+    IQueryable<DemoOrder> query = database.Orders.AsNoTracking().Include(order => order.Customer);
+
+    query = (current ?? new()).ApplyTo(query,
+        order => order.Status,
+        order => order.Amount,
+        order => order.Customer!.City);
+
+    var rows = await query.OrderBy(order => order.Id).ToListAsync();
+
+    // A slow load must not replace the rows of a filter chosen since.
+    if (current == filter)
+        orders = rows;
+}
+```
+
+To combine the filter with a condition of your own:
+
+```cs {} showLineNumbers
+var expression = (filter ?? new()).ToExpression<DemoOrder>(order => order.Status, order => order.Amount);
+var orders = await database.Orders.Where(order => order.OrderedOn >= since).Where(expression).ToListAsync();
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/database-query#database-query)
+
+### Field options
+
+```cshtml {} showLineNumbers
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    @* Only two operators, the first one preselected *@
+    <AdvancedFilterField Property="order => order.Status" Operators="statusOperators" />
+    @* A list to choose from, for a property that is not an enum *@
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" Choices="cities" />
+    @* Date and time instead of the whole day, listed under a heading *@
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Ordered at" Group="Dates" ShowTime="true" />
+    <AdvancedFilterField Property="order => order.ShippedOn" Text="Shipped on" Group="Dates" />
+</AdvancedFilter>
+
+<p class="mb-0" role="status">@FilteredCount of @orders.Count orders</p>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+    private readonly FilterOperator[] statusOperators = [FilterOperator.In, FilterOperator.NotIn];
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.NotIn, "Cancelled"),
+        new AdvancedFilterCondition("OrderedOn", FilterOperator.GreaterThan, "2026-10-12T14:00"));
+
+    private readonly List<AdvancedFilterChoice> cities = DemoOrder.GetAll()
+        .Select(order => order.Customer!.City!)
+        .Distinct()
+        .Order()
+        .Select(city => new AdvancedFilterChoice(city, city))
+        .ToList();
+
+    private int FilteredCount =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Status,
+            order => order.Customer!.City,
+            order => order.OrderedOn,
+            order => order.ShippedOn).Count();
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/fields#field-options)
+
+### Value display
+
+```cshtml {} showLineNumbers
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Rating" Choices="ratings">
+        <ValueTemplate>
+            @for (var star = 0; star < int.Parse(context.Value, System.Globalization.CultureInfo.InvariantCulture); star++)
+            {
+                <Icon Name="IconName.StarFill" Class="text-warning-emphasis" />
+            }
+        </ValueTemplate>
+    </AdvancedFilterField>
+    <AdvancedFilterField Property="order => order.Status">
+        <ValueTemplate>
+            <Badge Color="GetColor(context.Value)">@context.Text</Badge>
+        </ValueTemplate>
+    </AdvancedFilterField>
+    <AdvancedFilterField Property="order => order.Amount" />
+</AdvancedFilter>
+
+<p class="mb-0" role="status">@FilteredCount of @orders.Count orders</p>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Rating", FilterOperator.In, "2", "3"),
+        new AdvancedFilterGroup(AdvancedFilterMatch.Any,
+            new AdvancedFilterCondition("Status", FilterOperator.Equals, "Delivered"),
+            new AdvancedFilterCondition("Rating", FilterOperator.Equals, "3")));
+
+    // The text is what screen readers and the builder's dropdown lists use.
+    private readonly List<AdvancedFilterChoice> ratings = [new("1", "1 star"), new("2", "2 stars"), new("3", "3 stars")];
+
+    private int FilteredCount => (filter ?? new()).ApplyTo(orders, order => order.Rating, order => order.Status, order => order.Amount).Count();
+
+    private static BadgeColor GetColor(string status) =>
+        status switch
+        {
+            nameof(DemoOrderStatus.Delivered) => BadgeColor.Success,
+            nameof(DemoOrderStatus.Shipped) => BadgeColor.Primary,
+            nameof(DemoOrderStatus.Cancelled) => BadgeColor.Danger,
+            _ => BadgeColor.Secondary
+        };
+}
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/fields#value-display)
+
+### Group levels
+
+By default, people can add groups, but no groups inside groups. A filter that already goes deeper is still shown, applied, and editable.
+
+```cshtml {} showLineNumbers
+<!-- No groups -->
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" MaxDepth="0">...</AdvancedFilter>
+
+<!-- Groups in groups -->
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" MaxDepth="2">...</AdvancedFilter>
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/groups#group-levels)
+
+### Real business screens
+
+The [Scenarios](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios) page puts the filter into real screens, together with other components:
+
+| Scenario | Works with | What it shows |
+|:--|:--|:--|
+| [Order desk](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#order-desk) | [`Grid`](/components/grid), EF Core | Filtering, counting, sorting, and paging in the database, and an action on the selected rows |
+| [Invoice report](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#invoice-report) | [`Table`](/components/table) | Totals that follow the filter |
+| [Live ticket queue](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#live-ticket-queue) | [`Table`](/components/table), live data | Rows that arrive while a filter is applied, with a pause button |
+| [Sales dashboard](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#sales-dashboard) | [Charts](/components/charts) | Key figures and a bar chart from one filtered list |
+| [Clinic](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#clinic-calendar) | [`Calendar`](/components/calendar) | Appointments of one doctor or type |
+| [Audit log](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#audit-log) | [`Timeline`](/components/timeline) | Filtering by date and time |
+| [Shop](https://demos.blazorbootstrap.com/demos/advanced-filter/scenarios#shop) | [`Offcanvas`](/components/offcanvas), [`Card`](/components/card) | One filter shown as a bar on wide screens and in a side panel on phones |
+
+### Translations
+
+Every built-in text of `AdvancedFilter` has an English default. Set the texts on the component, or once for the whole app with an app-wide text set; a value set on the component wins. The format texts, such as `TokenTextFormat`, can also change the word order. See [Localization](/localization) for the app-wide set and the full list of texts.
+
+```cshtml {} showLineNumbers
+<AdvancedFilter TItem="DemoOrder"
+                @bind-Value="filter"
+                PlaceholderText="Typ om te filteren"
+                NoneOfText="Geen van"
+                MatchTextFormat="{0} van deze voorwaarden moet kloppen"
+                ApplyButtonText="Toepassen">
+    ...
+</AdvancedFilter>
+```
+
+[See demo here](https://demos.blazorbootstrap.com/demos/advanced-filter/translations#translations)
+
+## Text parameters
+
+Each one has an app-wide member with the prefix `AdvancedFilter`, such as `AdvancedFilterApplyButtonText`.
+
+| Name | Type | Default | Required | Description | Added Version |
+|:--|:--|:--|:--|:--|:--|
+| AddConditionButtonText | string | `"Add condition"` |  | Gets or sets the text of the button that adds a condition in the builder; a plus sign is shown before it. | 4.2.0 |
+| AddFilterButtonText | string | `"Filter"` |  | Gets or sets the text of the button that opens the menu of fields; a plus sign is shown before it. | 4.2.0 |
+| AddFilterConfirmButtonText | string | `"Add filter"` |  | Gets or sets the text of the button that adds the filter in the menu. | 4.2.0 |
+| AddFilterMenuAriaLabel | string | `"Add a filter"` |  | Gets or sets the accessible name of the menu the add button opens. | 4.2.0 |
+| AddGroupButtonText | string | `"Add group"` |  | Gets or sets the text of the button that adds a group in the builder; a plus sign is shown before it. | 4.2.0 |
+| AllText | string | `"All"` |  | Gets or sets the choice that a row must match every condition. | 4.2.0 |
+| AndText | string | `"and"` |  | Gets or sets the word between the conditions of a group that match all. | 4.2.0 |
+| AnyText | string | `"Any"` |  | Gets or sets the choice that a row must match at least one condition. | 4.2.0 |
+| ApplyButtonText | string | `"Apply"` |  | Gets or sets the text of the button that applies a changed filter. | 4.2.0 |
+| BackButtonAriaLabelFormat | string | "&#123;0&#125;, back to fields" |  | Gets or sets the format of the accessible name of the menu's back button; &#123;0&#125; is the field. | 4.2.0 |
+| BuilderMenuText | string | `"Use “or” and groups…"` |  | Gets or sets the text of the menu entry that opens the builder. | 4.2.0 |
+| BuilderTitleText | string | `"“Or” and groups"` |  | Gets or sets the title of the builder. | 4.2.0 |
+| CancelButtonText | string | `"Cancel"` |  | Gets or sets the text of the button that closes a filter's editor without changing it. | 4.2.0 |
+| ChoiceRequiredText | string | `"Choose at least one value."` |  | Gets or sets the message for a list with no value chosen. | 4.2.0 |
+| ClearAllButtonText | string | `"Clear all"` |  | Gets or sets the text of the button that removes every filter. | 4.2.0 |
+| ConditionAriaLabelFormat | string | "condition &#123;0&#125;" |  | Gets or sets the format of a condition's name in accessible names; &#123;0&#125; is its number, such as 2 or 2.1. | 4.2.0 |
+| ConditionTextFormat | string | "&#123;0&#125; &#123;1&#125; &#123;2&#125;" |  | Gets or sets the format of a condition inside a group's token and in the suggestions; &#123;0&#125; is the field, &#123;1&#125; the operator, and &#123;2&#125; the value, which is empty for an operator that needs none. | 4.2.0 |
+| DuplicateButtonAriaLabelFormat | string | "Duplicate &#123;0&#125;" |  | Gets or sets the format of the accessible name of a condition's duplicate button; &#123;0&#125; is the condition's name. | 4.2.0 |
+| EditFilterAriaLabel | string | `"Edit filter"` |  | Gets or sets the accessible name of a filter's editor. | 4.2.0 |
+| EditTokenAriaLabelFormat | string | "&#123;0&#125;, edit filter" |  | Gets or sets the format of the accessible name of the part of a token that opens its editor; &#123;0&#125; is the filter. | 4.2.0 |
+| EmptyFilterText | string | `"No conditions yet. Every row is shown."` |  | Gets or sets the text shown in the builder for a filter without conditions. | 4.2.0 |
+| EmptyGroupText | string | `"This group is empty, so it is ignored."` |  | Gets or sets the text shown in the builder for a group without conditions. | 4.2.0 |
+| FieldAriaLabelFormat | string | "Field, &#123;0&#125;" |  | Gets or sets the format of the accessible name of the list of fields; &#123;0&#125; is the field, or in the builder the condition's name, such as condition 2.1. | 4.2.0 |
+| FieldSearchEmptyText | string | `"No field matches."` |  | Gets or sets the text shown when no field matches the field search. | 4.2.0 |
+| FieldSearchPlaceholderText | string | `"Search fields"` |  | Gets or sets the placeholder and accessible name of the field search. | 4.2.0 |
+| FilterAddedTextFormat | string | "Filter added: &#123;0&#125;" |  | Gets or sets the format of the announcement after a filter is added; &#123;0&#125; is the filter. | 4.2.0 |
+| FilterAriaLabel | string | `"Filter"` |  | Gets or sets the accessible name of the filter. | 4.2.0 |
+| FilterRemovedTextFormat | string | "Filter removed: &#123;0&#125;" |  | Gets or sets the format of the announcement after a filter is removed; &#123;0&#125; is the filter. | 4.2.0 |
+| FiltersClearedText | string | `"All filters removed."` |  | Gets or sets the announcement after every filter is removed. | 4.2.0 |
+| GroupAriaLabelFormat | string | "group &#123;0&#125;" |  | Gets or sets the format of a group's name in accessible names; &#123;0&#125; is its number, such as 2 or 2.1. | 4.2.0 |
+| GroupTextFormat | string | "(&#123;0&#125;)" |  | Gets or sets the format of a group in a token; &#123;0&#125; is its conditions. | 4.2.0 |
+| InvalidOperatorTextFormat | string | "The operator &#123;0&#125; does not suit this field." |  | Gets or sets the format of the message for a filter whose operator is unknown or does not suit its field; &#123;0&#125; is the operator. | 4.2.0 |
+| InvalidValueTextFormat | string | "&#123;0&#125; is not a valid value." |  | Gets or sets the format of the message for a value that does not fit its field; &#123;0&#125; is the value. | 4.2.0 |
+| MatchAriaLabelFormat | string | "How to join the conditions, &#123;0&#125;" |  | Gets or sets the format of the accessible name of the choice between all, any, and none; &#123;0&#125; is the group's name. | 4.2.0 |
+| MatchTextFormat | string | "Match &#123;0&#125; of these conditions" |  | Gets or sets the format of the line above a group's conditions; &#123;0&#125; is the choice between all, any, and none. | 4.2.0 |
+| NeedsAttentionTextFormat | string | "Conditions that need attention: &#123;0&#125;." |  | Gets or sets the format of the message that conditions cannot be applied; &#123;0&#125; is their number. | 4.2.0 |
+| NoneGroupTextFormat | string | "none of (&#123;0&#125;)" |  | Gets or sets the format of a group in a token when none of its conditions may match; &#123;0&#125; is its conditions. | 4.2.0 |
+| NoneOfText | string | `"None of"` |  | Gets or sets the words before the tokens when none of the filters may match. | 4.2.0 |
+| NoneText | string | `"None"` |  | Gets or sets the choice that a row must match none of the conditions. | 4.2.0 |
+| NoText | string | `"No"` |  | Gets or sets the text of the value false. | 4.2.0 |
+| OperatorAriaLabelFormat | string | "Operator, &#123;0&#125;" |  | Gets or sets the format of the accessible name of the list of operators; &#123;0&#125; is the field, or in the builder the condition's name, such as condition 2.1. | 4.2.0 |
+| OperatorBetweenText | string | `"Between"` |  | Gets or sets the name of the operator Between. | 4.2.0 |
+| OperatorContainsText | string | `"Contains"` |  | Gets or sets the name of the operator Contains. | 4.2.0 |
+| OperatorDoesNotContainText | string | `"Does not contain"` |  | Gets or sets the name of the operator DoesNotContain. | 4.2.0 |
+| OperatorEndsWithText | string | `"Ends with"` |  | Gets or sets the name of the operator EndsWith. | 4.2.0 |
+| OperatorEqualsText | string | `"Equals"` |  | Gets or sets the name of the operator Equals. | 4.2.0 |
+| OperatorGreaterThanOrEqualsText | string | `"Greater than or equals"` |  | Gets or sets the name of the operator GreaterThanOrEquals. | 4.2.0 |
+| OperatorGreaterThanText | string | `"Greater than"` |  | Gets or sets the name of the operator GreaterThan. | 4.2.0 |
+| OperatorInText | string | `"Is any of"` |  | Gets or sets the name of the operator In. | 4.2.0 |
+| OperatorIsEmptyText | string | `"Is empty"` |  | Gets or sets the name of the operators IsEmpty and IsNull. | 4.2.0 |
+| OperatorIsNotEmptyText | string | `"Is not empty"` |  | Gets or sets the name of the operators IsNotEmpty and IsNotNull. | 4.2.0 |
+| OperatorLessThanOrEqualsText | string | `"Less than or equals"` |  | Gets or sets the name of the operator LessThanOrEquals. | 4.2.0 |
+| OperatorLessThanText | string | `"Less than"` |  | Gets or sets the name of the operator LessThan. | 4.2.0 |
+| OperatorNotEqualsText | string | `"Not equals"` |  | Gets or sets the name of the operator NotEquals. | 4.2.0 |
+| OperatorNotInText | string | `"Is none of"` |  | Gets or sets the name of the operator NotIn. | 4.2.0 |
+| OperatorStartsWithText | string | `"Starts with"` |  | Gets or sets the name of the operator StartsWith. | 4.2.0 |
+| OrText | string | `"or"` |  | Gets or sets the word between filters of which one is enough. | 4.2.0 |
+| PlaceholderText | string | `"Type to filter"` |  | Gets or sets the placeholder and accessible name of the box to type in. | 4.2.0 |
+| RangeOrderText | string | `"The first value must not be larger than the second."` |  | Gets or sets the message for a range whose first value is larger than its second. | 4.2.0 |
+| RangeRequiredText | string | `"Enter both values."` |  | Gets or sets the message for a range with a missing value. | 4.2.0 |
+| RangeTextFormat | string | "&#123;0&#125; and &#123;1&#125;" |  | Gets or sets the format of the two values of a range. | 4.2.0 |
+| RemoveButtonAriaLabelFormat | string | "Remove &#123;0&#125;" |  | Gets or sets the format of the accessible name of the button that removes a condition or group; &#123;0&#125; is its name. | 4.2.0 |
+| RemoveGroupButtonText | string | `"Remove group"` |  | Gets or sets the text of the button that removes a group. | 4.2.0 |
+| RemoveTokenAriaLabelFormat | string | "Remove filter: &#123;0&#125;" |  | Gets or sets the format of the accessible name of a token's remove button; &#123;0&#125; is the filter. | 4.2.0 |
+| SearchSuggestionTextFormat | string | "Search for &#123;0&#125;" |  | Gets or sets the format of the suggestion that searches for the typed text; &#123;0&#125; is the text. | 4.2.0 |
+| SearchTokenText | string | `"Search"` |  | Gets or sets the name shown in the token of a text search. | 4.2.0 |
+| SelectText | string | `"Select…"` |  | Gets or sets the first entry of a dropdown list with no value chosen. | 4.2.0 |
+| SuggestionListAriaLabel | string | `"Filter suggestions"` |  | Gets or sets the accessible name of the suggestion list. | 4.2.0 |
+| SuggestionListEmptyText | string | `"No matching field"` |  | Gets or sets the text shown when no suggestion matches the typed text. | 4.2.0 |
+| TokenSelectedTextFormat | string | "&#123;0&#125; is selected. Press Backspace again to remove it." |  | Gets or sets the format of the announcement after the first Backspace selects the last token; &#123;0&#125; is the filter. | 4.2.0 |
+| TokenTextFormat | string | "&#123;0&#125;: &#123;1&#125;" |  | Gets or sets the format of a token; &#123;0&#125; is the field and &#123;1&#125; the value. | 4.2.0 |
+| TokenValueTextFormat | string | "&#123;0&#125; &#123;1&#125;" |  | Gets or sets the format of the value in a token when its operator is shown; &#123;0&#125; is the operator and &#123;1&#125; the value. | 4.2.0 |
+| UnappliedChangesText | string | `"You have changes that are not applied."` |  | Gets or sets the message that the builder holds changes that are not applied. | 4.2.0 |
+| UndoButtonText | string | `"Undo"` |  | Gets or sets the text of the button that takes back the last change in the builder. | 4.2.0 |
+| UnknownFieldTextFormat | string | "The field &#123;0&#125; is not available." |  | Gets or sets the format of the message for a filter on a field the page does not offer; &#123;0&#125; is the property's name. | 4.2.0 |
+| ValueAriaLabelFormat | string | "Value, &#123;0&#125;" |  | Gets or sets the format of the accessible name of the value; &#123;0&#125; is the field, or in the builder the condition's name, such as condition 2.1. | 4.2.0 |
+| ValueFromAriaLabelFormat | string | "From, &#123;0&#125;" |  | Gets or sets the format of the accessible name of the first value of a range; &#123;0&#125; is the field, or in the builder the condition's name, such as condition 2.1. | 4.2.0 |
+| ValueRequiredText | string | `"Enter a value."` |  | Gets or sets the message for a missing value. | 4.2.0 |
+| ValueToAriaLabelFormat | string | "To, &#123;0&#125;" |  | Gets or sets the format of the accessible name of the second value of a range; &#123;0&#125; is the field, or in the builder the condition's name, such as condition 2.1. | 4.2.0 |
+| WhereText | string | `"Where"` |  | Gets or sets the word before the first condition of a group. | 4.2.0 |
+| YesText | string | `"Yes"` |  | Gets or sets the text of the value true. | 4.2.0 |

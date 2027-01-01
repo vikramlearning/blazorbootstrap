@@ -41,6 +41,20 @@ public partial class MainLayout : MainLayoutBase
 
             new (){ Id = "5", Text = "Components", IconName = IconName.GearFill, IconColor = IconColor.Danger },
             new (){ Id = "500", Text = "Accordion", Href = DemoRouteConstants.Demos_URL_Accordion, IconName = IconName.ChevronBarExpand, ParentId = "5" },
+
+            #region Advanced Filter
+
+            new (){ Id = "5005", Text = "Advanced Filter", IconName = IconName.Funnel, ParentId = "5" },
+            new (){ Id = "500501", Text = "Overview", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_Overview, IconName = IconName.Funnel, ParentId = "5005" }, // first item - do not change
+            new (){ Id = "500502", Text = "Database Query", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_DatabaseQuery, IconName = IconName.Database, ParentId = "5005" },
+            new (){ Id = "500503", Text = "Fields", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_Fields, IconName = IconName.Sliders, ParentId = "5005" },
+            new (){ Id = "500504", Text = "Groups", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_Groups, IconName = IconName.Diagram3, ParentId = "5005" },
+            new (){ Id = "500505", Text = "Save and Load", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_SaveAndLoad, IconName = IconName.Floppy, ParentId = "5005" },
+            new (){ Id = "500506", Text = "Scenarios", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_Scenarios, IconName = IconName.Lightbulb, ParentId = "5005" },
+            new (){ Id = "500507", Text = "Translations", Href = DemoRouteConstants.Demos_URL_AdvancedFilter_Translations, IconName = IconName.Translate, ParentId = "5005" },
+
+            #endregion Advanced Filter
+
             new (){ Id = "501", Text = "Alerts", Href = DemoRouteConstants.Demos_URL_Alerts, IconName = IconName.CheckCircleFill, ParentId = "5" },
             new (){ Id = "5015", Text = "Avatar", Href = DemoRouteConstants.Demos_URL_Avatar, IconName = IconName.PersonCircle, ParentId = "5" },
             new (){ Id = "502", Text = "Badge", Href = DemoRouteConstants.Demos_URL_Badge, IconName = IconName.AppIndicator, ParentId = "5" },

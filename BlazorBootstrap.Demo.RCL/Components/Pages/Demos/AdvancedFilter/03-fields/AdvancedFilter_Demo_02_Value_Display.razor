@@ -1,0 +1,42 @@
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Rating" Choices="ratings">
+        <ValueTemplate>
+            @for (var star = 0; star < int.Parse(context.Value, System.Globalization.CultureInfo.InvariantCulture); star++)
+            {
+                <Icon Name="IconName.StarFill" Class="text-warning-emphasis" />
+            }
+        </ValueTemplate>
+    </AdvancedFilterField>
+    <AdvancedFilterField Property="order => order.Status">
+        <ValueTemplate>
+            <Badge Color="GetColor(context.Value)">@context.Text</Badge>
+        </ValueTemplate>
+    </AdvancedFilterField>
+    <AdvancedFilterField Property="order => order.Amount" />
+</AdvancedFilter>
+
+<p class="mb-0" role="status">@FilteredCount of @orders.Count orders</p>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Rating", FilterOperator.In, "2", "3"),
+        new AdvancedFilterGroup(AdvancedFilterMatch.Any,
+            new AdvancedFilterCondition("Status", FilterOperator.Equals, "Delivered"),
+            new AdvancedFilterCondition("Rating", FilterOperator.Equals, "3")));
+
+    // The text is what screen readers and the builder's dropdown lists use.
+    private readonly List<AdvancedFilterChoice> ratings = [new("1", "1 star"), new("2", "2 stars"), new("3", "3 stars")];
+
+    private int FilteredCount => (filter ?? new()).ApplyTo(orders, order => order.Rating, order => order.Status, order => order.Amount).Count();
+
+    private static BadgeColor GetColor(string status) =>
+        status switch
+        {
+            nameof(DemoOrderStatus.Delivered) => BadgeColor.Success,
+            nameof(DemoOrderStatus.Shipped) => BadgeColor.Primary,
+            nameof(DemoOrderStatus.Cancelled) => BadgeColor.Danger,
+            _ => BadgeColor.Secondary
+        };
+}

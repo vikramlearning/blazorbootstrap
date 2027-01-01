@@ -1,0 +1,91 @@
+<AdvancedFilter TItem="Visit" @bind-Value="filter" Class="mb-3" aria-label="Filter appointments">
+    <AdvancedFilterField Property="visit => visit.Doctor" Choices="doctors" />
+    <AdvancedFilterField Property="visit => visit.Kind" Text="Type">
+        <ValueTemplate>
+            <Badge Color="GetBadgeColor(context.Value)">@context.Text</Badge>
+        </ValueTemplate>
+    </AdvancedFilterField>
+    <AdvancedFilterField Property="visit => visit.Room" />
+    <AdvancedFilterField Property="visit => visit.Patient" AllowSearch="true" />
+</AdvancedFilter>
+
+<p role="status">@FilteredVisits.Count of @visits.Count appointments this week</p>
+
+<Calendar TItem="Visit"
+          AriaLabel="Clinic appointments"
+          Data="FilteredVisits"
+          @bind-View="view"
+          @bind-Date="date"
+          StartField="visit => visit.Start"
+          EndField="visit => visit.End"
+          TitleField="@(visit => $"{visit.Patient}, {visit.Doctor}")"
+          ColorField="visit => GetColor(visit.Kind)"
+          DayStart="new TimeOnly(8, 0)"
+          DayEnd="new TimeOnly(17, 0)"
+          Height="480" />
+
+@code {
+    private static readonly string[] doctorNames = ["Dr. Adams", "Dr. Chen", "Dr. Novak"];
+
+    private readonly List<AdvancedFilterChoice> doctors = doctorNames.Select(name => new AdvancedFilterChoice(name, name)).ToList();
+    private DateOnly date = new(2026, 11, 9);
+    private CalendarView view = CalendarView.WorkWeek;
+
+    private static DateTime At(int day, int hour, int minute = 0) => new(2026, 11, day, hour, minute, 0);
+
+    private readonly List<Visit> visits =
+    [
+        new("A. Fischer", "Dr. Adams", VisitKind.CheckUp, 1, At(9, 9), At(9, 10)),
+        new("B. Osei", "Dr. Chen", VisitKind.Vaccination, 2, At(9, 10), At(9, 11)),
+        new("C. Lindgren", "Dr. Adams", VisitKind.FollowUp, 1, At(9, 14), At(9, 15)),
+        new("D. Moreau", "Dr. Novak", VisitKind.CheckUp, 3, At(10, 9), At(10, 10)),
+        new("E. Tanaka", "Dr. Adams", VisitKind.Vaccination, 2, At(10, 11), At(10, 12)),
+        new("F. Silva", "Dr. Chen", VisitKind.FollowUp, 3, At(10, 15), At(10, 16)),
+        new("G. Kowalski", "Dr. Chen", VisitKind.CheckUp, 2, At(11, 8, 30), At(11, 9, 30)),
+        new("H. Haddad", "Dr. Adams", VisitKind.CheckUp, 1, At(11, 13), At(11, 14)),
+        new("I. Murphy", "Dr. Novak", VisitKind.Vaccination, 3, At(12, 10), At(12, 11)),
+        new("J. Petrova", "Dr. Adams", VisitKind.FollowUp, 1, At(12, 11), At(12, 12)),
+        new("K. Weber", "Dr. Chen", VisitKind.CheckUp, 2, At(13, 9), At(13, 10)),
+        new("L. Diaz", "Dr. Novak", VisitKind.FollowUp, 3, At(13, 14), At(13, 15))
+    ];
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Doctor", FilterOperator.Equals, "Dr. Adams"),
+        new AdvancedFilterCondition("Kind", FilterOperator.In, "CheckUp", "FollowUp"));
+
+    private List<Visit> FilteredVisits =>
+        (filter ?? new()).ApplyTo(visits,
+            visit => visit.Doctor,
+            visit => visit.Kind,
+            visit => visit.Room,
+            visit => visit.Patient).ToList();
+
+    private static BadgeColor GetBadgeColor(string kind) =>
+        kind switch
+        {
+            nameof(VisitKind.CheckUp) => BadgeColor.Primary,
+            nameof(VisitKind.FollowUp) => BadgeColor.Success,
+            _ => BadgeColor.Warning
+        };
+
+    private static CalendarColor GetColor(VisitKind kind) =>
+        kind switch
+        {
+            VisitKind.CheckUp => CalendarColor.Primary,
+            VisitKind.FollowUp => CalendarColor.Success,
+            _ => CalendarColor.Warning
+        };
+
+    private record Visit(string Patient, string Doctor, VisitKind Kind, int Room, DateTime Start, DateTime End);
+
+    private enum VisitKind
+    {
+        [System.ComponentModel.DataAnnotations.Display(Name = "Check-up")]
+        CheckUp,
+
+        [System.ComponentModel.DataAnnotations.Display(Name = "Follow-up")]
+        FollowUp,
+
+        Vaccination
+    }
+}

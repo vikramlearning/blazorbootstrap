@@ -44,6 +44,7 @@ This is a breaking change for existing chart users: install `BlazorExpress.Chart
 | Component | Docs | Demos |
 |:--|:--|:--|
 | Accordion | [Docs](https://docs.blazorbootstrap.com/components/accordion) | [Demos](https://demos.blazorbootstrap.com/demos/accordion) |
+| Advanced Filter | [Docs](https://docs.blazorbootstrap.com/components/advanced-filter) | [Demos](https://demos.blazorbootstrap.com/demos/advanced-filter/overview) |
 | Alerts | [Docs](https://docs.blazorbootstrap.com/components/alerts) | [Demos](https://demos.blazorbootstrap.com/demos/alerts) |
 | Auto Complete | [Docs](https://docs.blazorbootstrap.com/forms/autocomplete) | [Demos](https://demos.blazorbootstrap.com/demos/form/autocomplete) |
 | Avatar | [Docs](https://docs.blazorbootstrap.com/components/avatar) | [Demos](https://demos.blazorbootstrap.com/demos/avatar) |

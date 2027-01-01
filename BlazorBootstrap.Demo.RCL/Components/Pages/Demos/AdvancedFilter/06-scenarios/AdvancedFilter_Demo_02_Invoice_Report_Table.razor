@@ -1,0 +1,78 @@
+<AdvancedFilter TItem="Invoice" @bind-Value="filter" Class="mb-3" aria-label="Filter invoices">
+    <AdvancedFilterField Property="invoice => invoice.Customer" Choices="customers" />
+    <AdvancedFilterField Property="invoice => invoice.State" Text="Status" />
+    <AdvancedFilterField Property="invoice => invoice.IssuedOn" Text="Issued" />
+    <AdvancedFilterField Property="invoice => invoice.DueOn" Text="Due" />
+    <AdvancedFilterField Property="invoice => invoice.Amount" />
+</AdvancedFilter>
+
+<Table TItem="Invoice" Data="FilteredInvoices" RowKeySelector="invoice => invoice.Number" Caption="@($"{FilteredInvoices.Count} of {invoices.Count} invoices")" CaptionTop="true" EmptyText="No invoices match this filter." Responsive="true">
+    <ChildContent>
+        <TableColumn HeaderText="Invoice" IsRowHeader="true" TextNoWrap="true">@context.Number</TableColumn>
+        <TableColumn HeaderText="Customer">@context.Customer</TableColumn>
+        <TableColumn HeaderText="Issued" TextNoWrap="true">@context.IssuedOn.ToString("MMM d, yyyy")</TableColumn>
+        <TableColumn HeaderText="Due" TextNoWrap="true">@context.DueOn.ToString("MMM d, yyyy")</TableColumn>
+        <TableColumn HeaderText="Status"><Badge Color="GetColor(context.State)">@context.State</Badge></TableColumn>
+        <TableColumn HeaderText="Amount" TextAlignment="Alignment.End" HeaderTextAlignment="Alignment.End">@context.Amount.ToString("C", usCulture)</TableColumn>
+    </ChildContent>
+    <FooterTemplate>
+        <tr>
+            <th scope="row" colspan="5">Total</th>
+            <td class="text-end fw-semibold">@FilteredInvoices.Sum(invoice => invoice.Amount).ToString("C", usCulture)</td>
+        </tr>
+        <tr>
+            <th scope="row" colspan="5">Still to be paid</th>
+            <td class="text-end fw-semibold">@FilteredInvoices.Where(invoice => invoice.State != InvoiceState.Paid).Sum(invoice => invoice.Amount).ToString("C", usCulture)</td>
+        </tr>
+    </FooterTemplate>
+</Table>
+
+@code {
+    private static readonly System.Globalization.CultureInfo usCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private readonly List<Invoice> invoices =
+    [
+        new("INV-2041", "Northwind Traders", new(2026, 9, 4), new(2026, 10, 4), InvoiceState.Paid, 4200m),
+        new("INV-2042", "Contoso", new(2026, 9, 18), new(2026, 10, 18), InvoiceState.Overdue, 1150.50m),
+        new("INV-2043", "Fabrikam", new(2026, 10, 2), new(2026, 11, 1), InvoiceState.Paid, 890m),
+        new("INV-2044", "Adventure Works", new(2026, 10, 9), new(2026, 11, 8), InvoiceState.Overdue, 6400m),
+        new("INV-2045", "Contoso", new(2026, 10, 23), new(2026, 11, 22), InvoiceState.Paid, 2310m),
+        new("INV-2046", "Northwind Traders", new(2026, 11, 6), new(2026, 12, 6), InvoiceState.Overdue, 780.25m),
+        new("INV-2047", "Fabrikam", new(2026, 11, 20), new(2026, 12, 20), InvoiceState.Open, 3125m),
+        new("INV-2048", "Adventure Works", new(2026, 12, 4), new(2027, 1, 3), InvoiceState.Open, 5000m),
+        new("INV-2049", "Contoso", new(2026, 12, 11), new(2027, 1, 10), InvoiceState.Open, 1975m)
+    ];
+
+    private readonly List<AdvancedFilterChoice> customers =
+        new[] { "Adventure Works", "Contoso", "Fabrikam", "Northwind Traders" }.Select(name => new AdvancedFilterChoice(name, name)).ToList();
+
+    // Fourth quarter, not paid yet.
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("IssuedOn", FilterOperator.Between, "2026-10-01", "2026-12-31"),
+        new AdvancedFilterCondition("State", FilterOperator.In, "Open", "Overdue"));
+
+    private List<Invoice> FilteredInvoices =>
+        (filter ?? new()).ApplyTo(invoices,
+            invoice => invoice.Customer,
+            invoice => invoice.State,
+            invoice => invoice.IssuedOn,
+            invoice => invoice.DueOn,
+            invoice => invoice.Amount).ToList();
+
+    private static BadgeColor GetColor(InvoiceState state) =>
+        state switch
+        {
+            InvoiceState.Paid => BadgeColor.Success,
+            InvoiceState.Overdue => BadgeColor.Danger,
+            _ => BadgeColor.Secondary
+        };
+
+    private record Invoice(string Number, string Customer, DateOnly IssuedOn, DateOnly DueOn, InvoiceState State, decimal Amount);
+
+    private enum InvoiceState
+    {
+        Open,
+        Overdue,
+        Paid
+    }
+}

@@ -18,6 +18,7 @@
   <ItemGroup>
     <PackageReference Include="BlazorExpress.ChartJS" Version="2.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
   </ItemGroup>
 

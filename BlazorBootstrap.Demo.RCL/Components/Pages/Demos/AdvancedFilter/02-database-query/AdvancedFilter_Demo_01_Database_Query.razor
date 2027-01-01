@@ -1,0 +1,48 @@
+@using Microsoft.EntityFrameworkCore
+
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" @bind-Value:after="LoadAsync" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" AllowSearch="true" />
+</AdvancedFilter>
+
+<Table TItem="DemoOrder" Data="orders" Caption="Orders from the database" EmptyText="No orders match this filter.">
+    <TableColumn HeaderText="Order" IsRowHeader="true">@context.Id</TableColumn>
+    <TableColumn HeaderText="Customer">@context.Customer?.Name</TableColumn>
+    <TableColumn HeaderText="City">@context.Customer?.City</TableColumn>
+    <TableColumn HeaderText="Status">@context.Status</TableColumn>
+    <TableColumn HeaderText="Amount" TextAlignment="Alignment.End" HeaderTextAlignment="Alignment.End">@context.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</TableColumn>
+</Table>
+
+@code {
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All, new AdvancedFilterCondition("Status", FilterOperator.In, "Paid", "Pending"));
+    private List<DemoOrder>? orders;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var current = filter;
+
+        // This demo keeps its database in memory. In your app, use your own DbContext.
+        await using var database = await DemoOrdersDbContext.CreateAsync();
+
+        IQueryable<DemoOrder> query = database.Orders.AsNoTracking().Include(order => order.Customer);
+
+        // The database runs the filter: only matching rows are read.
+        query = (current ?? new()).ApplyTo(query,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.Customer!.City);
+
+        var rows = await query.OrderBy(order => order.Id).ToListAsync();
+
+        // A slow load must not replace the rows of a filter chosen since.
+        if (current == filter)
+            orders = rows;
+    }
+}

@@ -1,0 +1,650 @@
+@namespace BlazorBootstrap
+@inherits BlazorBootstrapComponentBase
+@using Microsoft.AspNetCore.Components.Rendering
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
+
+<CascadingValue Value="@(this)" Name="Parent" IsFixed="true">
+    @{ isBarRenderPending = true; }
+    @ChildContent
+    @* The fields receive their parameters while this content is diffed; TableDefer renders after them in the same pass. *@
+    @RenderDeferred()
+</CascadingValue>
+
+@code {
+    private RenderFragment RenderDeferred() => builder =>
+    {
+        builder.OpenComponent<TableDefer>(0);
+        builder.AddComponentParameter(1, nameof(TableDefer.ChildContent), (RenderFragment)RenderBar);
+        builder.AddComponentReferenceCapture(2, component => barDefer = (TableDefer)component);
+        builder.CloseComponent();
+    };
+
+    private void RenderBar(RenderTreeBuilder __builder)
+    {
+        isBarRenderPending = false;
+        CheckFields();
+
+        var tokens = filter.Rules.Select(GetToken).ToList();
+        var placeholder = GetText(nameof(PlaceholderText), PlaceholderText, t => t.AdvancedFilterPlaceholderText);
+        var isListOpen = panel == Panel.Suggestions;
+
+        <div aria-label="@GetText(nameof(FilterAriaLabel), FilterAriaLabel, t => t.AdvancedFilterFilterAriaLabel)"
+             @attributes="@AdditionalAttributes"
+             @ref="@Element"
+             id="@Id"
+             class="@ClassNames"
+             style="@StyleNames"
+             role="group"
+             data-bb-focus="@focusRequest">
+            <div class="form-control bb-advanced-filter-box">
+                @if (tokens.Count > 0)
+                {
+                    <ul class="bb-advanced-filter-tokens">
+                        @for (var i = 0; i < tokens.Count; i++)
+                        {
+                            var index = i;
+                            var token = tokens[index];
+                            <li>
+                                @if (index == 0 && filter.Match == AdvancedFilterMatch.None)
+                                {
+                                    <span class="text-body-secondary">@GetText(nameof(NoneOfText), NoneOfText, t => t.AdvancedFilterNoneOfText)</span>@(" ")
+                                }
+                                @if (index > 0 && filter.Match != AdvancedFilterMatch.All)
+                                {
+                                    <span class="text-body-secondary">@GetText(nameof(OrText), OrText, t => t.AdvancedFilterOrText)</span>@(" ")
+                                }
+                                @RenderToken(token, index)
+                            </li>
+                        }
+                    </ul>
+                }
+                <input id="@InputId"
+                       type="text"
+                       class="bb-advanced-filter-input"
+                       role="combobox"
+                       aria-label="@placeholder"
+                       aria-autocomplete="list"
+                       aria-expanded="@(isListOpen ? "true" : "false")"
+                       aria-controls="@(isListOpen ? PanelId : null)"
+                       autocomplete="off"
+                       placeholder="@(tokens.Count == 0 ? placeholder : null)"
+                       disabled="@(!isInteractive)" />
+                <button type="button"
+                        id="@AddButtonId"
+                        class="btn btn-sm rounded-pill bb-advanced-filter-add"
+                        aria-expanded="@(IsMenuOpen ? "true" : "false")"
+                        aria-controls="@(IsMenuOpen ? PanelId : null)"
+                        disabled="@(!isInteractive)"
+                        @onclick="ToggleMenu">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> @GetText(nameof(AddFilterButtonText), AddFilterButtonText, t => t.AdvancedFilterAddFilterButtonText)
+                </button>
+            </div>
+            @for (var i = 0; i < tokens.Count; i++)
+            {
+                @if (tokens[i].Message is not null)
+                {
+                    <div id="@GetMessageId(i)" class="invalid-feedback d-block text-danger-emphasis">@GetMessageText(tokens[i])</div>
+                }
+            }
+            @if (isListOpen)
+            {
+                @RenderSuggestions()
+            }
+            else if (panel != Panel.None)
+            {
+                @RenderPanel()
+            }
+            @* Without m-0 the class's negative margin widens a right-to-left page by a pixel. *@
+            <div class="visually-hidden m-0" aria-live="polite" aria-atomic="true">@announcement</div>
+        </div>
+    }
+
+    private RenderFragment RenderToken(FilterToken token, int index) =>
+        @<span class="@GetTokenClassNames(token, isLastTokenSelected && index == filter.Rules.Count - 1)">
+            @if (isInteractive && token.IsEditable)
+            {
+                <button type="button"
+                        id="@GetTokenId(index)"
+                        class="bb-advanced-filter-token-text"
+                        aria-label="@FormatText(nameof(EditTokenAriaLabelFormat), EditTokenAriaLabelFormat, t => t.AdvancedFilterEditTokenAriaLabelFormat, token.Text)"
+                        aria-describedby="@(token.Message is null ? null : GetMessageId(index))"
+                        @onclick="() => OpenEditor(index, token.Rule)">
+                    @RenderTokenText(token)
+                </button>
+            }
+            else
+            {
+                <span class="bb-advanced-filter-token-text">@RenderTokenText(token)</span>
+            }
+            <button type="button"
+                    id="@($"{Id}-remove-{index}")"
+                    class="btn-close"
+                    aria-label="@FormatText(nameof(RemoveTokenAriaLabelFormat), RemoveTokenAriaLabelFormat, t => t.AdvancedFilterRemoveTokenAriaLabelFormat, token.Text)"
+                    aria-describedby="@(token.Message is null ? null : GetMessageId(index))"
+                    disabled="@(!isInteractive)"
+                    @onclick="() => RemoveTokenAsync(index, token.Rule)"></button>
+        </span>;
+
+    private static RenderFragment RenderTokenText(FilterToken token) =>
+        @<text>@if (token.Message is not null){<i class="bi bi-exclamation-triangle-fill text-danger-emphasis" aria-hidden="true"></i>@(" ")}@token.Content</text>;
+
+    /// <summary>
+    /// Draws the open panel. The script shows it above everything else on the page and keeps it inside the window.
+    /// </summary>
+    private RenderFragment RenderPanel() => __builder =>
+    {
+        var isEditor = panel == Panel.Editor;
+        var isBuilder = panel == Panel.Builder;
+
+        @* Not Bootstrap's dropdown-menu class: its script takes the arrow keys and Escape inside one and fails without a dropdown toggle. *@
+        <div id="@PanelId"
+             class="border rounded shadow p-2 bg-body text-body bb-advanced-filter-panel"
+             popover="manual"
+             role="@(isEditor ? "dialog" : "group")"
+             aria-label="@(isEditor
+                             ? GetText(nameof(EditFilterAriaLabel), EditFilterAriaLabel, t => t.AdvancedFilterEditFilterAriaLabel)
+                             : isBuilder ? GetText(nameof(BuilderTitleText), BuilderTitleText, t => t.AdvancedFilterBuilderTitleText)
+                             : GetText(nameof(AddFilterMenuAriaLabel), AddFilterMenuAriaLabel, t => t.AdvancedFilterAddFilterMenuAriaLabel))"
+             data-bb-align="@(isEditor ? "start" : "end")"
+             data-bb-width="@(isBuilder ? 53 : isEditor ? 34 : 17)"
+             data-bb-anchor="@(isEditor ? GetTokenId(draft!.Index) : AddButtonId)">
+            @if (panel == Panel.Fields)
+            {
+                @RenderFieldStep()
+            }
+            else if (isEditor)
+            {
+                @RenderEditor(draft!)
+            }
+            else if (isBuilder)
+            {
+                @RenderBuilder(builder!)
+            }
+            else
+            {
+                @RenderValueStep(menuField!)
+            }
+        </div>
+    };
+
+    /// <summary>
+    /// Draws the suggestions for the typed text. The script marks the active one and sends the chosen one, so arrow keys never wait
+    /// for the server.
+    /// </summary>
+    private RenderFragment RenderSuggestions() => __builder =>
+    {
+        var hasOptions = suggestions.Count > 0;
+
+        <div id="@PanelId"
+             class="border rounded shadow p-2 bg-body text-body bb-advanced-filter-panel bb-advanced-filter-suggestions"
+             popover="manual"
+             role="@(hasOptions ? "listbox" : null)"
+             aria-label="@(hasOptions ? GetText(nameof(SuggestionListAriaLabel), SuggestionListAriaLabel, t => t.AdvancedFilterSuggestionListAriaLabel) : null)"
+             data-bb-align="start"
+             data-bb-width="34"
+             data-bb-anchor="@InputId"
+             data-bb-text="@suggestionText">
+            @if (!hasOptions)
+            {
+                <div class="dropdown-header">@GetText(nameof(SuggestionListEmptyText), SuggestionListEmptyText, t => t.AdvancedFilterSuggestionListEmptyText)</div>
+            }
+            @foreach (var group in suggestions.Select((suggestion, index) => (Suggestion: suggestion, Index: index)).GroupBy(item => item.Suggestion.Heading))
+            {
+                var headingId = $"{Id}-heading-{group.First().Index}";
+                <div role="@(group.Key is null ? "presentation" : "group")" aria-labelledby="@(group.Key is null ? null : headingId)">
+                    @if (group.Key is not null)
+                    {
+                        <div id="@headingId" class="dropdown-header" role="presentation">@group.Key</div>
+                    }
+                    @foreach (var item in group)
+                    {
+                        <div id="@($"{Id}-option-{item.Index}")" class="dropdown-item rounded" role="option" aria-selected="false">@item.Suggestion.Text@if (item.Suggestion.Detail is { } detail){@(" ")<small class="ms-1">@detail</small>}</div>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    /// <summary>
+    /// Draws the list of fields, with a search box when it is long.
+    /// </summary>
+    /// <param name="pick">What a click on a field does.</param>
+    private RenderFragment RenderFieldList(Action<AdvancedFilterField<TItem>> pick) => __builder =>
+    {
+        var isLong = fields.Count > MaxFieldsWithoutSearch;
+        var matches = FindFields(fieldSearch);
+
+        @if (isLong)
+        {
+            var placeholder = GetText(nameof(FieldSearchPlaceholderText), FieldSearchPlaceholderText, t => t.AdvancedFilterFieldSearchPlaceholderText);
+            <input id="@FieldSearchId"
+                   type="search"
+                   class="form-control mb-2"
+                   placeholder="@placeholder"
+                   aria-label="@placeholder"
+                   autocomplete="off"
+                   data-bb-field-search="true"
+                   @oninput="args => fieldSearch = args.Value?.ToString() ?? string.Empty" />
+        }
+        @foreach (var group in matches.GroupBy(field => string.IsNullOrWhiteSpace(field.Group) ? null : field.Group).OrderBy(group => group.Key is not null))
+        {
+            var headingId = $"{Id}-heading-{fields.IndexOf(group.First())}";
+            <div role="@(group.Key is null ? null : "group")" aria-labelledby="@(group.Key is null ? null : headingId)">
+                @if (group.Key is not null)
+                {
+                    <div id="@headingId" class="dropdown-header">@group.Key</div>
+                }
+                @foreach (var field in group)
+                {
+                    <button type="button" id="@GetFieldItemId(field)" class="dropdown-item rounded" @onclick="() => pick(field)">@field.DisplayText</button>
+                }
+            </div>
+        }
+        @if (isLong)
+        {
+            <div role="status" class="@(matches.Count == 0 ? "dropdown-header" : null)">
+                @if (matches.Count == 0)
+                {
+                    @GetText(nameof(FieldSearchEmptyText), FieldSearchEmptyText, t => t.AdvancedFilterFieldSearchEmptyText)
+                }
+            </div>
+        }
+    };
+
+    private RenderFragment RenderFieldStep() => __builder =>
+    {
+        @RenderFieldList(OpenValueStep)
+        <hr class="dropdown-divider" />
+        <button type="button" id="@BuilderEntryId" class="dropdown-item rounded" @onclick="() => OpenBuilder()">
+            @GetText(nameof(BuilderMenuText), BuilderMenuText, t => t.AdvancedFilterBuilderMenuText)
+        </button>
+        <button type="button" id="@($"{Id}-clear")" class="dropdown-item rounded" disabled="@(filter.Rules.Count == 0)" @onclick="ClearAsync">
+            @GetText(nameof(ClearAllButtonText), ClearAllButtonText, t => t.AdvancedFilterClearAllButtonText)
+        </button>
+    };
+
+    /// <summary>
+    /// Draws the builder: the menu's next step, in the same place and wider.
+    /// </summary>
+    private RenderFragment RenderBuilder(GroupDraft root) => __builder =>
+    {
+        var title = GetText(nameof(BuilderTitleText), BuilderTitleText, t => t.AdvancedFilterBuilderTitleText);
+        var isChanged = IsBuilderChanged(root);
+        var attentionCount = GetConditions(root).Count(condition => condition.Error is not null);
+
+        <div class="bb-advanced-filter-builder p-1">
+            <button type="button"
+                    id="@BuilderBackId"
+                    class="btn btn-sm text-body-secondary px-1 mb-2"
+                    aria-label="@FormatText(nameof(BackButtonAriaLabelFormat), BackButtonAriaLabelFormat, t => t.AdvancedFilterBackButtonAriaLabelFormat, title)"
+                    @onclick="BackToFields">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> @title
+            </button>
+            @RenderGroup(root, string.Empty, 0)
+            <div class="d-flex flex-wrap align-items-center gap-2 border-top mt-3 pt-3">
+                <button type="button" class="btn btn-primary" disabled="@(!isChanged)" @onclick="() => ApplyBuilderAsync(root)">@GetText(nameof(ApplyButtonText), ApplyButtonText, t => t.AdvancedFilterApplyButtonText)</button>
+                <button type="button" class="btn bb-advanced-filter-button" disabled="@(root.Rules.Count == 0)" @onclick="() => ClearBuilder(root)">@GetText(nameof(ClearAllButtonText), ClearAllButtonText, t => t.AdvancedFilterClearAllButtonText)</button>
+                <button type="button" id="@UndoButtonId" class="btn bb-advanced-filter-button" disabled="@(undoSteps.Count == 0)" @onclick="Undo">@GetText(nameof(UndoButtonText), UndoButtonText, t => t.AdvancedFilterUndoButtonText)</button>
+                <span role="status" class="text-body-secondary">@(attentionCount > 0
+                    ? FormatText(nameof(NeedsAttentionTextFormat), NeedsAttentionTextFormat, t => t.AdvancedFilterNeedsAttentionTextFormat, attentionCount)
+                    : isChanged ? GetText(nameof(UnappliedChangesText), UnappliedChangesText, t => t.AdvancedFilterUnappliedChangesText) : null)</span>
+            </div>
+        </div>
+    };
+
+    /// <summary>
+    /// Draws the conditions of a group and how they are joined.
+    /// </summary>
+    /// <param name="group">The group.</param>
+    /// <param name="path">The group's number, such as 2 or 2.1; empty for the whole filter.</param>
+    /// <param name="depth">How many groups the group lies in.</param>
+    private RenderFragment RenderGroup(GroupDraft group, string path, int depth) => __builder =>
+    {
+        var elementId = GetElementId(group);
+        var name = path.Length == 0
+            ? GetText(nameof(FilterAriaLabel), FilterAriaLabel, t => t.AdvancedFilterFilterAriaLabel)
+            : FormatText(nameof(GroupAriaLabelFormat), GroupAriaLabelFormat, t => t.AdvancedFilterGroupAriaLabelFormat, path);
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            @FormatContent(FormatText(nameof(MatchTextFormat), MatchTextFormat, t => t.AdvancedFilterMatchTextFormat, FirstPartMark), RenderMatch(group, name))
+            @if (path.Length > 0)
+            {
+                <button type="button"
+                        id="@($"{elementId}-remove")"
+                        class="btn btn-sm bb-advanced-filter-button ms-auto"
+                        aria-label="@FormatText(nameof(RemoveButtonAriaLabelFormat), RemoveButtonAriaLabelFormat, t => t.AdvancedFilterRemoveButtonAriaLabelFormat, name)"
+                        @onclick="() => RemoveRule(group)">
+                    @GetText(nameof(RemoveGroupButtonText), RemoveGroupButtonText, t => t.AdvancedFilterRemoveGroupButtonText)
+                </button>
+            }
+        </div>
+        @if (group.Rules.Count == 0)
+        {
+            <p class="text-body-secondary">@(path.Length == 0
+                ? GetText(nameof(EmptyFilterText), EmptyFilterText, t => t.AdvancedFilterEmptyFilterText)
+                : GetText(nameof(EmptyGroupText), EmptyGroupText, t => t.AdvancedFilterEmptyGroupText))</p>
+        }
+        else
+        {
+            <ul class="list-unstyled d-grid gap-2 p-0 mb-3">
+                @for (var i = 0; i < group.Rules.Count; i++)
+                {
+                    var rule = group.Rules[i];
+                    var rulePath = path.Length == 0 ? $"{i + 1}" : $"{path}.{i + 1}";
+                    var word = i == 0 ? GetText(nameof(WhereText), WhereText, t => t.AdvancedFilterWhereText)
+                        : group.Match == AdvancedFilterMatch.All ? GetText(nameof(AndText), AndText, t => t.AdvancedFilterAndText)
+                        : GetText(nameof(OrText), OrText, t => t.AdvancedFilterOrText);
+
+                    @if (rule is GroupDraft child)
+                    {
+                        <li @key="rule.Key" class="bb-advanced-filter-nested">
+                            <span class="bb-advanced-filter-word text-body-secondary">@word</span>
+                            <div class="@(depth % 2 == 0 ? "border rounded p-3 bg-body-tertiary" : "border rounded p-3 bg-body")"
+                                 role="group"
+                                 aria-label="@Capitalize(FormatText(nameof(GroupAriaLabelFormat), GroupAriaLabelFormat, t => t.AdvancedFilterGroupAriaLabelFormat, rulePath))">
+                                @RenderGroup(child, rulePath, depth + 1)
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        <li @key="rule.Key" class="bb-advanced-filter-rule">
+                            <span class="bb-advanced-filter-word text-body-secondary">@word</span>
+                            @RenderCondition((FilterDraft)rule, FormatText(nameof(ConditionAriaLabelFormat), ConditionAriaLabelFormat, t => t.AdvancedFilterConditionAriaLabelFormat, rulePath))
+                        </li>
+                    }
+                }
+            </ul>
+        }
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="@($"{elementId}-add")" class="btn btn-sm bb-advanced-filter-button" @onclick="() => AddDraftCondition(group)">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> @GetText(nameof(AddConditionButtonText), AddConditionButtonText, t => t.AdvancedFilterAddConditionButtonText)
+            </button>
+            @if (depth < Math.Min(MaxDepth, AdvancedFilterGroup.MaxLevels - 1))
+            {
+                <button type="button" class="btn btn-sm bb-advanced-filter-button" @onclick="() => AddDraftGroup(group)">
+                    <i class="bi bi-plus-square" aria-hidden="true"></i> @GetText(nameof(AddGroupButtonText), AddGroupButtonText, t => t.AdvancedFilterAddGroupButtonText)
+                </button>
+            }
+        </div>
+    };
+
+    private RenderFragment RenderMatch(GroupDraft group, string name) =>
+        @<div class="btn-group btn-group-sm" role="group" aria-label="@FormatText(nameof(MatchAriaLabelFormat), MatchAriaLabelFormat, t => t.AdvancedFilterMatchAriaLabelFormat, name)">
+            @foreach (var match in new[] { AdvancedFilterMatch.All, AdvancedFilterMatch.Any, AdvancedFilterMatch.None })
+            {
+                var matchId = $"{GetElementId(group)}-match-{(int)match}";
+                <input type="radio" class="btn-check" id="@matchId" name="@($"{GetElementId(group)}-match")" checked="@(group.Match == match)" @onchange="() => ChangeMatch(group, match)" />
+                <label class="btn bb-advanced-filter-button" for="@matchId">@GetMatchText(match)</label>
+            }
+        </div>;
+
+    private RenderFragment RenderCondition(FilterDraft draft, string name) => __builder =>
+    {
+        var removeLabel = FormatText(nameof(RemoveButtonAriaLabelFormat), RemoveButtonAriaLabelFormat, t => t.AdvancedFilterRemoveButtonAriaLabelFormat, name);
+        var duplicateLabel = FormatText(nameof(DuplicateButtonAriaLabelFormat), DuplicateButtonAriaLabelFormat, t => t.AdvancedFilterDuplicateButtonAriaLabelFormat, name);
+
+        <div>@RenderFieldPicker(draft, name)</div>
+        <div>
+            @if (draft.Field is not null)
+            {
+                @RenderOperator(draft, name)
+            }
+        </div>
+        <div>@RenderValueEditor(draft, name)</div>
+        <div class="d-flex gap-1 bb-advanced-filter-actions">
+            <button type="button" class="btn bb-advanced-filter-button" aria-label="@duplicateLabel" title="@duplicateLabel" @onclick="() => DuplicateCondition(draft)"><i class="bi bi-copy" aria-hidden="true"></i></button>
+            <button type="button" id="@($"{GetElementId(draft)}-remove")" class="btn bb-advanced-filter-button" aria-label="@removeLabel" title="@removeLabel" @onclick="() => RemoveRule(draft)"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        </div>
+    };
+
+    /// <summary>
+    /// Draws the choice of a field: a dropdown list, or a button that opens a list with a search box when there are many fields.
+    /// </summary>
+    private RenderFragment RenderFieldPicker(FilterDraft draft, string name) => __builder =>
+    {
+        var pickerId = $"{GetElementId(draft)}-field";
+        var label = FormatText(nameof(FieldAriaLabelFormat), FieldAriaLabelFormat, t => t.AdvancedFilterFieldAriaLabelFormat, name);
+        var errorId = draft.Field is null && draft.Error is not null ? $"{GetElementId(draft)}-error" : null;
+        var selectText = GetText(nameof(SelectText), SelectText, t => t.AdvancedFilterSelectText);
+
+        @if (fields.Count > MaxFieldsWithoutSearch)
+        {
+            var isOpen = openFieldList == draft.Key;
+            var text = draft.Field?.DisplayText ?? selectText;
+
+            <button type="button"
+                    id="@pickerId"
+                    class="form-select text-start text-truncate"
+                    aria-label="@FormatText(nameof(TokenTextFormat), TokenTextFormat, t => t.AdvancedFilterTokenTextFormat, label, text)"
+                    aria-describedby="@errorId"
+                    aria-expanded="@(isOpen ? "true" : "false")"
+                    aria-controls="@(isOpen ? $"{pickerId}-list" : null)"
+                    @onclick="() => ToggleFieldList(draft)">@text</button>
+            @if (isOpen)
+            {
+                <div id="@($"{pickerId}-list")" class="border rounded mt-1 p-2 bg-body overflow-y-auto bb-advanced-filter-field-list">
+                    @RenderFieldList(field => PickField(draft, field))
+                </div>
+            }
+        }
+        else
+        {
+            <select id="@pickerId"
+                    class="form-select"
+                    aria-label="@label"
+                    aria-describedby="@errorId"
+                    value="@(draft.Field?.PropertyName ?? string.Empty)"
+                    @onchange="args => ChangeDraftField(draft, args.Value?.ToString())">
+                @if (draft.Field is null)
+                {
+                    <option value="">@selectText</option>
+                }
+                @foreach (var group in fields.GroupBy(field => string.IsNullOrWhiteSpace(field.Group) ? null : field.Group).OrderBy(group => group.Key is not null))
+                {
+                    @if (group.Key is null)
+                    {
+                        @RenderFieldOptions(group)
+                    }
+                    else
+                    {
+                        <optgroup label="@group.Key">@RenderFieldOptions(group)</optgroup>
+                    }
+                }
+            </select>
+        }
+    };
+
+    private RenderFragment RenderValueStep(AdvancedFilterField<TItem> field) => __builder =>
+    {
+        <button type="button"
+                id="@($"{Id}-back")"
+                class="dropdown-item rounded text-body-secondary mb-1"
+                aria-label="@FormatText(nameof(BackButtonAriaLabelFormat), BackButtonAriaLabelFormat, t => t.AdvancedFilterBackButtonAriaLabelFormat, field.DisplayText)"
+                @onclick="BackToFields">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i> @field.DisplayText
+        </button>
+        @if (draft is not null)
+        {
+            <div class="d-grid gap-2 p-2">
+                @RenderOperator(draft, GetName(draft))
+                @RenderValueEditor(draft, GetName(draft))
+                <button type="button" class="btn btn-primary" @onclick="ConfirmDraftAsync">
+                    @GetText(nameof(AddFilterConfirmButtonText), AddFilterConfirmButtonText, t => t.AdvancedFilterAddFilterConfirmButtonText)
+                </button>
+            </div>
+        }
+        else
+        {
+            var choices = GetChoices(field);
+            var chosen = GetChosenValues(field);
+
+            @if (menuOperator is not (FilterOperator.Equals or FilterOperator.In))
+            {
+                <div class="dropdown-header">@GetOperatorText(menuOperator)</div>
+            }
+            @for (var i = 0; i < choices.Count; i++)
+            {
+                var choice = choices[i];
+                var isChosen = chosen.Contains(choice.Value);
+                <button type="button"
+                        id="@($"{Id}-choice-{i}")"
+                        class="dropdown-item rounded d-flex justify-content-between gap-2"
+                        aria-pressed="@(isChosen ? "true" : "false")"
+                        @onclick="() => ToggleChoiceAsync(field, choice)">
+                    <span>@RenderValue(field, choice)</span>
+                    @if (isChosen)
+                    {
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    }
+                </button>
+            }
+        }
+    };
+
+    private RenderFragment RenderEditor(FilterDraft draft) => __builder =>
+    {
+        var name = GetName(draft);
+
+        <div class="d-grid gap-2 p-2">
+            @if (draft.Field is not null)
+            {
+                @RenderFieldPicker(draft, name)
+                @RenderOperator(draft, name)
+            }
+            @RenderValueEditor(draft, name)
+            <div class="d-flex justify-content-end gap-2 mt-1">
+                <button type="button" class="btn btn-secondary" @onclick="CancelPanel">@GetText(nameof(CancelButtonText), CancelButtonText, t => t.AdvancedFilterCancelButtonText)</button>
+                <button type="button" class="btn btn-primary" @onclick="ConfirmDraftAsync">@GetText(nameof(ApplyButtonText), ApplyButtonText, t => t.AdvancedFilterApplyButtonText)</button>
+            </div>
+        </div>
+    };
+
+    private static RenderFragment RenderFieldOptions(IEnumerable<AdvancedFilterField<TItem>> options) =>
+        @<text>@foreach (var field in options){<option value="@field.PropertyName">@field.DisplayText</option>}</text>;
+
+    private RenderFragment RenderOperator(FilterDraft draft, string name) =>
+        @<select id="@($"{GetElementId(draft)}-operator")"
+                 @key="draft.Field"
+                 class="form-select"
+                 value="@(draft.UnknownOperator is null ? draft.Operator.ToString() : string.Empty)"
+                 aria-label="@FormatText(nameof(OperatorAriaLabelFormat), OperatorAriaLabelFormat, t => t.AdvancedFilterOperatorAriaLabelFormat, name)"
+                 @onchange="args => ChangeDraftOperator(draft, args.Value?.ToString())">
+            @if (draft.UnknownOperator is not null)
+            {
+                <option value="">@draft.UnknownOperator</option>
+            }
+            @foreach (var value in draft.Field!.GetOperators(draft.LoadedOperator))
+            {
+                <option value="@value">@GetOperatorText(value)</option>
+            }
+        </select>;
+
+    private RenderFragment RenderValueEditor(FilterDraft draft, string name) => __builder =>
+    {
+        var elementId = GetElementId(draft);
+        var hasField = draft.Field is not null || panel != Panel.Builder;
+        var valueLabel = FormatText(nameof(ValueAriaLabelFormat), ValueAriaLabelFormat, t => t.AdvancedFilterValueAriaLabelFormat, name);
+        var errorId = draft.Error is null ? null : $"{elementId}-error";
+        var choices = draft.Field is null ? null : GetChoicesOrNull(draft.Field);
+
+        @if (!hasField)
+        {
+            @* A condition on a field the page does not offer: the user picks another field first. *@
+        }
+        else if (draft.Operator == FilterOperator.Between)
+        {
+            <div class="bb-advanced-filter-range">
+                @RenderInput(draft, 0, FormatText(nameof(ValueFromAriaLabelFormat), ValueFromAriaLabelFormat, t => t.AdvancedFilterValueFromAriaLabelFormat, name), errorId)
+                <span>@GetText(nameof(AndText), AndText, t => t.AdvancedFilterAndText)</span>
+                @RenderInput(draft, 1, FormatText(nameof(ValueToAriaLabelFormat), ValueToAriaLabelFormat, t => t.AdvancedFilterValueToAriaLabelFormat, name), errorId)
+            </div>
+        }
+        else if (AdvancedFilterValueUtility.TakesList(draft.Operator) && choices is not null)
+        {
+            // A loaded value that is no longer a choice stays visible, so nothing is dropped without the user seeing it.
+            var options = choices.Concat(draft.Values.Where(value => choices.All(choice => choice.Value != value)).Select(value => new AdvancedFilterChoice(value, GetValueText(draft.Field, value)))).ToList();
+
+            <div role="group" aria-label="@valueLabel" aria-describedby="@errorId" class="d-flex flex-wrap row-gap-1 column-gap-3">
+                @for (var i = 0; i < options.Count; i++)
+                {
+                    var option = options[i];
+                    var optionId = $"{elementId}-value-{i}";
+                    <div class="form-check">
+                        <input id="@optionId"
+                               type="checkbox"
+                               class="form-check-input"
+                               value="@option.Value"
+                               checked="@draft.Values.Contains(option.Value)"
+                               @onchange="args => ChangeDraftChoice(draft, option.Value, args.Value is true)" />
+                        <label class="form-check-label" for="@optionId">@option.Text</label>
+                    </div>
+                }
+            </div>
+        }
+        else if (AdvancedFilterValueUtility.TakesList(draft.Operator))
+        {
+            <textarea id="@($"{elementId}-value-0")"
+                      class="@GetInputClassNames(draft, "form-control")"
+                      rows="3"
+                      aria-label="@valueLabel"
+                      aria-invalid="@(draft.Error is null ? null : "true")"
+                      aria-describedby="@errorId"
+                      value="@GetLinesText(draft)"
+                      @oninput="args => ChangeDraftLines(draft, args.Value?.ToString())"></textarea>
+        }
+        else if (!AdvancedFilterValueUtility.TakesNoValue(draft.Operator) && choices is not null)
+        {
+            // The first entry stands for no choice. Its value is one no text holds, because an empty text can be a choice or a loaded value.
+            var none = FirstPartMark.ToString();
+            var current = draft.Values.Count > 0 ? draft.Values[0] : none;
+
+            @* A new field or operator gets a new list: the browser forgets the chosen entry when the entries around it change. *@
+            <select id="@($"{elementId}-value-0")"
+                    @key="(draft.Field, draft.Operator)"
+                    value="@current"
+                    class="@GetInputClassNames(draft, "form-select")"
+                    aria-label="@valueLabel"
+                    aria-invalid="@(draft.Error is null ? null : "true")"
+                    aria-describedby="@errorId"
+                    @onchange="args => PickDraftValue(draft, args.Value?.ToString() is { } picked && picked != none ? picked : null)">
+                <option value="@none">@GetText(nameof(SelectText), SelectText, t => t.AdvancedFilterSelectText)</option>
+                @foreach (var choice in choices)
+                {
+                    <option value="@choice.Value">@choice.Text</option>
+                }
+                @if (current != none && choices.All(choice => choice.Value != current))
+                {
+                    <option value="@current">@GetValueText(draft.Field, current)</option>
+                }
+            </select>
+        }
+        else if (!AdvancedFilterValueUtility.TakesNoValue(draft.Operator))
+        {
+            @RenderInput(draft, 0, valueLabel, errorId)
+        }
+        @if (draft.Error is not null)
+        {
+            <div id="@errorId" class="invalid-feedback d-block mt-0 text-danger-emphasis">@draft.Error</div>
+        }
+    };
+
+    private RenderFragment RenderInput(FilterDraft draft, int position, string label, string? errorId) =>
+        @<input id="@($"{GetElementId(draft)}-value-{position}")"
+                type="@GetInputType(draft)"
+                step="@(draft.Field?.ValueKind is AdvancedFilterValueKind.Number or AdvancedFilterValueKind.DateTime ? "any" : null)"
+                class="@GetInputClassNames(draft, "form-control")"
+                autocomplete="off"
+                aria-label="@label"
+                aria-invalid="@(draft.Error is null ? null : "true")"
+                aria-describedby="@errorId"
+                value="@GetInputValue(draft, position)"
+                @oninput="args => TypeDraftValue(draft, position, args.Value?.ToString())" />;
+
+    /// <summary>
+    /// Shows a value the developer's own way, with its text for screen readers, or as text.
+    /// </summary>
+    private RenderFragment RenderValue(AdvancedFilterField<TItem>? field, AdvancedFilterChoice value) =>
+        @<text>@if (HasOwnDisplay(field, value.Value)){<span aria-hidden="true">@field!.ValueTemplate!(value)</span><span class="visually-hidden">@value.Text</span>}else{@value.Text}</text>;
+}

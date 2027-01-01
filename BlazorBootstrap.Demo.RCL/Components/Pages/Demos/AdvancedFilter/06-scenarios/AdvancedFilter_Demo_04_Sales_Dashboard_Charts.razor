@@ -1,0 +1,114 @@
+@using BarChart = BlazorExpress.ChartJS.BarChart
+@using BarChartDataset = BlazorExpress.ChartJS.BarChartDataset
+@using BarChartOptions = BlazorExpress.ChartJS.BarChartOptions
+@using ChartData = BlazorExpress.ChartJS.ChartData
+
+<AdvancedFilter TItem="Sale" @bind-Value="filter" @bind-Value:after="UpdateChartAsync" Class="mb-3" aria-label="Filter sales">
+    <AdvancedFilterField Property="sale => sale.Region" />
+    <AdvancedFilterField Property="sale => sale.Channel" />
+    <AdvancedFilterField Property="sale => sale.Product" Choices="products" />
+    <AdvancedFilterField Property="sale => sale.SoldOn" Text="Date" />
+    <AdvancedFilterField Property="sale => sale.Amount" />
+</AdvancedFilter>
+
+<div class="row row-cols-1 row-cols-sm-3 g-3 mb-3" role="status">
+    <div class="col"><div class="border rounded p-3 h-100"><div class="text-body-secondary">Revenue</div><div class="fs-4 fw-semibold">@filteredSales.Sum(sale => sale.Amount).ToString("C0", usCulture)</div></div></div>
+    <div class="col"><div class="border rounded p-3 h-100"><div class="text-body-secondary">Sales</div><div class="fs-4 fw-semibold">@filteredSales.Count</div></div></div>
+    <div class="col"><div class="border rounded p-3 h-100"><div class="text-body-secondary">Average sale</div><div class="fs-4 fw-semibold">@((filteredSales.Count == 0 ? 0 : filteredSales.Average(sale => sale.Amount)).ToString("C0", usCulture))</div></div></div>
+</div>
+
+<div style="min-width: 0;">
+    <BlazorExpress.ChartJS.BarChart @ref="chart" ContainerStyle="position: relative; width: 100%; aspect-ratio: 5 / 2; min-height: 240px;" role="img" aria-label="Bar chart: revenue by month for the filtered sales. The table below has the same numbers." />
+</div>
+
+<details class="mt-3">
+    <summary>Revenue by month as a table</summary>
+    <Table TItem="MonthRevenue" Data="Months" Caption="Revenue by month" VisuallyHiddenCaption="true" Small="true" Class="mt-2 mb-0">
+        <TableColumn HeaderText="Month" IsRowHeader="true">@context.Name</TableColumn>
+        <TableColumn HeaderText="Revenue" TextAlignment="Alignment.End" HeaderTextAlignment="Alignment.End">@context.Amount.ToString("C0", usCulture)</TableColumn>
+    </Table>
+</details>
+
+@code {
+    private static readonly System.Globalization.CultureInfo usCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+    private static readonly string[] productNames = ["Desk", "Chair", "Lamp"];
+
+    private readonly BarChartOptions options = new() { Responsive = true, MaintainAspectRatio = false };
+    private readonly List<AdvancedFilterChoice> products = productNames.Select(name => new AdvancedFilterChoice(name, name)).ToList();
+
+    // Sample sales from July to December; the same on every visit.
+    private readonly List<Sale> sales = Enumerable.Range(0, 180)
+        .Select(i => new Sale((Region)(i % 3), (Channel)(i / 3 % 2), productNames[i / 6 % 3], new DateOnly(2026, 7, 1).AddDays(i), 90m + i * 137 % 860))
+        .ToList();
+
+    private BarChart chart = default!;
+    private List<Sale> filteredSales = new();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Region", FilterOperator.In, "Europe", "Asia"),
+        new AdvancedFilterCondition("Channel", FilterOperator.Equals, "Online"));
+
+    private List<MonthRevenue> Months =>
+        Enumerable.Range(7, 6)
+            .Select(month => new MonthRevenue(new DateOnly(2026, month, 1).ToString("MMM", usCulture), filteredSales.Where(sale => sale.SoldOn.Month == month).Sum(sale => sale.Amount)))
+            .ToList();
+
+    protected override void OnInitialized()
+    {
+        options.Plugins.Legend.Display = false;
+        ApplyFilter();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await chart.InitializeAsync(GetChartData(), options);
+    }
+
+    // The figures and the chart use the same filtered list, so they always agree.
+    private void ApplyFilter() =>
+        filteredSales = (filter ?? new()).ApplyTo(sales,
+            sale => sale.Region,
+            sale => sale.Channel,
+            sale => sale.Product,
+            sale => sale.SoldOn,
+            sale => sale.Amount).ToList();
+
+    private ChartData GetChartData() =>
+        new()
+        {
+            Labels = Months.Select(month => month.Name).ToList(),
+            Datasets =
+            [
+                new BarChartDataset
+                {
+                    Label = "Revenue",
+                    Data = Months.Select(month => (double?)month.Amount).ToList(),
+                    BackgroundColor = ["#0d6efd"]
+                }
+            ]
+        };
+
+    private async Task UpdateChartAsync()
+    {
+        ApplyFilter();
+        await chart.UpdateAsync(GetChartData(), options);
+    }
+
+    private record MonthRevenue(string Name, decimal Amount);
+
+    private record Sale(Region Region, Channel Channel, string Product, DateOnly SoldOn, decimal Amount);
+
+    private enum Channel
+    {
+        Online,
+        Store
+    }
+
+    private enum Region
+    {
+        Americas,
+        Asia,
+        Europe
+    }
+}

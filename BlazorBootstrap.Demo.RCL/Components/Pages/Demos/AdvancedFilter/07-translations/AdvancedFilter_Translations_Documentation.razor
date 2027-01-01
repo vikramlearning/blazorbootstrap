@@ -1,0 +1,36 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<Section Size="HeadingSize.H2" Name="Translations" PageUrl="@pageUrl" Link="translations">
+    <div class="mb-3">
+        Every built-in text of <b>AdvancedFilter</b> has an English default. The example below sets the texts in <b>Dutch</b>. The format texts can also change the word order.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set the text parameters you want to translate. Keep the placeholders, such as <code>{0}</code>, in the format texts.</li>
+                <li>To translate every instance at once, override the members below in your app-wide text set. See <a href="@DemoRouteConstants.Demos_URL_Localization">Localization</a>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Translations)" Tabs="true" />
+    <Snippet FilePath="~\Components\Pages\Demos\AdvancedFilter\_07_translations\AdvancedFilter_Snippet_Translations.txt" LanguageCode="LanguageCode.CSharp" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_Translations;
+    private const string pageTitle = "Blazor Advanced Filter - Translations";
+    private const string pageDescription = "The Blazor Advanced Filter component is a filter bar with a rule builder for any table, grid, list or page. The example below sets its texts in Dutch, on one component or for the whole app.";
+    private const string metaTitle = "Blazor Advanced Filter translations example";
+    private const string metaDescription = "Live Blazor Advanced Filter translation example with source code: set every built-in text on one component or once for the whole app.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

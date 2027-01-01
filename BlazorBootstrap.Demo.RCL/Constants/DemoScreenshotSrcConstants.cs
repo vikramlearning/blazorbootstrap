@@ -42,6 +42,7 @@ public class DemoScreenshotSrcConstants
 
     // Components
     public const string Demos_URL_Accordion = DemoScreenshotSrcPrefix + "accordion.png";
+    public const string Demos_URL_AdvancedFilter = DemoScreenshotSrcPrefix + "advanced-filter.png";
     public const string Demos_URL_Alerts = DemoScreenshotSrcPrefix + "alerts.png";
     public const string Demos_URL_Avatar = DemoScreenshotSrcPrefix + "avatar.png";
     public const string Demos_URL_Badge = DemoScreenshotSrcPrefix + "badge.png";

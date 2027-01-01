@@ -1,0 +1,78 @@
+<AdvancedFilter TItem="Entry" @bind-Value="filter" Class="mb-3" aria-label="Filter the audit log">
+    <AdvancedFilterField Property="entry => entry.When" Text="Time" ShowTime="true" />
+    <AdvancedFilterField Property="entry => entry.User" Choices="users" />
+    <AdvancedFilterField Property="entry => entry.Action" />
+    <AdvancedFilterField Property="entry => entry.Details" AllowSearch="true" />
+</AdvancedFilter>
+
+<p role="status">@FilteredEntries.Count of @entries.Count entries</p>
+
+<Timeline AriaLabel="Audit log">
+    <TimelineItems Data="FilteredEntries"
+                   TitleField="@(entry => $"{entry.User}: {entry.Details}")"
+                   SubtitleField="@(entry => entry.When.ToString("MMM d, yyyy, h:mm tt", usCulture))"
+                   IconNameField="entry => GetIcon(entry.Action)"
+                   ColorField="entry => GetColor(entry.Action)" />
+</Timeline>
+
+@code {
+    private static readonly System.Globalization.CultureInfo usCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private readonly List<Entry> entries =
+    [
+        new(new(2026, 12, 14, 17, 42, 0), "Priya", AuditAction.Deleted, "Deleted the customer list export"),
+        new(new(2026, 12, 14, 17, 5, 0), "Sam", AuditAction.SignIn, "Signed in from a new device"),
+        new(new(2026, 12, 14, 14, 20, 0), "Priya", AuditAction.Changed, "Changed the price of 12 products"),
+        new(new(2026, 12, 14, 11, 30, 0), "Jo", AuditAction.Changed, "Changed the return policy"),
+        new(new(2026, 12, 14, 9, 2, 0), "Priya", AuditAction.SignIn, "Signed in"),
+        new(new(2026, 12, 13, 18, 55, 0), "Sam", AuditAction.Deleted, "Deleted the user account of a former employee"),
+        new(new(2026, 12, 13, 16, 10, 0), "Jo", AuditAction.Created, "Created a discount code"),
+        new(new(2026, 12, 13, 10, 45, 0), "Sam", AuditAction.Changed, "Changed the permissions of the Support role"),
+        new(new(2026, 12, 12, 15, 0, 0), "Jo", AuditAction.SignIn, "Signed in"),
+        new(new(2026, 12, 12, 8, 30, 0), "Priya", AuditAction.Created, "Created the winter campaign")
+    ];
+
+    private readonly List<AdvancedFilterChoice> users = new[] { "Jo", "Priya", "Sam" }.Select(name => new AdvancedFilterChoice(name, name)).ToList();
+
+    // What was changed or deleted since 4 PM the day before?
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("When", FilterOperator.GreaterThanOrEquals, "2026-12-13T16:00"),
+        new AdvancedFilterCondition("Action", FilterOperator.In, "Changed", "Deleted"));
+
+    private List<Entry> FilteredEntries =>
+        (filter ?? new()).ApplyTo(entries,
+            entry => entry.When,
+            entry => entry.User,
+            entry => entry.Action,
+            entry => entry.Details).ToList();
+
+    private static TimelineColor GetColor(AuditAction action) =>
+        action switch
+        {
+            AuditAction.Created => TimelineColor.Success,
+            AuditAction.Changed => TimelineColor.Primary,
+            AuditAction.Deleted => TimelineColor.Danger,
+            _ => TimelineColor.Info
+        };
+
+    private static IconName GetIcon(AuditAction action) =>
+        action switch
+        {
+            AuditAction.Created => IconName.PlusLg,
+            AuditAction.Changed => IconName.PencilFill,
+            AuditAction.Deleted => IconName.TrashFill,
+            _ => IconName.PersonFill
+        };
+
+    private record Entry(DateTime When, string User, AuditAction Action, string Details);
+
+    private enum AuditAction
+    {
+        Changed,
+        Created,
+        Deleted,
+
+        [System.ComponentModel.DataAnnotations.Display(Name = "Sign-in")]
+        SignIn
+    }
+}

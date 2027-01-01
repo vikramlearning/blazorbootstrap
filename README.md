@@ -128,6 +128,7 @@ This is a breaking change for existing chart users: install `BlazorExpress.Chart
 | Component | Docs | Demos |
 |:--|:--|:--|
 | Accordion | [Docs](https://docs.blazorbootstrap.com/components/accordion) | [Demos](https://demos.blazorbootstrap.com/demos/accordion) |
+| Advanced Filter | [Docs](https://docs.blazorbootstrap.com/components/advanced-filter) | [Demos](https://demos.blazorbootstrap.com/demos/advanced-filter/overview) |
 | Alerts | [Docs](https://docs.blazorbootstrap.com/components/alerts) | [Demos](https://demos.blazorbootstrap.com/demos/alerts) |
 | Auto Complete | [Docs](https://docs.blazorbootstrap.com/forms/autocomplete) | [Demos](https://demos.blazorbootstrap.com/demos/form/autocomplete) |
 | Avatar | [Docs](https://docs.blazorbootstrap.com/components/avatar) | [Demos](https://demos.blazorbootstrap.com/demos/avatar) |
@@ -204,6 +205,10 @@ Each screenshot links to the component's live demos.
 ### Blazor Bootstrap - Accordion
 
 [![Blazor Bootstrap - Accordion](BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/accordion.png "Blazor Bootstrap - Accordion")](https://demos.blazorbootstrap.com/demos/accordion)
+
+### Blazor Bootstrap - Advanced Filter
+
+[![Blazor Bootstrap - Advanced Filter](BlazorBootstrap.Demo.RCL/wwwroot/images/screenshots/advanced-filter.png "Blazor Bootstrap - Advanced Filter")](https://demos.blazorbootstrap.com/demos/advanced-filter/overview)
 
 ### Blazor Bootstrap - Alerts
 
