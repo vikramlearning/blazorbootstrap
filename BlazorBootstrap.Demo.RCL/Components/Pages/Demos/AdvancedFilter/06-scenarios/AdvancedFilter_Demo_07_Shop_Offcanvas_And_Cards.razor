@@ -1,0 +1,95 @@
+@* On a phone, a button opens the filter in a side panel. On wider screens, the bar stands above the products. Both edit the same filter. *@
+<div class="d-lg-none mb-3">
+    <Button Color="ButtonColor.Primary" @onclick="() => panel.ShowAsync()">
+        <Icon Name="IconName.Funnel" aria-hidden="true" /> Filter products @(FilterCount > 0 ? $"({FilterCount})" : null)
+    </Button>
+</div>
+
+<AdvancedFilter TItem="Product" @bind-Value="filter" Class="d-none d-lg-block mb-3" aria-label="Filter products">
+    @fields
+</AdvancedFilter>
+
+<Offcanvas @ref="panel" Title="Filter products" Placement="Placement.End">
+    <BodyTemplate>
+        <AdvancedFilter TItem="Product" @bind-Value="filter" Class="mb-3" aria-label="Filter products">
+            @fields
+        </AdvancedFilter>
+        <Button Color="ButtonColor.Primary" Class="w-100" @onclick="() => panel.HideAsync()">Show @FilteredProducts.Count products</Button>
+    </BodyTemplate>
+</Offcanvas>
+
+<p role="status">@FilteredProducts.Count of @products.Count products</p>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+    @foreach (var product in FilteredProducts)
+    {
+        <div class="col" @key="product.Name">
+            <Card Class="h-100">
+                <CardBody>
+                    <div class="fw-semibold">@product.Name</div>
+                    <div class="text-body-secondary">@product.Category</div>
+                    <div>@RenderStars(product.Rating)<span class="visually-hidden">@product.Rating out of 5 stars</span></div>
+                    <div class="mt-2">@product.Price.ToString("C", usCulture) @(product.InStock ? null : "(sold out)")</div>
+                </CardBody>
+            </Card>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo usCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private readonly List<AdvancedFilterChoice> ratings = Enumerable.Range(1, 5).Reverse().Select(stars => new AdvancedFilterChoice(stars.ToString(), stars == 1 ? "1 star" : $"{stars} stars")).ToList();
+
+    private readonly List<Product> products =
+    [
+        new("Trail backpack", ProductCategory.Outdoor, 89m, 5, true),
+        new("Two-person tent", ProductCategory.Outdoor, 219m, 4, true),
+        new("Camping stove", ProductCategory.Outdoor, 45m, 3, false),
+        new("Running shoes", ProductCategory.Sports, 120m, 4, true),
+        new("Yoga mat", ProductCategory.Sports, 32m, 5, true),
+        new("Dumbbell set", ProductCategory.Sports, 95m, 4, false),
+        new("Desk lamp", ProductCategory.Home, 38m, 4, true),
+        new("Coffee grinder", ProductCategory.Home, 64m, 5, true)
+    ];
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("InStock", FilterOperator.Equals, "true"),
+        new AdvancedFilterCondition("Price", FilterOperator.LessThan, "100"));
+
+    private Offcanvas panel = default!;
+
+    private int FilterCount => filter?.Rules.Count ?? 0;
+
+    private List<Product> FilteredProducts =>
+        (filter ?? new()).ApplyTo(products,
+            product => product.Name,
+            product => product.Category,
+            product => product.Price,
+            product => product.Rating,
+            product => product.InStock).ToList();
+
+    // Declared once and used by both filters.
+    private RenderFragment fields =>
+        @<text>
+            <AdvancedFilterField TItem="Product" Property="product => product.Category" />
+            <AdvancedFilterField TItem="Product" Property="product => product.Price" />
+            <AdvancedFilterField TItem="Product" Property="product => product.Rating" Choices="ratings">
+                <ValueTemplate>@RenderStars(int.Parse(context.Value, System.Globalization.CultureInfo.InvariantCulture))</ValueTemplate>
+            </AdvancedFilterField>
+            <AdvancedFilterField TItem="Product" Property="product => product.InStock" Text="In stock" />
+            <AdvancedFilterField TItem="Product" Property="product => product.Name" AllowSearch="true" />
+        </text>;
+
+    private static RenderFragment RenderStars(int count) =>
+        @<span class="text-warning-emphasis" aria-hidden="true">@(new string('★', count))</span>;
+
+    private record Product(string Name, ProductCategory Category, decimal Price, int Rating, bool InStock);
+
+    private enum ProductCategory
+    {
+        Home,
+        Outdoor,
+        Sports
+    }
+}

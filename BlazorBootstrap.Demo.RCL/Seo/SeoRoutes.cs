@@ -19,6 +19,7 @@ public static class SeoRoutes
     private static readonly Dictionary<string, string> docsSiteCanonical = new(StringComparer.OrdinalIgnoreCase)
     {
         ["/docs/accordion"] = "/components/accordion",
+        ["/docs/advanced-filter"] = "/components/advanced-filter",
         ["/docs/alerts"] = "/components/alerts",
         ["/docs/avatar"] = "/components/avatar",
         ["/docs/badge"] = "/components/badge",

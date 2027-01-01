@@ -1,0 +1,141 @@
+@implements IDisposable
+
+<AdvancedFilter TItem="Ticket" @bind-Value="filter" Class="mb-3" aria-label="Filter tickets">
+    <AdvancedFilterField Property="ticket => ticket.Urgency" />
+    <AdvancedFilterField Property="ticket => ticket.Team" Choices="teams" />
+    <AdvancedFilterField Property="ticket => ticket.Subject" AllowSearch="true" />
+    <AdvancedFilterField Property="ticket => ticket.Number" Text="Ticket no." />
+</AdvancedFilter>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+    <Button Color="ButtonColor.Primary" Size="ButtonSize.Small" @onclick="() => isPaused = !isPaused">
+        <Icon Name="@(isPaused ? IconName.PlayFill : IconName.PauseFill)" aria-hidden="true" /> @(isPaused ? "Resume updates" : "Pause updates")
+    </Button>
+    <span>@FilteredTickets.Count of @tickets.Count tickets match</span>
+</div>
+
+<Table TItem="Ticket" Data="FilteredTickets.Take(8)" RowKeySelector="ticket => ticket.Number" Caption="Newest matching tickets" VisuallyHiddenCaption="true" EmptyText="No tickets match yet. New ones appear here as they arrive." Responsive="true">
+    <TableColumn HeaderText="Ticket" IsRowHeader="true" TextNoWrap="true">#@context.Number</TableColumn>
+    <TableColumn HeaderText="Subject">
+        @context.Subject
+        @if (context.Number > lastNumber - 2)
+        {
+            <Badge Color="BadgeColor.Success" Class="ms-1">New</Badge>
+        }
+    </TableColumn>
+    <TableColumn HeaderText="Team">@context.Team</TableColumn>
+    <TableColumn HeaderText="Urgency"><Badge Color="GetColor(context.Urgency)">@context.Urgency</Badge></TableColumn>
+</Table>
+
+@* Says how many arrived every 20 seconds, so a screen reader is not interrupted by each ticket. *@
+<div class="visually-hidden" role="status">@announcement</div>
+
+@code {
+    private const int FirstNumber = 1001;
+    private const int MaxTickets = 200;
+
+    private static readonly string[] subjects = ["Cannot sign in", "Invoice shows the wrong amount", "App is slow", "Change my address", "Payment failed", "Export stops halfway", "Reset my password", "Order did not arrive"];
+    private static readonly string[] teamNames = ["Accounts", "Billing", "Platform"];
+
+    private readonly CancellationTokenSource cancellation = new();
+    private readonly List<AdvancedFilterChoice> teams = teamNames.Select(name => new AdvancedFilterChoice(name, name)).ToList();
+    private readonly List<Ticket> tickets = new();
+
+    private string? announcement;
+    private bool isPaused;
+    private int lastNumber = FirstNumber - 1;
+    private int unannounced;
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.Any,
+        new AdvancedFilterCondition("Urgency", FilterOperator.In, "High", "Critical"),
+        new AdvancedFilterCondition("Team", FilterOperator.Equals, "Billing"));
+
+    private List<Ticket> FilteredTickets => Filter(tickets).ToList();
+
+    protected override void OnInitialized()
+    {
+        for (var i = 0; i < 12; i++)
+            AddTicket();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Stands in for your live source, such as a SignalR message or a database change.
+        if (firstRender)
+            _ = ReceiveTicketsAsync();
+    }
+
+    private void AddTicket()
+    {
+        lastNumber++;
+        var ticket = new Ticket(lastNumber, subjects[lastNumber % subjects.Length], teamNames[lastNumber % teamNames.Length], (Urgency)(lastNumber * 7 % 4));
+
+        // Newest first. The filter itself never changes when rows arrive, so an open menu or half-typed text stays as it is.
+        tickets.Insert(0, ticket);
+
+        if (tickets.Count > MaxTickets)
+            tickets.RemoveAt(tickets.Count - 1);
+
+        unannounced += Filter([ticket]).Count();
+    }
+
+    private IEnumerable<Ticket> Filter(IEnumerable<Ticket> source) =>
+        (filter ?? new()).ApplyTo(source,
+            ticket => ticket.Urgency,
+            ticket => ticket.Team,
+            ticket => ticket.Subject,
+            ticket => ticket.Number);
+
+    private async Task ReceiveTicketsAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(4));
+        unannounced = 0;
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellation.Token))
+            {
+                if (isPaused)
+                    continue;
+
+                AddTicket();
+
+                if (lastNumber % 5 == 0 && unannounced > 0)
+                {
+                    announcement = $"{unannounced} new matching tickets, up to #{lastNumber}.";
+                    unannounced = 0;
+                }
+
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The visitor left the page.
+        }
+    }
+
+    private static BadgeColor GetColor(Urgency urgency) =>
+        urgency switch
+        {
+            Urgency.Critical => BadgeColor.Danger,
+            Urgency.High => BadgeColor.Warning,
+            _ => BadgeColor.Secondary
+        };
+
+    public void Dispose()
+    {
+        cancellation.Cancel();
+        cancellation.Dispose();
+    }
+
+    private record Ticket(int Number, string Subject, string Team, Urgency Urgency);
+
+    private enum Urgency
+    {
+        Low,
+        Normal,
+        High,
+        Critical
+    }
+}

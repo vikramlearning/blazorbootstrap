@@ -1,0 +1,40 @@
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.ShippedOn" Text="Shipped on" />
+    <AdvancedFilterField Property="order => order.IsPriority" Text="Priority" />
+    <AdvancedFilterField Property="order => order.Customer!.Name" Text="Customer" Group="Customer" AllowSearch="true" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" Group="Customer" AllowSearch="true" />
+</AdvancedFilter>
+
+<p role="status">@FilteredOrders.Count of @orders.Count orders</p>
+
+<Table TItem="DemoOrder" Data="FilteredOrders" Caption="Orders" VisuallyHiddenCaption="true" EmptyText="No orders match this filter.">
+    <TableColumn HeaderText="Order" IsRowHeader="true">@context.Id</TableColumn>
+    <TableColumn HeaderText="Customer">@context.Customer?.Name</TableColumn>
+    <TableColumn HeaderText="City">@context.Customer?.City</TableColumn>
+    <TableColumn HeaderText="Status">@context.Status</TableColumn>
+    <TableColumn HeaderText="Ordered" TextNoWrap="true">@context.OrderedOn.ToString("MMM d, yyyy")</TableColumn>
+    <TableColumn HeaderText="Amount" TextAlignment="Alignment.End" HeaderTextAlignment="Alignment.End">@context.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</TableColumn>
+</Table>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.In, "Paid", "Shipped"),
+        new AdvancedFilterCondition("Amount", FilterOperator.GreaterThan, "500"));
+
+    private List<DemoOrder> FilteredOrders =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.ShippedOn,
+            order => order.IsPriority,
+            order => order.Customer!.Name,
+            order => order.Customer!.City).ToList();
+}

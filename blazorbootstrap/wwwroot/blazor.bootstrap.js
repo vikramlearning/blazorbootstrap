@@ -3,6 +3,424 @@ if (!window.blazorBootstrap) {
 }
 
 window.blazorBootstrap = {
+    advancedFilter: {
+        // .NET decides which panel is open and what it holds. The script shows the panel above everything else on the page, keeps it
+        // inside the window, and handles the keys that must not wait for the server. Typed text and the active suggestion stay here,
+        // so a slow connection never delays or reorders typing.
+        initialize: (wrapperEl, dotNetHelper) => {
+            if (!wrapperEl)
+                return;
+
+            window.blazorBootstrap.advancedFilter.dispose(wrapperEl);
+
+            const controller = new AbortController();
+            const options = { signal: controller.signal };
+            // focusRequest: the last element .NET asked to focus, as "number:id". frame: the pending position update, or 0.
+            // suggestTimer: the pending request for suggestions, or 0. activeIndex: the active suggestion, or -1. listText: the text the
+            // active suggestion belongs to. wantsList: false once the user left the text box, emptied it, or pressed Escape, so suggestions
+            // still on their way must not show. listEl: the list last seen. closingListEl: the list .NET was told to close, which stays here
+            // until the answer arrives. commits: the committed texts not yet sent. mayHaveSelection: whether Backspace was sent to .NET since the last clear.
+            const state = { controller, focusRequest: wrapperEl.dataset.bbFocus, frame: 0, observers: [], suggestTimer: 0, activeIndex: -1, listText: null, wantsList: false, listEl: null, closingListEl: null, commits: [], isCommitting: false, mayHaveSelection: false, backspaceStartedWithText: false };
+            wrapperEl._bbAdvancedFilter = state;
+
+            const boxEl = wrapperEl.querySelector('.bb-advanced-filter-box');
+            const inputEl = wrapperEl.querySelector('.bb-advanced-filter-input');
+            const getPanel = () => wrapperEl.querySelector(':scope > .bb-advanced-filter-panel');
+
+            const invoke = async (method, ...args) => {
+                let timer = 0;
+                try {
+                    // A call that is lost with a broken connection never returns, and typing must not wait for it forever.
+                    const timeout = new Promise((_, reject) => timer = setTimeout(reject, 30000));
+                    return await Promise.race([dotNetHelper.invokeMethodAsync(method, ...args), timeout]);
+                } catch {
+                    // The component was disposed or the circuit disconnected; app exceptions are raised in .NET.
+                    return null;
+                } finally {
+                    clearTimeout(timer);
+                }
+            };
+
+            const getList = () => wrapperEl.querySelector(':scope > .bb-advanced-filter-suggestions');
+
+            // A new list can take the place of a closing one within one answer, so the element tells them apart.
+            const isClosingList = () => !!state.closingListEl && state.closingListEl === getList();
+
+            const getOptions = () => [...(getList()?.querySelectorAll('[role=option]') ?? [])];
+
+            const setActive = (index) => {
+                const items = getOptions();
+                state.activeIndex = index >= 0 && index < items.length ? index : -1;
+                items.forEach((item, k) => {
+                    const isActive = k === state.activeIndex;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                if (state.activeIndex >= 0) {
+                    inputEl.setAttribute('aria-activedescendant', items[state.activeIndex].id);
+                    items[state.activeIndex].scrollIntoView({ block: 'nearest' });
+                } else {
+                    inputEl.removeAttribute('aria-activedescendant');
+                }
+            };
+
+            // Closes the list alone: on a slow connection the user may have opened another panel by the time .NET gets the message. Until
+            // the list is gone, the keys treat it as closed.
+            const closeList = async () => {
+                const listEl = getList();
+                if (!listEl || isClosingList())
+                    return;
+                setActive(-1);
+                state.closingListEl = listEl;
+                await invoke('bbAdvancedFilterCloseSuggestions');
+                if (state.closingListEl === listEl)
+                    state.closingListEl = null;
+            };
+
+            // A list that arrives too late is never shown, and .NET closes it.
+            const isUnwantedList = () => {
+                const listEl = getList();
+                if (!listEl || state.wantsList || (listEl.showPopover && listEl.matches(':popover-open')))
+                    return false;
+                closeList();
+                return true;
+            };
+
+            // Places the panel under the box, or above it when there is more room, never outside the visible part of the window.
+            const place = () => {
+                const panelEl = getPanel();
+                // Leaving the page removes the component before the script hears of it, and a removed panel cannot be shown.
+                if (!panelEl?.isConnected || isUnwantedList())
+                    return;
+
+                // The browser's top layer: no scrolling area, stacking order, modal, or offcanvas can cut the panel off.
+                if (panelEl.showPopover && !panelEl.matches(':popover-open'))
+                    panelEl.showPopover();
+
+                const gap = 4;
+                const edge = 8;
+                const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+                const box = boxEl.getBoundingClientRect();
+                // The on-screen keyboard makes the visible part smaller than the window.
+                const view = window.visualViewport;
+                const viewTop = view?.offsetTop ?? 0;
+                const viewLeft = view?.offsetLeft ?? 0;
+                const viewWidth = Math.min(view?.width ?? Infinity, document.documentElement.clientWidth);
+                const viewHeight = view?.height ?? window.innerHeight;
+
+                // In a narrow place the panel is as wide as the box, and in a very narrow one as wide as its fields need.
+                const wanted = Number(panelEl.dataset.bbWidth) * rem;
+                // A little room to the window's sides, unless the box itself reaches them.
+                const minLeft = Math.max(viewLeft, Math.min(viewLeft + edge, box.left));
+                const maxRight = Math.min(viewLeft + viewWidth, Math.max(viewLeft + viewWidth - edge, box.right));
+                const width = Math.min(Math.max(box.width < 30 * rem ? box.width : Math.min(wanted, box.width), 15 * rem), maxRight - minLeft);
+                const anchor = (document.getElementById(panelEl.dataset.bbAnchor) ?? boxEl).getBoundingClientRect();
+                const isEnd = panelEl.dataset.bbAlign === 'end';
+                const isRtl = getComputedStyle(wrapperEl).direction === 'rtl';
+                const wantedLeft = isEnd !== isRtl ? anchor.right - width : anchor.left;
+                // Stay within the box first, then within the window.
+                const left = Math.max(minLeft, Math.min(Math.max(box.left, Math.min(wantedLeft, box.right - width)), maxRight - width));
+
+                const scrollTop = panelEl.scrollTop;
+                panelEl.style.width = `${width}px`;
+                panelEl.style.maxHeight = 'none';
+                const height = panelEl.offsetHeight;
+                const below = viewTop + viewHeight - edge - (box.bottom + gap);
+                const above = box.top - gap - (viewTop + edge);
+                const isAbove = height > below && above > below;
+                const room = Math.min(Math.max(isAbove ? above : below, 10 * rem), viewHeight - 2 * edge);
+                // A menu stays short enough to read; the builder takes the room it needs.
+                const shown = Math.min(height, room, wanted > 40 * rem ? Infinity : 32 * rem);
+                const wantedTop = isAbove ? box.top - gap - shown : box.bottom + gap;
+                panelEl.style.maxHeight = `${shown}px`;
+                panelEl.style.left = `${left}px`;
+                panelEl.style.top = `${Math.max(viewTop + edge, Math.min(wantedTop, viewTop + viewHeight - edge - shown))}px`;
+                panelEl.scrollTop = scrollTop;
+            };
+
+            const schedulePlace = () => {
+                if (state.frame || !getPanel())
+                    return;
+                state.frame = requestAnimationFrame(() => {
+                    state.frame = 0;
+                    place();
+                });
+            };
+
+            // Marks the first suggestion of a new list or text, because Enter takes it, and keeps the user's own choice otherwise.
+            const updateActive = () => {
+                const listEl = getList();
+                const text = listEl?.dataset.bbText ?? null;
+                if (text !== state.listText || listEl !== state.listEl) {
+                    state.listText = text;
+                    state.listEl = listEl;
+                    setActive(text && !isClosingList() ? 0 : -1);
+                } else if (text !== null) {
+                    setActive(state.activeIndex);
+                }
+            };
+
+            const suggest = (delay) => {
+                clearTimeout(state.suggestTimer);
+                state.wantsList = true;
+                state.suggestTimer = setTimeout(() => {
+                    state.suggestTimer = 0;
+                    // A list for text typed after Enter could replace the panel that Enter is about to open.
+                    if (!state.isCommitting)
+                        invoke('bbAdvancedFilterSuggest', inputEl.value);
+                }, delay);
+            };
+
+            const cancelSuggest = () => {
+                clearTimeout(state.suggestTimer);
+                state.suggestTimer = 0;
+                state.wantsList = false;
+            };
+
+            // Sends the committed texts one at a time, because each can open a panel that the next typing belongs to: after "amount less"
+            // and Enter the value box takes what was typed while it was on its way. Text that matches nothing comes back, unless the
+            // user typed on.
+            const sendCommits = async () => {
+                if (state.isCommitting)
+                    return;
+                state.isCommitting = true;
+                while (state.commits.length > 0) {
+                    const { text, index } = state.commits.shift();
+                    const isTaken = await invoke('bbAdvancedFilterCommit', text, index);
+                    if (!isTaken) {
+                        if (inputEl.value === '')
+                            inputEl.value = text;
+                        continue;
+                    }
+                    const valueEl = document.activeElement;
+                    const panelEl = getPanel();
+                    if (!panelEl?.contains(valueEl) || !valueEl.matches('input, textarea'))
+                        continue;
+                    const next = state.commits.shift();
+                    const typed = next?.text ?? inputEl.value;
+                    if (!typed)
+                        continue;
+                    if (!next)
+                        inputEl.value = '';
+                    valueEl.value = typed;
+                    valueEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (next)
+                        invoke('bbAdvancedFilterConfirm');
+                }
+                state.isCommitting = false;
+                if (state.wantsList && document.activeElement === inputEl && inputEl.value.trim())
+                    suggest(0);
+            };
+
+            // Empties the box at once. An active suggestion for an older text does not count: .NET then takes the first one for the
+            // text that was typed. A click names the text of the list, because the user saw and chose exactly that suggestion.
+            const commit = (index, listText) => {
+                const text = listText ?? inputEl.value;
+                const isCurrent = getList()?.dataset.bbText === text.trim();
+                clearTimeout(state.suggestTimer);
+                state.suggestTimer = 0;
+                inputEl.value = '';
+                // Text that matches nothing answers with a list that says so.
+                state.wantsList = true;
+                state.commits.push({ text, index: isCurrent ? index : -1 });
+                sendCommits();
+            };
+
+            const clearSelection = () => {
+                if (!state.mayHaveSelection)
+                    return;
+                state.mayHaveSelection = false;
+                invoke('bbAdvancedFilterClearSelection');
+            };
+
+            // .NET names the element to focus in an attribute, so it is focused as soon as the change is on the page, without another
+            // round trip. The panel is shown first, because a hidden element cannot take focus.
+            const onChanged = () => {
+                place();
+                updateActive();
+                const request = wrapperEl.dataset.bbFocus;
+                if (request === state.focusRequest)
+                    return;
+                state.focusRequest = request;
+                const element = document.getElementById(request?.slice(request.indexOf(':') + 1));
+                const panelEl = getPanel();
+                element?.focus({ preventScroll: !!panelEl?.contains(element) });
+                if (panelEl?.contains(element))
+                    element.scrollIntoView({ block: 'nearest' });
+            };
+
+            const mutations = new MutationObserver(onChanged);
+            mutations.observe(wrapperEl, { attributes: true, attributeFilter: ['data-bb-focus', 'data-bb-text'], childList: true, subtree: true });
+            const sizes = new ResizeObserver(schedulePlace);
+            sizes.observe(boxEl);
+            state.observers.push(mutations, sizes);
+
+            window.addEventListener('resize', schedulePlace, options);
+            window.addEventListener('scroll', schedulePlace, { ...options, capture: true, passive: true });
+            window.visualViewport?.addEventListener('resize', schedulePlace, options);
+            window.visualViewport?.addEventListener('scroll', schedulePlace, options);
+
+            document.addEventListener('pointerdown', (e) => {
+                if (getPanel() && !wrapperEl.contains(e.target))
+                    invoke('bbAdvancedFilterClose', false);
+            }, { ...options, capture: true });
+
+            // Tab out of the component closes the panel, and out of the text box the suggestions. Switching windows does not.
+            wrapperEl.addEventListener('focusout', (e) => {
+                if (e.target === inputEl) {
+                    clearSelection();
+                    if (e.relatedTarget || document.activeElement !== inputEl)
+                        cancelSuggest();
+                }
+                if (!e.relatedTarget)
+                    return;
+                const isLeaving = !wrapperEl.contains(e.relatedTarget);
+                if (isLeaving || e.target === inputEl)
+                    closeList();
+                if (isLeaving && getPanel() && !getList())
+                    invoke('bbAdvancedFilterClose', false);
+            }, options);
+
+            const onTextChanged = () => {
+                if (inputEl.value.trim()) {
+                    suggest(150);
+                } else {
+                    cancelSuggest();
+                    closeList();
+                }
+            };
+
+            inputEl.addEventListener('input', (e) => {
+                clearSelection();
+                if (!e.isComposing)
+                    onTextChanged();
+            }, options);
+
+            inputEl.addEventListener('compositionend', onTextChanged, options);
+
+            inputEl.addEventListener('keydown', (e) => {
+                // Enter that confirms an IME composition never adds a filter (keyCode 229 covers Safari).
+                if (e.isComposing || (e.keyCode === 229 && e.key === 'Enter'))
+                    return;
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const count = isClosingList() ? 0 : getOptions().length;
+                    if (count === 0) {
+                        suggest(0);
+                        return;
+                    }
+                    const step = e.key === 'ArrowDown' ? 1 : -1;
+                    setActive(state.activeIndex < 0 ? (step > 0 ? 0 : count - 1) : (state.activeIndex + step + count) % count);
+                }
+                else if (e.key === 'Enter') {
+                    const isEmpty = !inputEl.value.trim();
+                    // A second Enter, pressed before the answer to the first one.
+                    if (isEmpty && state.isCommitting) {
+                        e.preventDefault();
+                        return;
+                    }
+                    if (isEmpty && state.activeIndex < 0)
+                        return; // an empty box lets Enter submit a form around the component
+                    e.preventDefault();
+                    commit(state.activeIndex);
+                }
+                else if (e.key === 'Backspace') {
+                    if (!e.repeat)
+                        state.backspaceStartedWithText = inputEl.value !== '';
+                    // Only a fresh press in a box that was already empty touches a token; holding Backspace never does.
+                    if (e.repeat || state.backspaceStartedWithText || inputEl.value !== '')
+                        return;
+                    cancelSuggest();
+                    state.mayHaveSelection = true;
+                    invoke('bbAdvancedFilterSelectOrRemoveLastToken');
+                }
+                else if (e.key === 'Escape') {
+                    clearSelection();
+                    cancelSuggest();
+                }
+            }, options);
+
+            // A click on the box's empty area or on the text box lists the suggestions; a click on a suggestion keeps focus in the box.
+            boxEl.addEventListener('click', (e) => {
+                if (inputEl.disabled || e.target.closest('button'))
+                    return;
+                inputEl.focus();
+                state.wantsList = true;
+                if (!getList() || isClosingList())
+                    suggest(0);
+            }, options);
+
+            wrapperEl.addEventListener('mousedown', (e) => {
+                if (getList()?.contains(e.target))
+                    e.preventDefault();
+            }, options);
+
+            wrapperEl.addEventListener('click', (e) => {
+                const item = e.target.closest('[role=option]');
+                // The second click of a double-click finds the same list on a slow connection.
+                if (item && !state.isCommitting && getList()?.contains(item))
+                    commit(getOptions().indexOf(item), getList().dataset.bbText);
+            }, options);
+
+            wrapperEl.addEventListener('keydown', (e) => {
+                const panelEl = getPanel();
+                // Keys that belong to an IME composition are not commands (keyCode 229 covers Safari's Enter).
+                if (!panelEl || e.isComposing || (e.keyCode === 229 && e.key === 'Enter'))
+                    return;
+
+                if (e.key === 'Escape') {
+                    // Escape closes the panel only, not a surrounding modal or offcanvas.
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (getList())
+                        closeList();
+                    else
+                        invoke('bbAdvancedFilterClose', true);
+                    return;
+                }
+
+                if (!panelEl.contains(e.target))
+                    return;
+
+                const isSearch = e.target.matches('[data-bb-field-search]');
+
+                if (e.key === 'Enter' && e.target.matches('input')) {
+                    // Enter confirms the panel, never a form around the component. It goes to .NET after what was typed, so it counts
+                    // even while the button is still disabled here on a slow connection.
+                    e.preventDefault();
+                    if (isSearch)
+                        invoke('bbAdvancedFilterChooseFirstField', e.target.value);
+                    else
+                        invoke('bbAdvancedFilterConfirm');
+                    return;
+                }
+
+                const step = { ArrowDown: 1, ArrowUp: -1, Home: 0, End: 0 }[e.key];
+                if (step === undefined || !(isSearch ? step : e.target.matches('.dropdown-item')))
+                    return;
+                const items = [...panelEl.querySelectorAll('.dropdown-item:enabled')];
+                if (items.length === 0)
+                    return;
+                e.preventDefault();
+                const index = items.indexOf(e.target);
+                const next = e.key === 'Home' || (isSearch && step > 0) ? 0 : e.key === 'End' || (isSearch && step < 0) ? items.length - 1 : (index + step + items.length) % items.length;
+                items[next].focus();
+            }, options);
+
+            onChanged();
+        },
+        dispose: (wrapperEl) => {
+            const state = wrapperEl?._bbAdvancedFilter;
+            if (!state)
+                return;
+            state.controller.abort();
+            state.observers.forEach(observer => observer.disconnect());
+            cancelAnimationFrame(state.frame);
+            clearTimeout(state.suggestTimer);
+            delete wrapperEl._bbAdvancedFilter;
+        }
+    },
     de: {
         DELETE: 46,
         BACKSPACE: 8,

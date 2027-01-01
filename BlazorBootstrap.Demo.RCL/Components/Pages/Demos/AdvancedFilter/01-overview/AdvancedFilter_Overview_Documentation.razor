@@ -1,0 +1,74 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<Callout Color="CalloutColor.Info">
+    <b>AdvancedFilter</b> is a filter bar for any table, grid, list or page. Each filter shows as a token in one box, and a rule builder adds "or" and groups.
+    It never touches your data: it gives the page a filter, and the page applies it to a list or a database query, or stores it as JSON.
+</Callout>
+
+<p>To see it in real business screens with a Grid, a Table, live data, a chart, a Calendar, a Timeline and an Offcanvas, open the <a href="@DemoRouteConstants.Demos_URL_AdvancedFilter_Scenarios">Scenarios</a>.</p>
+
+<Section Size="HeadingSize.H2" Name="Basic usage" PageUrl="@pageUrl" Link="basic-usage">
+    <div class="mb-3">
+        A filter bar above a <b>Table</b>. Remove a token, pick a filter from the menu, or type in the box, and the rows follow.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Add <code>AdvancedFilter</code> with your row type as <code>TItem</code>, and bind an <code>AdvancedFilterGroup</code> with <code>@@bind-Value</code>.</li>
+                <li>Add one <code>AdvancedFilterField</code> per property people may filter. A nested property, such as <code>order.Customer.City</code>, works too.</li>
+                <li>Call <code>ApplyTo</code> on the filter with your list or query, and list the same properties. A filter on any other property is refused.</li>
+                <li>Set <code>AllowSearch="true"</code> on the text fields that typed words should be searched in. <b>Enter</b> then searches for part of a word, such as <code>to</code>, and adds a filter for a whole value or condition, such as <code>paid</code> or <code>amount greater than 500</code>. After <code>amount between</code> it opens the boxes for the two values.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Basic_Usage)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="With a Grid" PageUrl="@pageUrl" Link="with-a-grid">
+    <div class="mb-3">
+        The page filters its data first and hands the result to the <b>Grid</b>. The Grid's own column filters, sorting and paging keep working, and a row must match both.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>In the Grid's <code>DataProvider</code>, call <code>ApplyTo</code> on the filter, and pass the result to <code>request.ApplyTo</code>.</li>
+                <li>Use <code>@@bind-Value:after</code> to call the Grid's <code>RefreshDataAsync</code> when the filter changes.</li>
+                <li>The Grid ignores a refresh while it loads. If your <code>DataProvider</code> waits, for example for a database, load again there when the filter has changed meanwhile, as in the <a href="@DemoRouteConstants.Demos_URL_AdvancedFilter_Scenarios#order-desk">Order desk</a> scenario.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_02_Grid)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="With cards" PageUrl="@pageUrl" Link="with-cards">
+    <div class="mb-3">
+        The filter knows nothing about how the rows are shown, so any markup works.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Loop over the filtered list and render what you like for each row.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_03_Cards)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_Overview;
+    private const string pageTitle = "Blazor Advanced Filter";
+    private const string pageDescription = "The Blazor Advanced Filter component is a filter bar with a rule builder for any table, grid, list or page. The examples below put it above a Table, a Grid and a list of cards.";
+    private const string metaTitle = "Blazor Advanced Filter examples";
+    private const string metaDescription = "Live Blazor Advanced Filter examples with source code: a filter bar with tokens and a rule builder, above a Table, a Grid and a list of cards.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

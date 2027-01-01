@@ -21,6 +21,897 @@ public class BlazorBootstrapTexts
     public static BlazorBootstrapTexts Default { get; } = new();
 
     /// <summary>
+    /// Gets the text of the button that adds a condition in the builder; a plus sign is shown before it, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Add condition'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Add condition")]
+    [Description("The text of the button that adds a condition in the builder; a plus sign is shown before it, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAddConditionButtonText => "Add condition";
+
+    /// <summary>
+    /// Gets the text of the button that opens the menu of fields; a plus sign is shown before it, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Filter")]
+    [Description("The text of the button that opens the menu of fields; a plus sign is shown before it, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAddFilterButtonText => "Filter";
+
+    /// <summary>
+    /// Gets the text of the button that adds the filter in the menu, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Add filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Add filter")]
+    [Description("The text of the button that adds the filter in the menu, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAddFilterConfirmButtonText => "Add filter";
+
+    /// <summary>
+    /// Gets the accessible name of the menu the add button opens, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Add a filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Add a filter")]
+    [Description("The accessible name of the menu the add button opens, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAddFilterMenuAriaLabel => "Add a filter";
+
+    /// <summary>
+    /// Gets the text of the button that adds a group in the builder; a plus sign is shown before it, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Add group'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Add group")]
+    [Description("The text of the button that adds a group in the builder; a plus sign is shown before it, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAddGroupButtonText => "Add group";
+
+    /// <summary>
+    /// Gets the choice that a row must match every condition, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'All'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("All")]
+    [Description("The choice that a row must match every condition, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAllText => "All";
+
+    /// <summary>
+    /// Gets the word between the conditions of a group that match all, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'and'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("and")]
+    [Description("The word between the conditions of a group that match all, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAndText => "and";
+
+    /// <summary>
+    /// Gets the choice that a row must match at least one condition, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Any'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Any")]
+    [Description("The choice that a row must match at least one condition, in AdvancedFilter.")]
+    public virtual string AdvancedFilterAnyText => "Any";
+
+    /// <summary>
+    /// Gets the text of the button that applies a changed filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Apply'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Apply")]
+    [Description("The text of the button that applies a changed filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterApplyButtonText => "Apply";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the menu's back button; {0} is the field, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0}, back to fields'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0}, back to fields")]
+    [Description("The format of the accessible name of the menu's back button; {0} is the field, in AdvancedFilter.")]
+    public virtual string AdvancedFilterBackButtonAriaLabelFormat => "{0}, back to fields";
+
+    /// <summary>
+    /// Gets the text of the menu entry that opens the builder, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Use “or” and groups…'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Use “or” and groups…")]
+    [Description("The text of the menu entry that opens the builder, in AdvancedFilter.")]
+    public virtual string AdvancedFilterBuilderMenuText => "Use “or” and groups…";
+
+    /// <summary>
+    /// Gets the title of the builder, in AdvancedFilter.
+    /// <para>
+    /// Default value is '“Or” and groups'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("“Or” and groups")]
+    [Description("The title of the builder, in AdvancedFilter.")]
+    public virtual string AdvancedFilterBuilderTitleText => "“Or” and groups";
+
+    /// <summary>
+    /// Gets the text of the button that closes a filter's editor without changing it, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Cancel'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Cancel")]
+    [Description("The text of the button that closes a filter's editor without changing it, in AdvancedFilter.")]
+    public virtual string AdvancedFilterCancelButtonText => "Cancel";
+
+    /// <summary>
+    /// Gets the message for a list with no value chosen, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Choose at least one value.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Choose at least one value.")]
+    [Description("The message for a list with no value chosen, in AdvancedFilter.")]
+    public virtual string AdvancedFilterChoiceRequiredText => "Choose at least one value.";
+
+    /// <summary>
+    /// Gets the text of the button that removes every filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Clear all'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Clear all")]
+    [Description("The text of the button that removes every filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterClearAllButtonText => "Clear all";
+
+    /// <summary>
+    /// Gets the format of a condition's name in accessible names; {0} is its number, such as 2 or 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'condition {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("condition {0}")]
+    [Description("The format of a condition's name in accessible names; {0} is its number, such as 2 or 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterConditionAriaLabelFormat => "condition {0}";
+
+    /// <summary>
+    /// Gets the format of a condition inside a group's token and in the suggestions; {0} is the field, {1} the operator, and {2} the value, which is empty for an operator that needs none, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0} {1} {2}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} {1} {2}")]
+    [Description("The format of a condition inside a group's token and in the suggestions; {0} is the field, {1} the operator, and {2} the value, which is empty for an operator that needs none, in AdvancedFilter.")]
+    public virtual string AdvancedFilterConditionTextFormat => "{0} {1} {2}";
+
+    /// <summary>
+    /// Gets the format of the accessible name of a condition's duplicate button; {0} is the condition's name, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Duplicate {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Duplicate {0}")]
+    [Description("The format of the accessible name of a condition's duplicate button; {0} is the condition's name, in AdvancedFilter.")]
+    public virtual string AdvancedFilterDuplicateButtonAriaLabelFormat => "Duplicate {0}";
+
+    /// <summary>
+    /// Gets the accessible name of a filter's editor, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Edit filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Edit filter")]
+    [Description("The accessible name of a filter's editor, in AdvancedFilter.")]
+    public virtual string AdvancedFilterEditFilterAriaLabel => "Edit filter";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the part of a token that opens its editor; {0} is the filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0}, edit filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0}, edit filter")]
+    [Description("The format of the accessible name of the part of a token that opens its editor; {0} is the filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterEditTokenAriaLabelFormat => "{0}, edit filter";
+
+    /// <summary>
+    /// Gets the text shown in the builder for a filter without conditions, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'No conditions yet. Every row is shown.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No conditions yet. Every row is shown.")]
+    [Description("The text shown in the builder for a filter without conditions, in AdvancedFilter.")]
+    public virtual string AdvancedFilterEmptyFilterText => "No conditions yet. Every row is shown.";
+
+    /// <summary>
+    /// Gets the text shown in the builder for a group without conditions, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'This group is empty, so it is ignored.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("This group is empty, so it is ignored.")]
+    [Description("The text shown in the builder for a group without conditions, in AdvancedFilter.")]
+    public virtual string AdvancedFilterEmptyGroupText => "This group is empty, so it is ignored.";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the list of fields; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Field, {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Field, {0}")]
+    [Description("The format of the accessible name of the list of fields; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFieldAriaLabelFormat => "Field, {0}";
+
+    /// <summary>
+    /// Gets the text shown when no field matches the field search, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'No field matches.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No field matches.")]
+    [Description("The text shown when no field matches the field search, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFieldSearchEmptyText => "No field matches.";
+
+    /// <summary>
+    /// Gets the placeholder and accessible name of the field search, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Search fields'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Search fields")]
+    [Description("The placeholder and accessible name of the field search, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFieldSearchPlaceholderText => "Search fields";
+
+    /// <summary>
+    /// Gets the format of the announcement after a filter is added; {0} is the filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Filter added: {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Filter added: {0}")]
+    [Description("The format of the announcement after a filter is added; {0} is the filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFilterAddedTextFormat => "Filter added: {0}";
+
+    /// <summary>
+    /// Gets the accessible name of the filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Filter")]
+    [Description("The accessible name of the filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFilterAriaLabel => "Filter";
+
+    /// <summary>
+    /// Gets the format of the announcement after a filter is removed; {0} is the filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Filter removed: {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Filter removed: {0}")]
+    [Description("The format of the announcement after a filter is removed; {0} is the filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFilterRemovedTextFormat => "Filter removed: {0}";
+
+    /// <summary>
+    /// Gets the announcement after every filter is removed, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'All filters removed.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("All filters removed.")]
+    [Description("The announcement after every filter is removed, in AdvancedFilter.")]
+    public virtual string AdvancedFilterFiltersClearedText => "All filters removed.";
+
+    /// <summary>
+    /// Gets the format of a group's name in accessible names; {0} is its number, such as 2 or 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'group {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("group {0}")]
+    [Description("The format of a group's name in accessible names; {0} is its number, such as 2 or 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterGroupAriaLabelFormat => "group {0}";
+
+    /// <summary>
+    /// Gets the format of a group in a token; {0} is its conditions, in AdvancedFilter.
+    /// <para>
+    /// Default value is '({0})'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("({0})")]
+    [Description("The format of a group in a token; {0} is its conditions, in AdvancedFilter.")]
+    public virtual string AdvancedFilterGroupTextFormat => "({0})";
+
+    /// <summary>
+    /// Gets the format of the message for a filter whose operator is unknown or does not suit its field; {0} is the operator, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'The operator {0} does not suit this field.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("The operator {0} does not suit this field.")]
+    [Description("The format of the message for a filter whose operator is unknown or does not suit its field; {0} is the operator, in AdvancedFilter.")]
+    public virtual string AdvancedFilterInvalidOperatorTextFormat => "The operator {0} does not suit this field.";
+
+    /// <summary>
+    /// Gets the format of the message for a value that does not fit its field; {0} is the value, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0} is not a valid value.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} is not a valid value.")]
+    [Description("The format of the message for a value that does not fit its field; {0} is the value, in AdvancedFilter.")]
+    public virtual string AdvancedFilterInvalidValueTextFormat => "{0} is not a valid value.";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the choice between all, any, and none; {0} is the group's name, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'How to join the conditions, {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("How to join the conditions, {0}")]
+    [Description("The format of the accessible name of the choice between all, any, and none; {0} is the group's name, in AdvancedFilter.")]
+    public virtual string AdvancedFilterMatchAriaLabelFormat => "How to join the conditions, {0}";
+
+    /// <summary>
+    /// Gets the format of the line above a group's conditions; {0} is the choice between all, any, and none, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Match {0} of these conditions'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Match {0} of these conditions")]
+    [Description("The format of the line above a group's conditions; {0} is the choice between all, any, and none, in AdvancedFilter.")]
+    public virtual string AdvancedFilterMatchTextFormat => "Match {0} of these conditions";
+
+    /// <summary>
+    /// Gets the format of the message that conditions cannot be applied; {0} is their number, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Conditions that need attention: {0}.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Conditions that need attention: {0}.")]
+    [Description("The format of the message that conditions cannot be applied; {0} is their number, in AdvancedFilter.")]
+    public virtual string AdvancedFilterNeedsAttentionTextFormat => "Conditions that need attention: {0}.";
+
+    /// <summary>
+    /// Gets the format of a group in a token when none of its conditions may match; {0} is its conditions, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'none of ({0})'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("none of ({0})")]
+    [Description("The format of a group in a token when none of its conditions may match; {0} is its conditions, in AdvancedFilter.")]
+    public virtual string AdvancedFilterNoneGroupTextFormat => "none of ({0})";
+
+    /// <summary>
+    /// Gets the words before the tokens when none of the filters may match, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'None of'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("None of")]
+    [Description("The words before the tokens when none of the filters may match, in AdvancedFilter.")]
+    public virtual string AdvancedFilterNoneOfText => "None of";
+
+    /// <summary>
+    /// Gets the choice that a row must match none of the conditions, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'None'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("None")]
+    [Description("The choice that a row must match none of the conditions, in AdvancedFilter.")]
+    public virtual string AdvancedFilterNoneText => "None";
+
+    /// <summary>
+    /// Gets the text of the value false, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'No'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No")]
+    [Description("The text of the value false, in AdvancedFilter.")]
+    public virtual string AdvancedFilterNoText => "No";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the list of operators; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Operator, {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Operator, {0}")]
+    [Description("The format of the accessible name of the list of operators; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorAriaLabelFormat => "Operator, {0}";
+
+    /// <summary>
+    /// Gets the name of the operator Between, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Between'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Between")]
+    [Description("The name of the operator Between, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorBetweenText => "Between";
+
+    /// <summary>
+    /// Gets the name of the operator Contains, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Contains'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Contains")]
+    [Description("The name of the operator Contains, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorContainsText => "Contains";
+
+    /// <summary>
+    /// Gets the name of the operator DoesNotContain, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Does not contain'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Does not contain")]
+    [Description("The name of the operator DoesNotContain, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorDoesNotContainText => "Does not contain";
+
+    /// <summary>
+    /// Gets the name of the operator EndsWith, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Ends with'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Ends with")]
+    [Description("The name of the operator EndsWith, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorEndsWithText => "Ends with";
+
+    /// <summary>
+    /// Gets the name of the operator Equals, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Equals")]
+    [Description("The name of the operator Equals, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorEqualsText => "Equals";
+
+    /// <summary>
+    /// Gets the name of the operator GreaterThanOrEquals, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Greater than or equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Greater than or equals")]
+    [Description("The name of the operator GreaterThanOrEquals, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorGreaterThanOrEqualsText => "Greater than or equals";
+
+    /// <summary>
+    /// Gets the name of the operator GreaterThan, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Greater than'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Greater than")]
+    [Description("The name of the operator GreaterThan, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorGreaterThanText => "Greater than";
+
+    /// <summary>
+    /// Gets the name of the operator In, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Is any of'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Is any of")]
+    [Description("The name of the operator In, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorInText => "Is any of";
+
+    /// <summary>
+    /// Gets the name of the operators IsEmpty and IsNull, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Is empty'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Is empty")]
+    [Description("The name of the operators IsEmpty and IsNull, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorIsEmptyText => "Is empty";
+
+    /// <summary>
+    /// Gets the name of the operators IsNotEmpty and IsNotNull, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Is not empty'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Is not empty")]
+    [Description("The name of the operators IsNotEmpty and IsNotNull, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorIsNotEmptyText => "Is not empty";
+
+    /// <summary>
+    /// Gets the name of the operator LessThanOrEquals, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Less than or equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Less than or equals")]
+    [Description("The name of the operator LessThanOrEquals, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorLessThanOrEqualsText => "Less than or equals";
+
+    /// <summary>
+    /// Gets the name of the operator LessThan, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Less than'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Less than")]
+    [Description("The name of the operator LessThan, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorLessThanText => "Less than";
+
+    /// <summary>
+    /// Gets the name of the operator NotEquals, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Not equals'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Not equals")]
+    [Description("The name of the operator NotEquals, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorNotEqualsText => "Not equals";
+
+    /// <summary>
+    /// Gets the name of the operator NotIn, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Is none of'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Is none of")]
+    [Description("The name of the operator NotIn, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorNotInText => "Is none of";
+
+    /// <summary>
+    /// Gets the name of the operator StartsWith, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Starts with'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Starts with")]
+    [Description("The name of the operator StartsWith, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOperatorStartsWithText => "Starts with";
+
+    /// <summary>
+    /// Gets the word between filters of which one is enough, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'or'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("or")]
+    [Description("The word between filters of which one is enough, in AdvancedFilter.")]
+    public virtual string AdvancedFilterOrText => "or";
+
+    /// <summary>
+    /// Gets the placeholder and accessible name of the box to type in, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Type to filter'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Type to filter")]
+    [Description("The placeholder and accessible name of the box to type in, in AdvancedFilter.")]
+    public virtual string AdvancedFilterPlaceholderText => "Type to filter";
+
+    /// <summary>
+    /// Gets the message for a range whose first value is larger than its second, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'The first value must not be larger than the second.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("The first value must not be larger than the second.")]
+    [Description("The message for a range whose first value is larger than its second, in AdvancedFilter.")]
+    public virtual string AdvancedFilterRangeOrderText => "The first value must not be larger than the second.";
+
+    /// <summary>
+    /// Gets the message for a range with a missing value, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Enter both values.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Enter both values.")]
+    [Description("The message for a range with a missing value, in AdvancedFilter.")]
+    public virtual string AdvancedFilterRangeRequiredText => "Enter both values.";
+
+    /// <summary>
+    /// Gets the format of the two values of a range, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0} and {1}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} and {1}")]
+    [Description("The format of the two values of a range, in AdvancedFilter.")]
+    public virtual string AdvancedFilterRangeTextFormat => "{0} and {1}";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the button that removes a condition or group; {0} is its name, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Remove {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Remove {0}")]
+    [Description("The format of the accessible name of the button that removes a condition or group; {0} is its name, in AdvancedFilter.")]
+    public virtual string AdvancedFilterRemoveButtonAriaLabelFormat => "Remove {0}";
+
+    /// <summary>
+    /// Gets the text of the button that removes a group, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Remove group'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Remove group")]
+    [Description("The text of the button that removes a group, in AdvancedFilter.")]
+    public virtual string AdvancedFilterRemoveGroupButtonText => "Remove group";
+
+    /// <summary>
+    /// Gets the format of the accessible name of a token's remove button; {0} is the filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Remove filter: {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Remove filter: {0}")]
+    [Description("The format of the accessible name of a token's remove button; {0} is the filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterRemoveTokenAriaLabelFormat => "Remove filter: {0}";
+
+    /// <summary>
+    /// Gets the format of the suggestion that searches for the typed text; {0} is the text, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Search for {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Search for {0}")]
+    [Description("The format of the suggestion that searches for the typed text; {0} is the text, in AdvancedFilter.")]
+    public virtual string AdvancedFilterSearchSuggestionTextFormat => "Search for {0}";
+
+    /// <summary>
+    /// Gets the name shown in the token of a text search, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Search'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Search")]
+    [Description("The name shown in the token of a text search, in AdvancedFilter.")]
+    public virtual string AdvancedFilterSearchTokenText => "Search";
+
+    /// <summary>
+    /// Gets the first entry of a dropdown list with no value chosen, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Select…'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Select…")]
+    [Description("The first entry of a dropdown list with no value chosen, in AdvancedFilter.")]
+    public virtual string AdvancedFilterSelectText => "Select…";
+
+    /// <summary>
+    /// Gets the accessible name of the suggestion list, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Filter suggestions'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Filter suggestions")]
+    [Description("The accessible name of the suggestion list, in AdvancedFilter.")]
+    public virtual string AdvancedFilterSuggestionListAriaLabel => "Filter suggestions";
+
+    /// <summary>
+    /// Gets the text shown when no suggestion matches the typed text, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'No matching field'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("No matching field")]
+    [Description("The text shown when no suggestion matches the typed text, in AdvancedFilter.")]
+    public virtual string AdvancedFilterSuggestionListEmptyText => "No matching field";
+
+    /// <summary>
+    /// Gets the format of the announcement after the first Backspace selects the last token; {0} is the filter, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0} is selected. Press Backspace again to remove it.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} is selected. Press Backspace again to remove it.")]
+    [Description("The format of the announcement after the first Backspace selects the last token; {0} is the filter, in AdvancedFilter.")]
+    public virtual string AdvancedFilterTokenSelectedTextFormat => "{0} is selected. Press Backspace again to remove it.";
+
+    /// <summary>
+    /// Gets the format of a token; {0} is the field and {1} the value, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0}: {1}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0}: {1}")]
+    [Description("The format of a token; {0} is the field and {1} the value, in AdvancedFilter.")]
+    public virtual string AdvancedFilterTokenTextFormat => "{0}: {1}";
+
+    /// <summary>
+    /// Gets the format of the value in a token when its operator is shown; {0} is the operator and {1} the value, in AdvancedFilter.
+    /// <para>
+    /// Default value is '{0} {1}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("{0} {1}")]
+    [Description("The format of the value in a token when its operator is shown; {0} is the operator and {1} the value, in AdvancedFilter.")]
+    public virtual string AdvancedFilterTokenValueTextFormat => "{0} {1}";
+
+    /// <summary>
+    /// Gets the message that the builder holds changes that are not applied, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'You have changes that are not applied.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("You have changes that are not applied.")]
+    [Description("The message that the builder holds changes that are not applied, in AdvancedFilter.")]
+    public virtual string AdvancedFilterUnappliedChangesText => "You have changes that are not applied.";
+
+    /// <summary>
+    /// Gets the text of the button that takes back the last change in the builder, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Undo'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Undo")]
+    [Description("The text of the button that takes back the last change in the builder, in AdvancedFilter.")]
+    public virtual string AdvancedFilterUndoButtonText => "Undo";
+
+    /// <summary>
+    /// Gets the format of the message for a filter on a field the page does not offer; {0} is the property's name, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'The field {0} is not available.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("The field {0} is not available.")]
+    [Description("The format of the message for a filter on a field the page does not offer; {0} is the property's name, in AdvancedFilter.")]
+    public virtual string AdvancedFilterUnknownFieldTextFormat => "The field {0} is not available.";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the value; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Value, {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Value, {0}")]
+    [Description("The format of the accessible name of the value; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterValueAriaLabelFormat => "Value, {0}";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the first value of a range; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'From, {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("From, {0}")]
+    [Description("The format of the accessible name of the first value of a range; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterValueFromAriaLabelFormat => "From, {0}";
+
+    /// <summary>
+    /// Gets the message for a missing value, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Enter a value.'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Enter a value.")]
+    [Description("The message for a missing value, in AdvancedFilter.")]
+    public virtual string AdvancedFilterValueRequiredText => "Enter a value.";
+
+    /// <summary>
+    /// Gets the format of the accessible name of the second value of a range; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'To, {0}'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("To, {0}")]
+    [Description("The format of the accessible name of the second value of a range; {0} is the field, or in the builder the condition's name, such as condition 2.1, in AdvancedFilter.")]
+    public virtual string AdvancedFilterValueToAriaLabelFormat => "To, {0}";
+
+    /// <summary>
+    /// Gets the word before the first condition of a group, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Where'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Where")]
+    [Description("The word before the first condition of a group, in AdvancedFilter.")]
+    public virtual string AdvancedFilterWhereText => "Where";
+
+    /// <summary>
+    /// Gets the text of the value true, in AdvancedFilter.
+    /// <para>
+    /// Default value is 'Yes'.
+    /// </para>
+    /// </summary>
+    [AddedVersion("4.2.0")]
+    [DefaultValue("Yes")]
+    [Description("The text of the value true, in AdvancedFilter.")]
+    public virtual string AdvancedFilterYesText => "Yes";
+
+    /// <summary>
     /// Gets the accessible name of the Alert close button.
     /// <para>
     /// Default value is 'Close'.

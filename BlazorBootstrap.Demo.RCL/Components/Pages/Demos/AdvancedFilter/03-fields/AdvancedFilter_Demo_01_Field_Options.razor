@@ -1,0 +1,34 @@
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    @* Only two operators, the first one preselected *@
+    <AdvancedFilterField Property="order => order.Status" Operators="statusOperators" />
+    @* A list to choose from, for a property that is not an enum *@
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" Choices="cities" />
+    @* Date and time instead of the whole day, listed under a heading *@
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Ordered at" Group="Dates" ShowTime="true" />
+    <AdvancedFilterField Property="order => order.ShippedOn" Text="Shipped on" Group="Dates" />
+</AdvancedFilter>
+
+<p class="mb-0" role="status">@FilteredCount of @orders.Count orders</p>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+    private readonly FilterOperator[] statusOperators = [FilterOperator.In, FilterOperator.NotIn];
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.NotIn, "Cancelled"),
+        new AdvancedFilterCondition("OrderedOn", FilterOperator.GreaterThan, "2026-10-12T14:00"));
+
+    private readonly List<AdvancedFilterChoice> cities = DemoOrder.GetAll()
+        .Select(order => order.Customer!.City!)
+        .Distinct()
+        .Order()
+        .Select(city => new AdvancedFilterChoice(city, city))
+        .ToList();
+
+    private int FilteredCount =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Status,
+            order => order.Customer!.City,
+            order => order.OrderedOn,
+            order => order.ShippedOn).Count();
+}

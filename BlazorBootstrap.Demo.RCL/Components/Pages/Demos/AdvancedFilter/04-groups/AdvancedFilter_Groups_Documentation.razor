@@ -1,0 +1,35 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<Section Size="HeadingSize.H2" Name="Group levels" PageUrl="@pageUrl" Link="group-levels">
+    <div class="mb-3">
+        Open <b>+ Filter</b> and choose <b>Use “or” and groups…</b>, or click the token in brackets. Each group matches all, any or none of its conditions.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>MaxDepth</code> to the number of group levels people may add. The default is 1, and 0 offers no groups.</li>
+                <li>A saved filter that already goes deeper is still shown, applied and editable.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Group_Levels)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_Groups;
+    private const string pageTitle = "Blazor Advanced Filter - Groups";
+    private const string pageDescription = "The Blazor Advanced Filter component is a filter bar with a rule builder for any table, grid, list or page. The example below combines conditions with all, any or none, in groups up to the depth you allow.";
+    private const string metaTitle = "Blazor Advanced Filter group examples";
+    private const string metaDescription = "Live Blazor Advanced Filter example with source code: a rule builder with all, any and none groups, and a setting for how deep groups may go.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

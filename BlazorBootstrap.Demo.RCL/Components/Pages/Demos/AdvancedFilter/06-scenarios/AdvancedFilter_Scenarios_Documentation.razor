@@ -1,0 +1,136 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<div class="mb-3">
+    Each example below puts <b>AdvancedFilter</b> into a real business screen, together with another component. In all of them the filter only gives the page
+    an <code>AdvancedFilterGroup</code>; the page applies it and passes the result on. For each feature on its own, see the <a href="@DemoRouteConstants.Demos_URL_AdvancedFilter_Overview">Overview</a> and the other Advanced Filter pages.
+</div>
+
+<Section Size="HeadingSize.H2" Name="Order desk with a Grid" PageUrl="@pageUrl" Link="order-desk">
+    <div class="mb-3">
+        A shop's order desk works through a few hundred orders. The database filters, sorts and pages them, so only the rows of one page are read. Select the paid orders that are large or urgent, and mark them as shipped: they leave the list, because they no longer match.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>In the Grid's <code>DataProvider</code>, call <code>ApplyTo</code> on the filter with your EF Core query.</li>
+                <li>Count the matching rows for <code>TotalCount</code>, then sort and page the query with <code>request.Sorting</code>, <code>request.PageNumber</code> and <code>request.PageSize</code>.</li>
+                <li>In <code>@@bind-Value:after</code>, call the Grid's <code>ResetPageNumber</code>, because the old page may not exist in the new result.</li>
+                <li>The Grid ignores a refresh while it loads. When the filter has changed by the end of a load, load again in the <code>DataProvider</code>, so the rows always match the filter.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Order_Desk_Grid)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Invoice report with a Table" PageUrl="@pageUrl" Link="invoice-report">
+    <div class="mb-3">
+        An accountant asks what was invoiced last quarter and is not paid yet. The totals below the <b>Table</b> follow the filter.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Bind the filtered list to the table's <code>Data</code>.</li>
+                <li>Write the totals in <code>FooterTemplate</code> from the same filtered list, so rows and totals always agree.</li>
+                <li>Give a text field its <code>Choices</code> when people should pick from a list, such as customers.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_02_Invoice_Report_Table)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Live ticket queue" PageUrl="@pageUrl" Link="live-ticket-queue">
+    <div class="mb-3">
+        A support team watches tickets as they arrive. A new one appears only when it matches. The filter, an open menu and half-typed text stay as they are while rows come in.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Add each arriving row to your list, and apply the filter again when the page renders. There is nothing to tell the filter.</li>
+                <li>Offer a button that pauses the updates. WCAG asks for one when content changes by itself.</li>
+                <li>Announce arrivals now and then in a live region, not one by one.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_03_Live_Ticket_Queue)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Sales dashboard with a chart" PageUrl="@pageUrl" Link="sales-dashboard">
+    <div class="mb-3">
+        One filter drives the key figures and the <b>BarChart</b> together.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Apply the filter once, and build the figures and the chart data from that one list.</li>
+                <li>In <code>@@bind-Value:after</code>, call the chart's <code>UpdateAsync</code> with the new data.</li>
+                <li>Offer the numbers as a table too, because a screen reader cannot read a chart.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_04_Sales_Dashboard_Charts)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Clinic with a Calendar" PageUrl="@pageUrl" Link="clinic-calendar">
+    <div class="mb-3">
+        The front desk shows only one doctor's appointments, or only some types of visit, in the <b>Calendar</b>.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Bind the filtered list to the calendar's <code>Data</code>.</li>
+                <li>Use the same colors in the field's <code>ValueTemplate</code> and in the calendar's <code>ColorField</code>, so a token looks like the events it finds.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_05_Clinic_Calendar)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Audit log with a Timeline" PageUrl="@pageUrl" Link="audit-log">
+    <div class="mb-3">
+        After an incident, someone asks who changed or deleted something since 4 PM yesterday. The <b>Timeline</b> shows the answer.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>ShowTime="true"</code> on the date field, so it filters by date and time instead of by whole day.</li>
+                <li>Bind the filtered list to the <code>Data</code> of <code>TimelineItems</code>.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_06_Audit_Log_Timeline)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Shop with an Offcanvas and cards" PageUrl="@pageUrl" Link="shop">
+    <div class="mb-3">
+        On a phone, a shop opens its filter in a side panel. Make the window narrow to see the button; on wider screens the bar stands above the products.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Render one <code>AdvancedFilter</code> above the products for wide screens, and one in an <code>Offcanvas</code> for phones, and bind both to the same filter.</li>
+                <li>Declare the fields once in a <code>RenderFragment</code> and use it in both.</li>
+                <li>Show the number of filters on the button, and the number of products on the button that closes the panel.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_07_Shop_Offcanvas_And_Cards)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_Scenarios;
+    private const string pageTitle = "Blazor Advanced Filter - Scenarios";
+    private const string pageDescription = "Real business screens that combine the Blazor Bootstrap Advanced Filter with other components: an order desk with a Grid, an invoice report with a Table, a live ticket queue, a sales dashboard with a chart, a clinic Calendar, an audit log Timeline and a shop with an Offcanvas.";
+    private const string metaTitle = "Blazor filter with Grid, Table, chart and Calendar examples";
+    private const string metaDescription = "Live Blazor filter examples in real screens: server-side Grid paging with EF Core, Table totals, live data, a chart dashboard, a Calendar and a Timeline.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

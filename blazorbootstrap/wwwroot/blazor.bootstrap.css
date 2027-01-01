@@ -1864,3 +1864,232 @@ main {
     white-space: normal;
     overflow-wrap: anywhere;
 }
+
+/* advanced-filter */
+
+/* The form-control box lays the tokens, the text box, and the add button out in wrapping rows. */
+.bb-advanced-filter-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    min-height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
+    cursor: text;
+}
+
+/* Bootstrap's focus border is under 3:1 on white; the primary color meets it in both color modes. */
+.bb-advanced-filter-box:has(.bb-advanced-filter-input:focus) {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width, .25rem) var(--bs-focus-ring-color, rgba(13, 110, 253, .25));
+    /* Shown only in forced colors, which drop the border color and the shadow. */
+    outline: 2px solid transparent;
+}
+
+/* The box shows the focus. The class pair also wins over an app's own focus outline for every input, which would draw a second border. */
+.bb-advanced-filter-box .bb-advanced-filter-input:focus-visible {
+    outline: 0;
+    box-shadow: none;
+}
+
+.bb-advanced-filter-input {
+    flex: 1 1 6rem;
+    min-width: 6rem;
+    padding: .25rem 0;
+    border: 0;
+    outline: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.bb-advanced-filter-input::placeholder {
+    color: var(--bs-secondary-color);
+    opacity: 1;
+}
+
+/* The tokens share the box's rows with the text box, so a short last row leaves it room. */
+.bb-advanced-filter-tokens {
+    display: contents;
+    list-style: none;
+}
+
+.bb-advanced-filter-tokens > li {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    max-width: 100%;
+}
+
+.bb-advanced-filter-token {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+/* Long tokens wrap instead of scrolling the page sideways. */
+.bb-advanced-filter-token-text {
+    min-width: 0;
+    padding: .25rem .25rem .25rem .75rem;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+/* The last token after the first Backspace in an empty box. */
+.bb-advanced-filter-token-selected {
+    outline: 2px solid var(--bs-body-color);
+    outline-offset: 2px;
+}
+
+/* 24 by 24 pixels, the smallest target WCAG 2.2 allows. */
+.bb-advanced-filter-token .btn-close {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-end: .25rem;
+    padding: .4rem;
+    background-size: .7rem;
+}
+
+button.bb-advanced-filter-token-text:hover {
+    background-color: var(--bs-secondary-bg);
+}
+
+/* The + Filter pill ends the last row of the box. */
+.bb-advanced-filter-add {
+    --bs-btn-color: var(--bs-secondary-color);
+    --bs-btn-border-color: var(--bs-secondary);
+    --bs-btn-hover-border-color: var(--bs-secondary);
+    --bs-btn-active-border-color: var(--bs-secondary);
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-border-color: var(--bs-secondary);
+    margin-inline-start: auto;
+    border-style: dashed;
+}
+
+/* Bootstrap shows keyboard focus only on buttons with a color variant, and there fainter than WCAG's 3:1. */
+.bb-advanced-filter .btn:focus-visible,
+.bb-advanced-filter .btn-check:focus-visible + .btn {
+    outline: 2px solid var(--bs-body-color);
+    outline-offset: 2px;
+}
+
+/* In dark mode Bootstrap inverts the whole close button, its outline included, so black suits both color modes. */
+.bb-advanced-filter-token .btn-close:focus-visible {
+    outline: 2px solid var(--bs-black);
+    outline-offset: 1px;
+}
+
+/* The panel lies in the browser's top layer; the script sets its place, width, and height. Its items use Bootstrap's dropdown classes,
+   whose settings come from a dropdown-menu, so the panel sets them itself. */
+.bb-advanced-filter-panel {
+    --bs-dropdown-link-active-color: var(--bs-white);
+    --bs-dropdown-link-active-bg: var(--bs-primary);
+    --bs-dropdown-item-padding-x: .75rem;
+    --bs-dropdown-item-padding-y: .5rem;
+    --bs-dropdown-link-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-bg: var(--bs-tertiary-bg);
+    --bs-dropdown-link-disabled-color: var(--bs-tertiary-color);
+    --bs-dropdown-header-color: var(--bs-secondary-color);
+    --bs-dropdown-header-padding-x: .75rem;
+    --bs-dropdown-header-padding-y: .5rem;
+    --bs-dropdown-divider-bg: var(--bs-border-color-translucent);
+    --bs-dropdown-divider-margin-y: .5rem;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.bb-advanced-filter-panel .dropdown-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.bb-advanced-filter-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: .5rem;
+    align-items: center;
+}
+
+.bb-advanced-filter-suggestions .dropdown-item {
+    cursor: pointer;
+}
+
+/* The builder. Its rows follow the width of the panel, not of the window. */
+.bb-advanced-filter-builder {
+    container-type: inline-size;
+}
+
+.bb-advanced-filter-rule {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.3fr) auto;
+    gap: .5rem;
+    align-items: start;
+}
+
+.bb-advanced-filter-nested {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: .5rem;
+}
+
+.bb-advanced-filter-word {
+    padding-top: .45rem;
+    overflow-wrap: anywhere;
+}
+
+/* A long list scrolls inside the row, so the row's other parts stay in view. */
+.bb-advanced-filter-field-list {
+    max-height: 16rem;
+}
+
+/* Bootstrap's outline buttons are under 4.5:1 in dark mode; the body color meets it in both color modes. */
+.bb-advanced-filter-button {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: var(--bs-secondary);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-bg: var(--bs-secondary-bg);
+    --bs-btn-hover-border-color: var(--bs-secondary);
+    --bs-btn-active-color: var(--bs-white);
+    --bs-btn-active-bg: var(--bs-primary);
+    --bs-btn-active-border-color: var(--bs-primary);
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-border-color: var(--bs-border-color);
+}
+
+@container (max-width: 46rem) {
+    .bb-advanced-filter-rule {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .bb-advanced-filter-rule > * {
+        grid-column: 1 / -1;
+    }
+
+    .bb-advanced-filter-rule > :empty {
+        display: none;
+    }
+
+    .bb-advanced-filter-rule > .bb-advanced-filter-word {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .bb-advanced-filter-rule > .bb-advanced-filter-actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .bb-advanced-filter-nested {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}

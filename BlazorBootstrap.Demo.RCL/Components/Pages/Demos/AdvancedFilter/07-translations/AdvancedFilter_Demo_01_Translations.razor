@@ -1,0 +1,106 @@
+<div lang="nl">
+    <AdvancedFilter TItem="DemoOrder"
+                    @bind-Value="filter"
+                    AddConditionButtonText="Voorwaarde toevoegen"
+                    AddFilterButtonText="Filter"
+                    AddFilterConfirmButtonText="Filter toevoegen"
+                    AddFilterMenuAriaLabel="Een filter toevoegen"
+                    AddGroupButtonText="Groep toevoegen"
+                    AllText="Alle"
+                    AndText="en"
+                    AnyText="Minstens één"
+                    ApplyButtonText="Toepassen"
+                    BackButtonAriaLabelFormat="{0}, terug naar de velden"
+                    BuilderMenuText="“Of” en groepen gebruiken…"
+                    BuilderTitleText="“Of” en groepen"
+                    CancelButtonText="Annuleren"
+                    ChoiceRequiredText="Kies ten minste één waarde."
+                    ClearAllButtonText="Alles wissen"
+                    ConditionAriaLabelFormat="voorwaarde {0}"
+                    ConditionTextFormat="{0} {1} {2}"
+                    DuplicateButtonAriaLabelFormat="Kopieer {0}"
+                    EditFilterAriaLabel="Filter bewerken"
+                    EditTokenAriaLabelFormat="{0}, filter bewerken"
+                    EmptyFilterText="Nog geen voorwaarden. Alle rijen worden getoond."
+                    EmptyGroupText="Deze groep is leeg en wordt genegeerd."
+                    FieldAriaLabelFormat="Veld, {0}"
+                    FieldSearchEmptyText="Geen veld gevonden."
+                    FieldSearchPlaceholderText="Velden zoeken"
+                    FilterAddedTextFormat="Filter toegevoegd: {0}"
+                    FilterAriaLabel="Filter"
+                    FilterRemovedTextFormat="Filter verwijderd: {0}"
+                    FiltersClearedText="Alle filters verwijderd."
+                    GroupAriaLabelFormat="groep {0}"
+                    GroupTextFormat="({0})"
+                    InvalidOperatorTextFormat="“{0}” past niet bij dit veld."
+                    InvalidValueTextFormat="{0} is geen geldige waarde."
+                    MatchAriaLabelFormat="Hoe de voorwaarden samengaan, {0}"
+                    MatchTextFormat="{0} van deze voorwaarden moet kloppen"
+                    NeedsAttentionTextFormat="Voorwaarden die aandacht nodig hebben: {0}."
+                    NoneGroupTextFormat="geen van ({0})"
+                    NoneOfText="Geen van"
+                    NoneText="Geen"
+                    NoText="Nee"
+                    OperatorAriaLabelFormat="Vergelijking, {0}"
+                    OperatorBetweenText="Tussen"
+                    OperatorContainsText="Bevat"
+                    OperatorDoesNotContainText="Bevat niet"
+                    OperatorEndsWithText="Eindigt op"
+                    OperatorEqualsText="Is gelijk aan"
+                    OperatorGreaterThanOrEqualsText="Groter dan of gelijk aan"
+                    OperatorGreaterThanText="Groter dan"
+                    OperatorInText="Is een van"
+                    OperatorIsEmptyText="Is leeg"
+                    OperatorIsNotEmptyText="Is niet leeg"
+                    OperatorLessThanOrEqualsText="Kleiner dan of gelijk aan"
+                    OperatorLessThanText="Kleiner dan"
+                    OperatorNotEqualsText="Is niet gelijk aan"
+                    OperatorNotInText="Is geen van"
+                    OperatorStartsWithText="Begint met"
+                    OrText="of"
+                    PlaceholderText="Typ om te filteren"
+                    RangeOrderText="De eerste waarde mag niet groter zijn dan de tweede."
+                    RangeRequiredText="Vul beide waarden in."
+                    RangeTextFormat="{0} en {1}"
+                    RemoveButtonAriaLabelFormat="Verwijder {0}"
+                    RemoveGroupButtonText="Verwijder groep"
+                    RemoveTokenAriaLabelFormat="Filter verwijderen: {0}"
+                    SearchSuggestionTextFormat="Zoeken naar {0}"
+                    SearchTokenText="Zoeken"
+                    SelectText="Kies…"
+                    SuggestionListAriaLabel="Filtersuggesties"
+                    SuggestionListEmptyText="Geen veld gevonden"
+                    TokenSelectedTextFormat="{0} is geselecteerd. Druk nogmaals op Backspace om het te verwijderen."
+                    TokenTextFormat="{0}: {1}"
+                    TokenValueTextFormat="{0} {1}"
+                    UnappliedChangesText="U hebt wijzigingen die nog niet zijn toegepast."
+                    UndoButtonText="Ongedaan maken"
+                    UnknownFieldTextFormat="Het veld {0} is niet beschikbaar."
+                    ValueAriaLabelFormat="Waarde, {0}"
+                    ValueFromAriaLabelFormat="Van, {0}"
+                    ValueRequiredText="Vul een waarde in."
+                    ValueToAriaLabelFormat="Tot, {0}"
+                    WhereText="Waar"
+                    YesText="Ja">
+        <AdvancedFilterField Property="order => order.Id" Text="Ordernummer" />
+        <AdvancedFilterField Property="order => order.Status" Choices="statuses" />
+        <AdvancedFilterField Property="order => order.Amount" Text="Bedrag" />
+        <AdvancedFilterField Property="order => order.IsPriority" Text="Spoed" />
+        <AdvancedFilterField Property="order => order.Customer!.City" Text="Plaats" AllowSearch="true" />
+    </AdvancedFilter>
+</div>
+
+@code {
+    private readonly List<AdvancedFilterChoice> statuses =
+    [
+        new(nameof(DemoOrderStatus.Pending), "In behandeling"),
+        new(nameof(DemoOrderStatus.Paid), "Betaald"),
+        new(nameof(DemoOrderStatus.Shipped), "Verzonden"),
+        new(nameof(DemoOrderStatus.Delivered), "Bezorgd"),
+        new(nameof(DemoOrderStatus.Cancelled), "Geannuleerd")
+    ];
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.In, "Paid", "Shipped"),
+        new AdvancedFilterCondition("Amount", FilterOperator.Between, "100", "1000"));
+}

@@ -1,0 +1,78 @@
+@using System.Text.Json
+
+<div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-4">
+        <label class="form-label" for="saved-filter">Saved filters</label>
+        <select id="saved-filter" class="form-select" value="" @onchange="Load">
+            <option value="">Choose…</option>
+            @foreach (var name in savedFilters.Keys)
+            {
+                <option value="@name">@name</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-4">
+        <label class="form-label" for="filter-name">Name</label>
+        <input id="filter-name" class="form-control" autocomplete="off" @bind="newName" />
+    </div>
+    <div class="col-sm-4">
+        <Button Color="ButtonColor.Primary" @onclick="Save">Save this filter</Button>
+    </div>
+</div>
+
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" AllowSearch="true" />
+</AdvancedFilter>
+
+<p role="status">@FilteredCount of @orders.Count orders. @message</p>
+
+<div class="fw-semibold mb-1" id="filter-json">What is stored</div>
+<pre class="border rounded p-3 mb-0" tabindex="0" role="region" aria-labelledby="filter-json">@JsonSerializer.Serialize(filter ?? new(), new JsonSerializerOptions { WriteIndented = true })</pre>
+
+@code {
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+    private AdvancedFilterGroup? filter;
+    private string? message;
+    private string? newName;
+
+    // Your page decides where filters live: a database, the browser's storage, or, as here, only this page.
+    private readonly SortedDictionary<string, string> savedFilters = new()
+    {
+        ["Not finished"] = """{"Match":"None","Rules":[{"PropertyName":"Status","Operator":"In","Values":["Delivered","Cancelled"]}]}""",
+        ["London in the fourth quarter"] = """{"Match":"All","Rules":[{"PropertyName":"Customer.City","Operator":"Equals","Values":["London"]},{"PropertyName":"OrderedOn","Operator":"Between","Values":["2026-10-01","2026-12-31"]}]}"""
+    };
+
+    private int FilteredCount =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.Customer!.City).Count();
+
+    private void Load(ChangeEventArgs args)
+    {
+        if (args.Value is string name && savedFilters.TryGetValue(name, out var json))
+        {
+            filter = JsonSerializer.Deserialize<AdvancedFilterGroup>(json);
+            message = $"Loaded {name}.";
+        }
+    }
+
+    private void Save()
+    {
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            message = "Type a name first.";
+            return;
+        }
+
+        savedFilters[newName] = JsonSerializer.Serialize(filter ?? new());
+        message = $"Saved as {newName}.";
+        newName = null;
+    }
+}

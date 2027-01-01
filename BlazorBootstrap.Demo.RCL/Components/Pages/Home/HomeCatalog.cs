@@ -44,6 +44,7 @@ internal static class HomeCatalog
         new("Components", new List<HomeCatalogItem>
         {
             new("Accordion", DemoRouteConstants.Demos_URL_Accordion, IconName.ChevronBarExpand, "Collapsible content panels.", HomeCatalogBadge.None),
+            new("Advanced Filter", DemoRouteConstants.Demos_URL_AdvancedFilter_Overview, IconName.Funnel, "Filter tokens and a rule builder.", HomeCatalogBadge.New),
             new("Alerts", DemoRouteConstants.Demos_URL_Alerts, IconName.CheckCircleFill, "Contextual feedback messages.", HomeCatalogBadge.None),
             new("Avatar", DemoRouteConstants.Demos_URL_Avatar, IconName.PersonCircle, "Initials, images and groups.", HomeCatalogBadge.New),
             new("Badge", DemoRouteConstants.Demos_URL_Badge, IconName.AppIndicator, "Counts and labels.", HomeCatalogBadge.None),

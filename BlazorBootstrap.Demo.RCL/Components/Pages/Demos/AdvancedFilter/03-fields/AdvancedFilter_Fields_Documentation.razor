@@ -1,0 +1,53 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<Section Size="HeadingSize.H2" Name="Field options" PageUrl="@pageUrl" Link="field-options">
+    <div class="mb-3">
+        Each field offers the operators that suit its type. You can limit them, supply choices, ask for a time, and group fields under headings.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Set <code>Operators</code> to the operators to offer; the first one is preselected.</li>
+                <li>Set <code>Choices</code> to a list of <code>AdvancedFilterChoice</code> values for a property that is not an enum.</li>
+                <li>Set <code>ShowTime="true"</code> to filter a <code>DateTime</code> by date and time instead of by whole day.</li>
+                <li>Set <code>Group</code> to list fields under a heading. With more than 10 fields, a search box appears above the list.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Field_Options)" Tabs="true" />
+</Section>
+
+<Section Size="HeadingSize.H2" Name="Value display" PageUrl="@pageUrl" Link="value-display">
+    <div class="mb-3">
+        Show a value your own way, such as stars or a badge, in every token, also of a range or a group, and in the menu.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Add a <code>ValueTemplate</code> to the field. Its <code>@@context</code> has the stored <code>Value</code> and its <code>Text</code>. The value is stored the same way in every language, so read it with <code>CultureInfo.InvariantCulture</code>.</li>
+                <li>The display sits inside a button, so use only text, icons and badges in it: no links, buttons or block elements.</li>
+                <li>Give each choice a clear text: screen readers and the builder's dropdown lists use it.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_02_Value_Display)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_Fields;
+    private const string pageTitle = "Blazor Advanced Filter - Fields";
+    private const string pageDescription = "The Blazor Advanced Filter component is a filter bar with a rule builder for any table, grid, list or page. The examples below set the operators, choices, date and time, and headings of the fields, and show values your own way.";
+    private const string metaTitle = "Blazor Advanced Filter field examples";
+    private const string metaDescription = "Live Blazor Advanced Filter field examples with source code: limit operators, supply choices, filter by time, group fields, and show stars or badges.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

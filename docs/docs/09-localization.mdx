@@ -72,6 +72,87 @@ builder.Services.AddBlazorBootstrapTexts<AppBlazorBootstrapTexts>();
 
 | Component | Parameter | App-wide member | English default |
 |:--|:--|:--|:--|
+| AdvancedFilter | AddConditionButtonText | `AdvancedFilterAddConditionButtonText` | Add condition |
+| AdvancedFilter | AddFilterButtonText | `AdvancedFilterAddFilterButtonText` | Filter |
+| AdvancedFilter | AddFilterConfirmButtonText | `AdvancedFilterAddFilterConfirmButtonText` | Add filter |
+| AdvancedFilter | AddFilterMenuAriaLabel | `AdvancedFilterAddFilterMenuAriaLabel` | Add a filter |
+| AdvancedFilter | AddGroupButtonText | `AdvancedFilterAddGroupButtonText` | Add group |
+| AdvancedFilter | AllText | `AdvancedFilterAllText` | All |
+| AdvancedFilter | AndText | `AdvancedFilterAndText` | and |
+| AdvancedFilter | AnyText | `AdvancedFilterAnyText` | Any |
+| AdvancedFilter | ApplyButtonText | `AdvancedFilterApplyButtonText` | Apply |
+| AdvancedFilter | BackButtonAriaLabelFormat | `AdvancedFilterBackButtonAriaLabelFormat` | &#123;0&#125;, back to fields |
+| AdvancedFilter | BuilderMenuText | `AdvancedFilterBuilderMenuText` | Use “or” and groups… |
+| AdvancedFilter | BuilderTitleText | `AdvancedFilterBuilderTitleText` | “Or” and groups |
+| AdvancedFilter | CancelButtonText | `AdvancedFilterCancelButtonText` | Cancel |
+| AdvancedFilter | ChoiceRequiredText | `AdvancedFilterChoiceRequiredText` | Choose at least one value. |
+| AdvancedFilter | ClearAllButtonText | `AdvancedFilterClearAllButtonText` | Clear all |
+| AdvancedFilter | ConditionAriaLabelFormat | `AdvancedFilterConditionAriaLabelFormat` | condition &#123;0&#125; |
+| AdvancedFilter | ConditionTextFormat | `AdvancedFilterConditionTextFormat` | &#123;0&#125; &#123;1&#125; &#123;2&#125; |
+| AdvancedFilter | DuplicateButtonAriaLabelFormat | `AdvancedFilterDuplicateButtonAriaLabelFormat` | Duplicate &#123;0&#125; |
+| AdvancedFilter | EditFilterAriaLabel | `AdvancedFilterEditFilterAriaLabel` | Edit filter |
+| AdvancedFilter | EditTokenAriaLabelFormat | `AdvancedFilterEditTokenAriaLabelFormat` | &#123;0&#125;, edit filter |
+| AdvancedFilter | EmptyFilterText | `AdvancedFilterEmptyFilterText` | No conditions yet. Every row is shown. |
+| AdvancedFilter | EmptyGroupText | `AdvancedFilterEmptyGroupText` | This group is empty, so it is ignored. |
+| AdvancedFilter | FieldAriaLabelFormat | `AdvancedFilterFieldAriaLabelFormat` | Field, &#123;0&#125; |
+| AdvancedFilter | FieldSearchEmptyText | `AdvancedFilterFieldSearchEmptyText` | No field matches. |
+| AdvancedFilter | FieldSearchPlaceholderText | `AdvancedFilterFieldSearchPlaceholderText` | Search fields |
+| AdvancedFilter | FilterAddedTextFormat | `AdvancedFilterFilterAddedTextFormat` | Filter added: &#123;0&#125; |
+| AdvancedFilter | FilterAriaLabel | `AdvancedFilterFilterAriaLabel` | Filter |
+| AdvancedFilter | FilterRemovedTextFormat | `AdvancedFilterFilterRemovedTextFormat` | Filter removed: &#123;0&#125; |
+| AdvancedFilter | FiltersClearedText | `AdvancedFilterFiltersClearedText` | All filters removed. |
+| AdvancedFilter | GroupAriaLabelFormat | `AdvancedFilterGroupAriaLabelFormat` | group &#123;0&#125; |
+| AdvancedFilter | GroupTextFormat | `AdvancedFilterGroupTextFormat` | (&#123;0&#125;) |
+| AdvancedFilter | InvalidOperatorTextFormat | `AdvancedFilterInvalidOperatorTextFormat` | The operator &#123;0&#125; does not suit this field. |
+| AdvancedFilter | InvalidValueTextFormat | `AdvancedFilterInvalidValueTextFormat` | &#123;0&#125; is not a valid value. |
+| AdvancedFilter | MatchAriaLabelFormat | `AdvancedFilterMatchAriaLabelFormat` | How to join the conditions, &#123;0&#125; |
+| AdvancedFilter | MatchTextFormat | `AdvancedFilterMatchTextFormat` | Match &#123;0&#125; of these conditions |
+| AdvancedFilter | NeedsAttentionTextFormat | `AdvancedFilterNeedsAttentionTextFormat` | Conditions that need attention: &#123;0&#125;. |
+| AdvancedFilter | NoneGroupTextFormat | `AdvancedFilterNoneGroupTextFormat` | none of (&#123;0&#125;) |
+| AdvancedFilter | NoneOfText | `AdvancedFilterNoneOfText` | None of |
+| AdvancedFilter | NoneText | `AdvancedFilterNoneText` | None |
+| AdvancedFilter | NoText | `AdvancedFilterNoText` | No |
+| AdvancedFilter | OperatorAriaLabelFormat | `AdvancedFilterOperatorAriaLabelFormat` | Operator, &#123;0&#125; |
+| AdvancedFilter | OperatorBetweenText | `AdvancedFilterOperatorBetweenText` | Between |
+| AdvancedFilter | OperatorContainsText | `AdvancedFilterOperatorContainsText` | Contains |
+| AdvancedFilter | OperatorDoesNotContainText | `AdvancedFilterOperatorDoesNotContainText` | Does not contain |
+| AdvancedFilter | OperatorEndsWithText | `AdvancedFilterOperatorEndsWithText` | Ends with |
+| AdvancedFilter | OperatorEqualsText | `AdvancedFilterOperatorEqualsText` | Equals |
+| AdvancedFilter | OperatorGreaterThanOrEqualsText | `AdvancedFilterOperatorGreaterThanOrEqualsText` | Greater than or equals |
+| AdvancedFilter | OperatorGreaterThanText | `AdvancedFilterOperatorGreaterThanText` | Greater than |
+| AdvancedFilter | OperatorInText | `AdvancedFilterOperatorInText` | Is any of |
+| AdvancedFilter | OperatorIsEmptyText | `AdvancedFilterOperatorIsEmptyText` | Is empty |
+| AdvancedFilter | OperatorIsNotEmptyText | `AdvancedFilterOperatorIsNotEmptyText` | Is not empty |
+| AdvancedFilter | OperatorLessThanOrEqualsText | `AdvancedFilterOperatorLessThanOrEqualsText` | Less than or equals |
+| AdvancedFilter | OperatorLessThanText | `AdvancedFilterOperatorLessThanText` | Less than |
+| AdvancedFilter | OperatorNotEqualsText | `AdvancedFilterOperatorNotEqualsText` | Not equals |
+| AdvancedFilter | OperatorNotInText | `AdvancedFilterOperatorNotInText` | Is none of |
+| AdvancedFilter | OperatorStartsWithText | `AdvancedFilterOperatorStartsWithText` | Starts with |
+| AdvancedFilter | OrText | `AdvancedFilterOrText` | or |
+| AdvancedFilter | PlaceholderText | `AdvancedFilterPlaceholderText` | Type to filter |
+| AdvancedFilter | RangeOrderText | `AdvancedFilterRangeOrderText` | The first value must not be larger than the second. |
+| AdvancedFilter | RangeRequiredText | `AdvancedFilterRangeRequiredText` | Enter both values. |
+| AdvancedFilter | RangeTextFormat | `AdvancedFilterRangeTextFormat` | &#123;0&#125; and &#123;1&#125; |
+| AdvancedFilter | RemoveButtonAriaLabelFormat | `AdvancedFilterRemoveButtonAriaLabelFormat` | Remove &#123;0&#125; |
+| AdvancedFilter | RemoveGroupButtonText | `AdvancedFilterRemoveGroupButtonText` | Remove group |
+| AdvancedFilter | RemoveTokenAriaLabelFormat | `AdvancedFilterRemoveTokenAriaLabelFormat` | Remove filter: &#123;0&#125; |
+| AdvancedFilter | SearchSuggestionTextFormat | `AdvancedFilterSearchSuggestionTextFormat` | Search for &#123;0&#125; |
+| AdvancedFilter | SearchTokenText | `AdvancedFilterSearchTokenText` | Search |
+| AdvancedFilter | SelectText | `AdvancedFilterSelectText` | Select… |
+| AdvancedFilter | SuggestionListAriaLabel | `AdvancedFilterSuggestionListAriaLabel` | Filter suggestions |
+| AdvancedFilter | SuggestionListEmptyText | `AdvancedFilterSuggestionListEmptyText` | No matching field |
+| AdvancedFilter | TokenSelectedTextFormat | `AdvancedFilterTokenSelectedTextFormat` | &#123;0&#125; is selected. Press Backspace again to remove it. |
+| AdvancedFilter | TokenTextFormat | `AdvancedFilterTokenTextFormat` | &#123;0&#125;: &#123;1&#125; |
+| AdvancedFilter | TokenValueTextFormat | `AdvancedFilterTokenValueTextFormat` | &#123;0&#125; &#123;1&#125; |
+| AdvancedFilter | UnappliedChangesText | `AdvancedFilterUnappliedChangesText` | You have changes that are not applied. |
+| AdvancedFilter | UndoButtonText | `AdvancedFilterUndoButtonText` | Undo |
+| AdvancedFilter | UnknownFieldTextFormat | `AdvancedFilterUnknownFieldTextFormat` | The field &#123;0&#125; is not available. |
+| AdvancedFilter | ValueAriaLabelFormat | `AdvancedFilterValueAriaLabelFormat` | Value, &#123;0&#125; |
+| AdvancedFilter | ValueFromAriaLabelFormat | `AdvancedFilterValueFromAriaLabelFormat` | From, &#123;0&#125; |
+| AdvancedFilter | ValueRequiredText | `AdvancedFilterValueRequiredText` | Enter a value. |
+| AdvancedFilter | ValueToAriaLabelFormat | `AdvancedFilterValueToAriaLabelFormat` | To, &#123;0&#125; |
+| AdvancedFilter | WhereText | `AdvancedFilterWhereText` | Where |
+| AdvancedFilter | YesText | `AdvancedFilterYesText` | Yes |
 | Alert | CloseButtonAriaLabel | `AlertCloseButtonAriaLabel` | Close |
 | AutoComplete | ClearButtonAriaLabel | `AutoCompleteClearButtonAriaLabel` | Clear |
 | AutoComplete | EmptyText | `AutoCompleteEmptyText` | No records found. |

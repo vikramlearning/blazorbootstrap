@@ -71,6 +71,18 @@ public static class DemoRouteConstants
 
     // Components
     public const string Demos_URL_Accordion = Demos_URL_Prefix + "/accordion";
+
+    #region Advanced Filter
+    public const string Demos_URL_AdvancedFilter_Prefix = Demos_URL_Prefix + "/advanced-filter";
+    public const string Demos_URL_AdvancedFilter_Overview = Demos_URL_AdvancedFilter_Prefix + "/overview";
+    public const string Demos_URL_AdvancedFilter_DatabaseQuery = Demos_URL_AdvancedFilter_Prefix + "/database-query";
+    public const string Demos_URL_AdvancedFilter_Fields = Demos_URL_AdvancedFilter_Prefix + "/fields";
+    public const string Demos_URL_AdvancedFilter_Groups = Demos_URL_AdvancedFilter_Prefix + "/groups";
+    public const string Demos_URL_AdvancedFilter_SaveAndLoad = Demos_URL_AdvancedFilter_Prefix + "/save-and-load";
+    public const string Demos_URL_AdvancedFilter_Scenarios = Demos_URL_AdvancedFilter_Prefix + "/scenarios";
+    public const string Demos_URL_AdvancedFilter_Translations = Demos_URL_AdvancedFilter_Prefix + "/translations";
+    #endregion Advanced Filter
+
     public const string Demos_URL_Alerts = Demos_URL_Prefix + "/alerts";
     public const string Demos_URL_Avatar = Demos_URL_Prefix + "/avatar";
     public const string Demos_URL_Badge = Demos_URL_Prefix + "/badge";
@@ -203,6 +215,7 @@ public static class DemoRouteConstants
 
     // Components
     public const string Docs_URL_Accordion = Docs_URL_Prefix + "/accordion";
+    public const string Docs_URL_AdvancedFilter = Docs_URL_Prefix + "/advanced-filter";
     public const string Docs_URL_Alerts = Docs_URL_Prefix + "/alerts";
     public const string Docs_URL_Avatar = Docs_URL_Prefix + "/avatar";
     public const string Docs_URL_Badge = Docs_URL_Prefix + "/badge";

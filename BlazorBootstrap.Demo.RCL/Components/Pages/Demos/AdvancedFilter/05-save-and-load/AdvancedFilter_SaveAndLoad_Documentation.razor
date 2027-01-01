@@ -1,0 +1,36 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="@pageTitle"
+                      PageDescription="@pageDescription"
+                      MetaTitle="@metaTitle"
+                      MetaDescription="@metaDescription"
+                      ImageUrl="@imageUrl" />
+
+<DocsLink Href="@DemoRouteConstants.Docs_URL_AdvancedFilter" />
+
+<Section Size="HeadingSize.H2" Name="Save and load" PageUrl="@pageUrl" Link="save-and-load">
+    <div class="mb-3">
+        A filter is plain data that turns into JSON and back. Your page decides where to keep it.
+        <br />
+        <strong>How to use:</strong>
+        <div class="content mb-2">
+            <ol>
+                <li>Save a filter with <code>JsonSerializer.Serialize(filter)</code>.</li>
+                <li>Load it with <code>JsonSerializer.Deserialize&lt;AdvancedFilterGroup&gt;(json)</code> and assign it to the bound value.</li>
+                <li>Values are stored the same way in every language: <code>1234.5</code>, <code>2026-10-12</code>, <code>true</code>, or an enum member's name.</li>
+            </ol>
+        </div>
+    </div>
+    <Demo Type="typeof(AdvancedFilter_Demo_01_Save_And_Load)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_AdvancedFilter_SaveAndLoad;
+    private const string pageTitle = "Blazor Advanced Filter - Save and Load";
+    private const string pageDescription = "The Blazor Advanced Filter component is a filter bar with a rule builder for any table, grid, list or page. The example below saves a filter as JSON and loads it again.";
+    private const string metaTitle = "Blazor Advanced Filter save and load example";
+    private const string metaDescription = "Live Blazor Advanced Filter example with source code: save a filter as JSON, load it again, and keep it wherever your page likes.";
+    private const string imageUrl = DemoScreenshotSrcConstants.Demos_URL_AdvancedFilter;
+}

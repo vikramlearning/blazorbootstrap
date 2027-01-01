@@ -1,0 +1,35 @@
+<div class="mb-3">
+    <label class="form-label" for="max-depth">Group levels</label>
+    <select id="max-depth" class="form-select w-auto" @bind="maxDepth">
+        <option value="0">0: no groups</option>
+        <option value="1">1: groups (default)</option>
+        <option value="2">2: groups in groups</option>
+    </select>
+</div>
+
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" MaxDepth="maxDepth" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.IsPriority" Text="Priority" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" />
+</AdvancedFilter>
+
+<p class="mb-0" role="status">@FilteredCount of @orders.Count orders</p>
+
+@code {
+    private int maxDepth = 1;
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+
+    private AdvancedFilterGroup? filter = new(AdvancedFilterMatch.All,
+        new AdvancedFilterCondition("Status", FilterOperator.In, "Paid", "Shipped"),
+        new AdvancedFilterGroup(AdvancedFilterMatch.Any,
+            new AdvancedFilterCondition("Amount", FilterOperator.GreaterThanOrEquals, "1000"),
+            new AdvancedFilterCondition("IsPriority", FilterOperator.Equals, "true")));
+
+    private int FilteredCount =>
+        (filter ?? new()).ApplyTo(orders,
+            order => order.Status,
+            order => order.Amount,
+            order => order.IsPriority,
+            order => order.Customer!.City).Count();
+}

@@ -1,0 +1,37 @@
+<AdvancedFilter TItem="DemoOrder" @bind-Value="filter" @bind-Value:after="() => grid.RefreshDataAsync()" Class="mb-3">
+    <AdvancedFilterField Property="order => order.Id" Text="Order no." />
+    <AdvancedFilterField Property="order => order.Status" />
+    <AdvancedFilterField Property="order => order.Amount" />
+    <AdvancedFilterField Property="order => order.OrderedOn" Text="Order date" />
+    <AdvancedFilterField Property="order => order.Customer!.City" Text="City" AllowSearch="true" />
+</AdvancedFilter>
+
+<Grid @ref="grid" TItem="DemoOrder" DataProvider="LoadOrdersAsync" AllowFiltering="true" AllowPaging="true" AllowSorting="true" PageSize="5" Class="table table-hover" Responsive="true">
+    <GridColumns>
+        <GridColumn TItem="DemoOrder" HeaderText="Order" PropertyName="Id" SortKeySelector="order => order.Id" Filterable="false">@context.Id</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Status" PropertyName="Status" SortKeySelector="order => order.Status">@context.Status</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="Amount" PropertyName="Amount" SortKeySelector="order => order.Amount">@context.Amount.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</GridColumn>
+        <GridColumn TItem="DemoOrder" HeaderText="City" Filterable="false" Sortable="false">@context.Customer?.City</GridColumn>
+    </GridColumns>
+</Grid>
+
+@code {
+    private Grid<DemoOrder> grid = default!;
+    private readonly List<DemoOrder> orders = DemoOrder.GetAll();
+    private AdvancedFilterGroup? filter;
+
+    private Task<GridDataProviderResult<DemoOrder>> LoadOrdersAsync(GridDataProviderRequest<DemoOrder> request)
+    {
+        // Filter first, then let the Grid's request filter, sort, and page what is left.
+        // These orders are in memory. A DataProvider that waits, such as for a database, must load again when the filter has changed
+        // by the end of the load, because the Grid ignores a refresh while it loads. See the Order desk scenario.
+        var filteredOrders = (filter ?? new()).ApplyTo(orders,
+            order => order.Id,
+            order => order.Status,
+            order => order.Amount,
+            order => order.OrderedOn,
+            order => order.Customer!.City);
+
+        return Task.FromResult(request.ApplyTo(filteredOrders));
+    }
+}
