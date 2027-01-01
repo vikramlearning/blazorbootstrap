@@ -42,6 +42,8 @@
 
   <ItemGroup>
     <SupportedPlatform Include="browser" />
+    <EmbeddedResource Include="Components/Form/IconPicker/BootstrapIconsMetadata.tsv"
+                      LogicalName="BlazorBootstrap.BootstrapIconsMetadata.tsv" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">

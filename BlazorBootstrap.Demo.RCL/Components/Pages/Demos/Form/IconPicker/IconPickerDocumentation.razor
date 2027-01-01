@@ -1,0 +1,16 @@
+@attribute [Route(pageUrl)]
+@layout DemosMainLayout
+
+<DemosPageHeadSection PageUrl="@pageUrl"
+                      PageTitle="Blazor Icon Picker"
+                      PageDescription="Find and select an icon from the Bootstrap Icons catalog or a catalog you provide."
+                      MetaTitle="Blazor Icon Picker examples"
+                      MetaDescription="Try default and custom icon catalogs with enum and CSS values in an EditForm." />
+
+<Section Size="HeadingSize.H2" Name="Catalogs and form binding" PageUrl="@pageUrl" Link="mixed-catalog">
+    <Demo Type="typeof(IconPicker_Demo_01_Mixed_Catalog)" Tabs="true" />
+</Section>
+
+@code {
+    private const string pageUrl = DemoRouteConstants.Demos_URL_IconPicker;
+}
