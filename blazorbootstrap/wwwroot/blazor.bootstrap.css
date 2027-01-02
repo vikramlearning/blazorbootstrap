@@ -621,6 +621,13 @@ table button.dropdown-toggle.bb-grid-filter::after {
     --bb-calendar-event-font-size: .8125rem;
 }
 
+/* Registered as a length, so an app can also set the gap to 0 without a unit; the calc() rules below accept only a length. */
+@property --bb-calendar-event-gap {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 2px;
+}
+
 .bb-calendar-contents { display: contents; }
 
 .bb-calendar-month-header,
