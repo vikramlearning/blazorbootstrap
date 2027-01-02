@@ -694,6 +694,9 @@ table button.dropdown-toggle.bb-grid-filter::after {
 
 .bb-calendar-event-dot { flex: none; width: .5rem; height: .5rem; }
 
+/* On a dark body a dark dot has the color of the page, so a ring in the theme's text color shows it; on a light body the ring blends into the dot. */
+.bb-calendar-event-dot.text-bg-dark { box-shadow: inset 0 0 0 1px var(--bs-secondary-color); }
+
 .bb-calendar-event-time { flex: none; }
 
 /* A flex item does not shrink below its content by default; this lets a long title end in an ellipsis. */
