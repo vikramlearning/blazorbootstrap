@@ -17,7 +17,7 @@ public partial class CalendarAgendaView<TItem> : BlazorBootstrapComponentBase
             ("bb-calendar-agenda-date small fw-semibold mb-0 px-2 py-1", true),
             (info.HighlightClass, info.HasHighlight),
             ("bg-body-tertiary", !info.HasHighlight),
-            ("text-primary", date == Owner.Today));
+            ("text-primary-emphasis", date == Owner.Today));
 
     #endregion
 

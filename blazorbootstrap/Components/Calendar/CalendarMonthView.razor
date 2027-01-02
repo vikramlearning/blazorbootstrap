@@ -47,123 +47,134 @@
     }
     @foreach (var week in Owner.MonthWeeks)
     {
-        <div class="bb-calendar-month-week" role="row">
-            @if (Owner.ShowWeekNumbers)
-            {
-                <div class="bb-calendar-week-number small text-body-secondary"
-                     style="grid-column: 1; grid-row: 1 / span @rowSpan;"
-                     role="rowheader">
-                    @Owner.GetWeekNumber(week.WeekStart)
-                </div>
-            }
-            @for (var column = 0; column < week.Days.Length; column++)
-            {
-                var date = week.Days[column];
-                var info = Owner.GetDayInfo(date);
-                var isEndColumn = column >= week.Days.Length - 3;
+        @* A row may hold only cells, so a week is a group of two rows: its days, and one cell across them that holds the events.
+           The wrappers have no box of their own; CSS still places every day and event on the week's grid. *@
+        <div class="bb-calendar-month-week" role="rowgroup">
+            <div class="bb-calendar-contents" role="row">
+                @if (Owner.ShowWeekNumbers)
+                {
+                    <div class="bb-calendar-week-number small text-body-secondary"
+                         style="grid-column: 1; grid-row: 1 / span @rowSpan;"
+                         role="rowheader">
+                        @Owner.GetWeekNumber(week.WeekStart)
+                    </div>
+                }
+                @for (var column = 0; column < week.Days.Length; column++)
+                {
+                    var date = week.Days[column];
+                    var info = Owner.GetDayInfo(date);
+                    var isEndColumn = column >= week.Days.Length - 3;
 
-                <div class="@GetDayClass(date, info)"
-                     style="grid-column: @(column + firstDayColumn); grid-row: 1 / span @rowSpan;"
-                     role="gridcell"
-                     tabindex="@(date == focusDay ? 0 : -1)"
-                     aria-label="@Owner.GetDayAriaLabel(date)"
-                     aria-selected="@(Owner.SelectedDay == date ? "true" : "false")"
-                     aria-current="@(date == Owner.Today ? "date" : null)"
-                     data-bb-date="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
-                     @onclick="() => Owner.HandleDayClickAsync(date)">
-                    @if (info.Label is not null)
-                    {
-                        <span class="bb-calendar-day-label small text-truncate @info.LabelClass" title="@info.Label">@info.Label</span>
-                    }
-                    <span class="@GetDayNumberClass(date)">@CalendarLayout.GetDayOfMonth(date, Owner.EffectiveCulture)</span>
-                    @if (HasEvents(week, column))
-                    {
-                        @* Shown only in the compact layout, where the event bars are hidden. *@
-                        <span class="bb-calendar-day-marker rounded-circle bg-primary" aria-hidden="true"></span>
-                    }
-                    @if (moreListDate == date)
-                    {
-                        <div class="bb-calendar-more-backdrop" @onclick="CloseMoreList" @onclick:stopPropagation="true"></div>
-                        <div class="bb-calendar-more-list position-absolute bg-body text-body border rounded shadow p-2 @(isEndColumn ? "bb-calendar-more-list-end" : "")"
-                             role="dialog"
-                             aria-label="@date.ToString("D", Owner.EffectiveCulture)"
-                             @onclick:stopPropagation="true">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="small fw-semibold flex-grow-1">@date.ToString("D", Owner.EffectiveCulture)</span>
-                                @* The browser script clicks this button on Escape, before a modal that holds the calendar sees the key. *@
-                                <button type="button" class="btn-close" aria-label="@Owner.EffectiveCloseText" @onclick="CloseMoreListAndFocus"></button>
+                    <div class="@GetDayClass(date, info)"
+                         style="grid-column: @(column + firstDayColumn); grid-row: 1 / span @rowSpan;"
+                         role="gridcell"
+                         tabindex="@(date == focusDay ? 0 : -1)"
+                         aria-label="@Owner.GetDayAriaLabel(date)"
+                         aria-selected="@(Owner.SelectedDay == date ? "true" : "false")"
+                         aria-current="@(date == Owner.Today ? "date" : null)"
+                         data-bb-date="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                         @onclick="() => Owner.HandleDayClickAsync(date)">
+                        @if (info.Label is not null)
+                        {
+                            <span class="bb-calendar-day-label small text-truncate @info.LabelClass" title="@info.Label">@info.Label</span>
+                        }
+                        <span class="@GetDayNumberClass(date)">@CalendarLayout.GetDayOfMonth(date, Owner.EffectiveCulture)</span>
+                        @if (HasEvents(week, column))
+                        {
+                            @* Shown only in the compact layout, where the event bars are hidden. *@
+                            <span class="bb-calendar-day-marker rounded-circle bg-primary" aria-hidden="true"></span>
+                        }
+                        @if (moreListDate == date)
+                        {
+                            <div class="bb-calendar-more-backdrop" @onclick="CloseMoreList" @onclick:stopPropagation="true"></div>
+                            <div class="bb-calendar-more-list position-absolute bg-body text-body border rounded shadow p-2 @(isEndColumn ? "bb-calendar-more-list-end" : "")"
+                                 role="dialog"
+                                 aria-label="@date.ToString("D", Owner.EffectiveCulture)"
+                                 @onclick:stopPropagation="true">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="small fw-semibold flex-grow-1">@date.ToString("D", Owner.EffectiveCulture)</span>
+                                    @* The browser script clicks this button on Escape, before a modal that holds the calendar sees the key. *@
+                                    <button type="button" class="btn-close" aria-label="@Owner.EffectiveCloseText" @onclick="CloseMoreListAndFocus"></button>
+                                </div>
+                                @foreach (var entry in CalendarLayout.GetEntriesOfDay(Owner.Entries, date))
+                                {
+                                    <button type="button"
+                                            class="@GetEventClass(entry, false, false) w-100 mb-1"
+                                            title="@entry.Title"
+                                            aria-label="@Owner.GetEventAriaLabel(entry)"
+                                            data-bb-event-key="@entry.Key"
+                                            @onclick="() => Owner.HandleEventClickAsync(entry)">
+                                        @eventContent((entry, !entry.IsAllDay))
+                                    </button>
+                                }
                             </div>
-                            @foreach (var entry in CalendarLayout.GetEntriesOfDay(Owner.Entries, date))
+                        }
+                    </div>
+                }
+            </div>
+            @if (week.Segments.Count > 0 || week.HiddenCounts.Any(count => count > 0))
+            {
+                <div class="bb-calendar-contents" role="row">
+                    <div class="bb-calendar-contents bb-calendar-events" role="gridcell" aria-colspan="@(week.Days.Length + firstDayColumn - 1)">
+                        @foreach (var segment in week.Segments)
+                        {
+                            var entry = Owner.Entries[segment.Key];
+
+                            @* The data attributes are what the browser script reads when the user drags the event. *@
+                            <button type="button"
+                                    class="@GetEventClass(entry, segment.ContinuesBefore, segment.ContinuesAfter)"
+                                    style="grid-column: @(segment.Column + firstDayColumn) / span @segment.Span; grid-row: @(segment.Lane + 2);"
+                                    title="@entry.Title"
+                                    aria-label="@Owner.GetEventAriaLabel(entry)"
+                                    data-bb-event-key="@entry.Key"
+                                    data-bb-start="@entry.StartText"
+                                    data-bb-end="@entry.EndText"
+                                    data-bb-first-day="@entry.FirstDayText"
+                                    data-bb-last-day="@entry.LastDayText"
+                                    data-bb-bar="@(entry.IsBar ? "true" : "false")"
+                                    @onclick="() => Owner.HandleEventClickAsync(entry)">
+                                @eventContent((entry, !entry.IsAllDay && !segment.ContinuesBefore))
+                            </button>
+                        }
+                        @for (var column = 0; column < week.Days.Length; column++)
+                        {
+                            var date = week.Days[column];
+                            var hiddenCount = week.HiddenCounts[column];
+
+                            if (hiddenCount > 0)
                             {
                                 <button type="button"
-                                        class="@GetEventClass(entry, false, false) w-100 mb-1"
-                                        title="@entry.Title"
-                                        aria-label="@Owner.GetEventAriaLabel(entry)"
-                                        data-bb-event-key="@entry.Key"
-                                        @onclick="() => Owner.HandleEventClickAsync(entry)">
-                                    @eventContent((entry, !entry.IsAllDay))
+                                        class="bb-calendar-more btn btn-link btn-sm text-truncate"
+                                        style="grid-column: @(column + firstDayColumn); grid-row: @rowSpan;"
+                                        aria-haspopup="dialog"
+                                        aria-expanded="@(moreListDate == date ? "true" : "false")"
+                                        data-bb-more-date="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                        @onclick="() => ToggleMoreList(date)">
+                                    @Owner.GetMoreText(hiddenCount)
                                 </button>
                             }
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
-            }
-            @foreach (var segment in week.Segments)
-            {
-                var entry = Owner.Entries[segment.Key];
-
-                @* The data attributes are what the browser script reads when the user drags the event. *@
-                <button type="button"
-                        class="@GetEventClass(entry, segment.ContinuesBefore, segment.ContinuesAfter)"
-                        style="grid-column: @(segment.Column + firstDayColumn) / span @segment.Span; grid-row: @(segment.Lane + 2);"
-                        title="@entry.Title"
-                        aria-label="@Owner.GetEventAriaLabel(entry)"
-                        data-bb-event-key="@entry.Key"
-                        data-bb-start="@entry.StartText"
-                        data-bb-end="@entry.EndText"
-                        data-bb-first-day="@entry.FirstDayText"
-                        data-bb-last-day="@entry.LastDayText"
-                        data-bb-bar="@(entry.IsBar ? "true" : "false")"
-                        @onclick="() => Owner.HandleEventClickAsync(entry)">
-                    @eventContent((entry, !entry.IsAllDay && !segment.ContinuesBefore))
-                </button>
-            }
-            @for (var column = 0; column < week.Days.Length; column++)
-            {
-                var date = week.Days[column];
-                var hiddenCount = week.HiddenCounts[column];
-
-                if (hiddenCount > 0)
-                {
-                    <button type="button"
-                            class="bb-calendar-more btn btn-link btn-sm text-truncate"
-                            style="grid-column: @(column + firstDayColumn); grid-row: @rowSpan;"
-                            aria-haspopup="dialog"
-                            aria-expanded="@(moreListDate == date ? "true" : "false")"
-                            data-bb-more-date="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
-                            @onclick="() => ToggleMoreList(date)">
-                        @Owner.GetMoreText(hiddenCount)
-                    </button>
-                }
             }
         </div>
     }
-    @* Shown only in the compact layout: the events of the selected day, or of the calendar's date when no day is selected. *@
-    <section class="bb-calendar-day-list" data-bb-date="@ListDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
-        <div class="small fw-semibold px-2 py-1 bg-body-tertiary">
-            @ListDay.ToString("D", Owner.EffectiveCulture)
-            @if (Owner.GetDayInfo(ListDay).Label is { } listLabel)
-            {
-                <span class="bb-calendar-agenda-label fw-normal @Owner.GetDayInfo(ListDay).LabelClass">@listLabel</span>
-            }
-        </div>
-        @if (CalendarLayout.GetEntriesOfDay(Owner.Entries, ListDay).Count == 0)
-        {
-            <div class="text-body-secondary small px-2 py-2">@Owner.EffectiveEmptyText</div>
-        }
-        else
-        {
-            @Owner.DayEventList(ListDay)
-        }
-    </section>
 </div>
+@* Shown only in the compact layout: the events of the selected day, or of the calendar's date when no day is selected. It is not a row, so it stays outside the grid. *@
+<section class="bb-calendar-day-list" data-bb-date="@ListDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+    <div class="small fw-semibold px-2 py-1 bg-body-tertiary">
+        @ListDay.ToString("D", Owner.EffectiveCulture)
+        @if (Owner.GetDayInfo(ListDay).Label is { } listLabel)
+        {
+            <span class="bb-calendar-agenda-label fw-normal @Owner.GetDayInfo(ListDay).LabelClass">@listLabel</span>
+        }
+    </div>
+    @if (CalendarLayout.GetEntriesOfDay(Owner.Entries, ListDay).Count == 0)
+    {
+        <div class="text-body-secondary small px-2 py-2">@Owner.EffectiveEmptyText</div>
+    }
+    else
+    {
+        @Owner.DayEventList(ListDay)
+    }
+</section>

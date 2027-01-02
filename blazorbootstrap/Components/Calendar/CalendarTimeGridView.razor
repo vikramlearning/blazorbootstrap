@@ -39,55 +39,65 @@
                 </div>
             }
         </div>
-        <div class="bb-calendar-allday" role="row">
-            <div class="bb-calendar-time-gutter bb-calendar-allday-label small text-body-secondary text-truncate"
-                 style="grid-column: 1; grid-row: 1 / span @allDayRows;"
-                 role="rowheader">
-                @Owner.EffectiveAllDayText
+        @* As in the Month view, the events are in a row of their own, because a row may hold only cells. *@
+        <div class="bb-calendar-allday" role="rowgroup">
+            <div class="bb-calendar-contents" role="row">
+                <div class="bb-calendar-time-gutter bb-calendar-allday-label small text-body-secondary text-truncate"
+                     style="grid-column: 1; grid-row: 1 / span @allDayRows;"
+                     role="rowheader">
+                    @Owner.EffectiveAllDayText
+                </div>
+                @for (var column = 0; column < grid.Days.Length; column++)
+                {
+                    var day = grid.Days[column];
+
+                    <div class="@GetAllDayCellClass(day)"
+                         style="grid-column: @(column + 2); grid-row: 1 / span @allDayRows;"
+                         role="gridcell"
+                         tabindex="-1"
+                         aria-selected="@(Owner.SelectedDay == day ? "true" : "false")"
+                         aria-label="@($"{Owner.EffectiveAllDayText}, {Owner.GetDayAriaLabel(day)}")"
+                         data-bb-date="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                         @onclick="() => Owner.HandleDayClickAsync(day)"></div>
+                }
             </div>
-            @for (var column = 0; column < grid.Days.Length; column++)
+            @if (grid.AllDaySegments.Count > 0)
             {
-                var day = grid.Days[column];
-
-                <div class="@GetAllDayCellClass(day)"
-                     style="grid-column: @(column + 2); grid-row: 1 / span @allDayRows;"
-                     role="gridcell"
-                     tabindex="-1"
-                     aria-selected="@(Owner.SelectedDay == day ? "true" : "false")"
-                     aria-label="@($"{Owner.EffectiveAllDayText}, {Owner.GetDayAriaLabel(day)}")"
-                     data-bb-date="@day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
-                     @onclick="() => Owner.HandleDayClickAsync(day)"></div>
-            }
-            @foreach (var segment in grid.AllDaySegments)
-            {
-                var entry = Owner.Entries[segment.Key];
-
-                @* The data attributes are what the browser script reads when the user drags the event. *@
-                <button type="button"
-                        class="@GetSegmentClass(entry, segment)"
-                        style="grid-column: @(segment.Column + 2) / span @segment.Span; grid-row: @(segment.Lane + 1);"
-                        title="@entry.Title"
-                        aria-label="@Owner.GetEventAriaLabel(entry)"
-                        data-bb-event-key="@entry.Key"
-                        data-bb-start="@entry.StartText"
-                        data-bb-end="@entry.EndText"
-                        data-bb-first-day="@entry.FirstDayText"
-                        data-bb-last-day="@entry.LastDayText"
-                        data-bb-bar="true"
-                        @onclick="() => Owner.HandleEventClickAsync(entry)">
-                    @if (Owner.EventTemplate is not null)
-                    {
-                        @Owner.RenderEventTemplate(entry)
-                    }
-                    else
-                    {
-                        @if (!entry.IsAllDay && !segment.ContinuesBefore)
+                <div class="bb-calendar-contents" role="row">
+                    <div class="bb-calendar-contents bb-calendar-events" role="gridcell" aria-colspan="@(grid.Days.Length + 1)">
+                        @foreach (var segment in grid.AllDaySegments)
                         {
-                            <span class="bb-calendar-event-time">@Owner.FormatTime(entry.Start)</span>
+                            var entry = Owner.Entries[segment.Key];
+
+                            @* The data attributes are what the browser script reads when the user drags the event. *@
+                            <button type="button"
+                                    class="@GetSegmentClass(entry, segment)"
+                                    style="grid-column: @(segment.Column + 2) / span @segment.Span; grid-row: @(segment.Lane + 1);"
+                                    title="@entry.Title"
+                                    aria-label="@Owner.GetEventAriaLabel(entry)"
+                                    data-bb-event-key="@entry.Key"
+                                    data-bb-start="@entry.StartText"
+                                    data-bb-end="@entry.EndText"
+                                    data-bb-first-day="@entry.FirstDayText"
+                                    data-bb-last-day="@entry.LastDayText"
+                                    data-bb-bar="true"
+                                    @onclick="() => Owner.HandleEventClickAsync(entry)">
+                                @if (Owner.EventTemplate is not null)
+                                {
+                                    @Owner.RenderEventTemplate(entry)
+                                }
+                                else
+                                {
+                                    @if (!entry.IsAllDay && !segment.ContinuesBefore)
+                                    {
+                                        <span class="bb-calendar-event-time">@Owner.FormatTime(entry.Start)</span>
+                                    }
+                                    <span class="bb-calendar-event-title text-truncate">@entry.Title</span>
+                                }
+                            </button>
                         }
-                        <span class="bb-calendar-event-title text-truncate">@entry.Title</span>
-                    }
-                </button>
+                    </div>
+                </div>
             }
         </div>
         @* The hourly grid is the one area that scrolls; the header and the all-day row stay in place above it. *@

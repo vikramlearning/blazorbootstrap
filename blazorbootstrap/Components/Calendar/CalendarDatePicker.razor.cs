@@ -44,7 +44,7 @@ public partial class CalendarDatePicker : BlazorBootstrapComponentBase
             ("btn-primary", day == Date),
             ("btn-outline-primary", day != Date && day == EffectiveToday),
             ("border-0", day != Date && day != EffectiveToday),
-            ("text-body-tertiary", day != Date && !CalendarLayout.IsSameMonth(day, displayDate, EffectiveCulture)));
+            ("text-body-secondary", day != Date && !CalendarLayout.IsSameMonth(day, displayDate, EffectiveCulture)));
 
     private void MoveMonth(int direction) =>
         displayDate = CalendarLayout.AddPeriod(CalendarView.Month, displayDate, direction, EffectiveCulture, 1);

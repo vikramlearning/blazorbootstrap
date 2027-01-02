@@ -93,7 +93,7 @@ public partial class CalendarMonthView<TItem> : BlazorBootstrapComponentBase
         return BuildClassNames(
             ("bb-calendar-day-number small", true),
             ("badge rounded-pill text-bg-primary", isToday),
-            ("text-body-tertiary", isOutside && !isToday));
+            ("text-body-secondary", isOutside && !isToday));
     }
 
     private static string GetDotClass(CalendarEntry<TItem> entry) =>
